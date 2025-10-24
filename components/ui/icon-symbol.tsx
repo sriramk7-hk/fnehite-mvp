@@ -3,10 +3,12 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { SymbolWeight, SymbolViewProps } from 'expo-symbols';
 import { ComponentProps } from 'react';
-import { OpaqueColorValue, type StyleProp, type TextStyle } from 'react-native';
+import { OpaqueColorValue, type StyleProp, type ViewStyle, type TextStyle } from 'react-native';
+import { Platform } from 'react-native';
+import IconSymbolIOS from './icon-symbol.ios';
 
 type IconMapping = Record<SymbolViewProps['name'], ComponentProps<typeof MaterialIcons>['name']>;
-type IconSymbolName = keyof typeof MAPPING;
+export type IconSymbolName = keyof typeof MAPPING;
 
 /**
  * Add your SF Symbols to Material Icons mappings here.
@@ -15,9 +17,16 @@ type IconSymbolName = keyof typeof MAPPING;
  */
 const MAPPING = {
   'house.fill': 'home',
+  'magnifyingglass': 'search',
   'paperplane.fill': 'send',
   'chevron.left.forwardslash.chevron.right': 'code',
   'chevron.right': 'chevron-right',
+  'person.fill': 'admin-panel-settings',
+  'mappin': 'location-pin',
+  'person.2.badge.gearshape': 'manage-accounts',
+  'backward.fill': 'logout',
+  'rectangle.3.group': 'card-membership',
+  '0.circle': 'inbox',
 } as IconMapping;
 
 /**
@@ -37,5 +46,8 @@ export function IconSymbol({
   style?: StyleProp<TextStyle>;
   weight?: SymbolWeight;
 }) {
-  return <MaterialIcons color={color} size={size} name={MAPPING[name]} style={style} />;
+
+  return (
+    <MaterialIcons color={color} size={size} name={MAPPING[name]} style={style} />
+  );
 }

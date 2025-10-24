@@ -1,0 +1,49 @@
+import { ScreenLayout } from "@/components/ui/screen-layout";
+import MemberDetailsCard from "@/components/members/member-details-card";
+import MemberPortfolioTransactions from "@/components/members/member-portfolio-transactions";
+import { useLocalSearchParams } from "expo-router";
+import { Member } from "@/data/members";
+import { getMemberById } from "@/api/member";
+import { useMutation } from "@tanstack/react-query";
+import { useMessage } from "@/context/MessageContext";
+import { useEffect, useState } from "react";
+import { Spinner } from "@/components/spinner";
+import { ScrollView } from "react-native";
+import { VStack } from "@/components/ui/vstack";
+
+export default function MemberDetailsScreen() {
+  const { id } = useLocalSearchParams();
+  const { showMessage } = useMessage();
+  const [member, setMember] = useState<Member>({} as Member);
+
+  const fetchMemberMutation = useMutation({
+    mutationFn: () => getMemberById(id as string),
+    onSuccess: (data) => {
+      setMember(data.member || {} as Member);
+    },
+    onError: (error) => {
+      showMessage({ type: "error", message: error.message });
+    }
+  });
+
+  useEffect(() => {
+    fetchMemberMutation.mutate();
+  }, []);
+
+  if (fetchMemberMutation.isPending) {
+    return (
+      <Spinner />
+    );
+  }
+
+  return (
+    <ScrollView>
+      <ScreenLayout>
+          <VStack space="lg">
+            <MemberDetailsCard member={member} />
+            <MemberPortfolioTransactions />
+          </VStack>
+      </ScreenLayout>
+    </ScrollView>
+  );
+}

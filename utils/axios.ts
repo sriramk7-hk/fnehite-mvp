@@ -1,0 +1,122 @@
+import axios, { AxiosInstance, AxiosRequestConfig, AxiosError, AxiosResponse } from 'axios';
+import authConstants from '@/constants/auth';
+import authAPI from '@/api/auth'
+import storage from "@/utils/storage";
+
+interface CustomAxiosRequestConfig extends AxiosRequestConfig {
+    _retry?: boolean;
+}
+
+interface FailedRequestPromise {
+    resolve: (value: string | PromiseLike<string>) => void;
+    reject: (reason?: any) => void;
+}
+
+let isRefreshing: boolean = false;
+let failedQueue: FailedRequestPromise[] = [];
+
+const processQueue = (error: AxiosError | null, token: string | null = null): void => {
+    failedQueue.forEach(prom => {
+        if (error) {
+            prom.reject(error);
+        } else {
+            prom.resolve(token as string); 
+        }
+    });
+    failedQueue = [];
+};
+
+const api: AxiosInstance = axios.create({
+  baseURL: authConstants.BASE_URL + authConstants.API_VI,
+  timeout: 10000,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
+async function setAccessToken(token: string) {
+  api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+  await storage.secureSetItem(authConstants.AUTH_TOKEN, token);
+}
+
+export async function setAuthToken(token: string, refresh_token: string) {
+  await setAccessToken(token)
+  await storage.secureSetItem(authConstants.REFRESH_TOKEN, refresh_token);
+}
+
+export async function removeAuthToken() {
+  api.defaults.headers.common['Authorization'] = '';
+  await storage.secureRemoveItem(authConstants.AUTH_TOKEN);
+  await storage.secureRemoveItem(authConstants.REFRESH_TOKEN);
+}
+
+
+const refreshTokenCall = async () => {
+    try {
+        const REFERSH_TOKEN = await storage.secureGetItem(authConstants.REFRESH_TOKEN);
+        if (!REFERSH_TOKEN) {
+          throw new Error("No Refresh Token logging Out...")
+        }
+
+        const response: AxiosResponse<{ token: string }> = await api.post('/refresh/token', {
+          refersh_token: REFERSH_TOKEN
+        });
+        const newAccessToken: string = response.data?.token;
+        await setAccessToken(newAccessToken)
+        return newAccessToken;
+    } catch (error) {
+        console.error('Refresh token failed. User must re-login.', error);
+        authAPI.logout()
+        // throw error;
+    }
+};
+
+
+api.interceptors.response.use(
+    (response: AxiosResponse) => response,
+
+    async (error: AxiosError) => {
+        const originalRequest = error.config as CustomAxiosRequestConfig;
+        const isRefreshUrl = originalRequest.url && originalRequest.url.includes('/refresh/token');
+
+        if (error.response?.status === 401 && !originalRequest._retry && !isRefreshUrl) {
+            originalRequest._retry = true; 
+
+            if (isRefreshing) {
+                return new Promise<string>(function(resolve, reject) {
+                    failedQueue.push({ resolve, reject });
+                })
+                .then(token => {
+                    (originalRequest.headers as Record<string, string>)['Authorization'] = `Bearer ${token}`;
+                    return api(originalRequest);
+                })
+                .catch(err => {
+                    return Promise.reject(err);
+                });
+            }
+
+            isRefreshing = true;
+            
+            return new Promise<AxiosResponse>((resolve, reject) => {
+                refreshTokenCall()
+                    .then(newAccessToken => {
+                        processQueue(null, newAccessToken);
+                        
+                        (originalRequest.headers as Record<string, string>)['Authorization'] = `Bearer ${newAccessToken}`;
+                        resolve(api(originalRequest));
+                    })
+                    .catch(err => {
+                        processQueue(err as AxiosError, null);
+                        reject(err);
+                    })
+                    .finally(() => {
+                        isRefreshing = false;
+                    });
+            });
+        }
+
+        return Promise.reject(error);
+    }
+);
+
+export default { api, setAuthToken, removeAuthToken };
