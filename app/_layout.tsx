@@ -21,7 +21,7 @@ export default function RootLayout() {
 
   return (
     
-    <GluestackUIProvider mode="system">
+    <GluestackUIProvider mode="light">
       <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
         <QueryClientProvider client={queryClient}>
           <NetworkProvider>

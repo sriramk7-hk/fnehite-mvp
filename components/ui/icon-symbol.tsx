@@ -27,6 +27,7 @@ const MAPPING = {
   'backward.fill': 'logout',
   'rectangle.3.group': 'card-membership',
   '0.circle': 'inbox',
+  '0.square': 'add',
 } as IconMapping;
 
 /**

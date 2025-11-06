@@ -16,7 +16,7 @@ export default function MemberDetailsCard({ member }: { member: any }){
             }
             <VStack space="xs" className="items-center">
                 <Heading size="3xl">{member?.userName}</Heading>
-                <Text className="text-gray-500 dark:text-gray-400">
+                <Text>
                 {member?.email}
                 </Text>
             </VStack>

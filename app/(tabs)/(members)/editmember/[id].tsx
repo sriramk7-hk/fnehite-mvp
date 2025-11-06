@@ -1,6 +1,5 @@
 import { ScreenLayout } from "@/components/ui/screen-layout";
 import MemberDetailsCard from "@/components/members/member-details-card";
-import MemberPortfolioTransactions from "@/components/members/member-portfolio-transactions";
 import { useLocalSearchParams } from "expo-router";
 import { Member } from "@/data/members";
 import { getMemberById } from "@/api/member";
@@ -41,7 +40,6 @@ export default function MemberDetailsScreen() {
       <ScreenLayout>
           <VStack space="lg">
             <MemberDetailsCard member={member} />
-            <MemberPortfolioTransactions />
           </VStack>
       </ScreenLayout>
     </ScrollView>

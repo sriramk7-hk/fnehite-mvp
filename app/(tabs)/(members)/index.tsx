@@ -1,77 +1,48 @@
 import { ScreenLayout } from "@/components/ui/screen-layout";
-import { ScrollView } from "react-native";
-import { HStack } from "@/components/ui/hstack";
-import { Fab, FabIcon } from "@/components/ui/fab";
-import { useEffect, useState } from "react";
+import { Surface } from "@/components/ui/surface";
+import { DynamicForm } from "@/components/ui/form";
+import { memberFormFields } from "@/data/members";
 import { router } from "expo-router";
-import { MemberTile } from "@/components/members/member-tile";
-import { Member } from "@/data/members";
-import { AddIcon } from "@/components/ui/icon";
-import { getMembers } from "@/api/member";
-import { useMutation } from "@tanstack/react-query";
-import { useMessage } from "@/context/MessageContext";
-import { NoData } from "@/components/ui/no-data";
-import { Heading } from "@/components/ui/heading";
+import { ScrollView } from "react-native";
 import { VStack } from "@/components/ui/vstack";
-import { Spinner } from "@/components/spinner";
+import { Heading } from "@/components/ui/heading";
+import { useMutation } from "@tanstack/react-query";
+import { addMember } from "@/api/member";
+import { useMessage } from "@/context/MessageContext";
 
-export default function MembersScreen() {
-  const [members, setMembers] = useState<Member[]>([]);
+export default function AddMemberScreen() {
   const { showMessage } = useMessage();
-  
-  const fetchMembersMutation = useMutation({
-    mutationFn: getMembers,
-    onSuccess: (data) => {
-      console.log("Fetched members:", data);
-      setMembers(data.members || []);
+
+  const { mutateAsync, isPending } = useMutation({
+    mutationFn: addMember,
+    onSuccess: () => {
+      showMessage({ type: "success", message: "Member added successfully!" });
+      router.back();
     },
     onError: (error) => {
       showMessage({ type: "error", message: error.message });
-    }
+    },
   });
 
-  useEffect(() => {
-    fetchMembersMutation.mutate();
-  }, []);
-
-  const handleAddMember = () => {
-    router.push("/addmember");
-  };
-
-  const handleMemberPress = (id: string) => {
-    router.push(`/editmember/${id}`);
-  };
-  
-
-  if (fetchMembersMutation.isPending) {
-    return (
-      <Spinner />
-    );
+  async function handleSubmit(data: any) {
+    await mutateAsync(data);
   }
 
   return (
     <ScreenLayout>
-      <ScrollView className="h-full">
-        <VStack space={"md"}>
-          <Heading size={"3xl"}>Members</Heading>
-          {
-            members.length === 0 && (<NoData message="No members found. Add a new member pressing the + button." />)
-          }
-          <HStack className="flex-wrap -mx-2">
-            {members?.map((member, index) => (
-              <HStack key={index} className="w-1/2 mb-2">
-                <MemberTile
-                  {...member}
-                  onPress={() => handleMemberPress(member._id)}
-                />
-              </HStack>
-            ))}
-          </HStack>
+      <ScrollView>
+        <VStack space="lg">
+          <Heading size={"3xl"}>Add Member</Heading>
+          <Surface className="p-6">
+            <DynamicForm
+              fields={memberFormFields}
+              onSubmit={handleSubmit}
+              submitText="Add Member"
+              isLoading={isPending}
+            />
+          </Surface>
         </VStack>
       </ScrollView>
-      <Fab onPress={handleAddMember} size="xl" placement="bottom right">
-        <FabIcon as={AddIcon} />
-      </Fab>
     </ScreenLayout>
   );
 }

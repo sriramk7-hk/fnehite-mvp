@@ -34,7 +34,7 @@ export const MenuItem = ({ icon, label, onPress }: MenuItemProps) => {
           size={28}
           color={iconColor}
         />
-        <Text className="flex-1 dark:text-white">{label}</Text>
+        <Text className="flex-1">{label}</Text>
         {isLoading ? (
           <Spinner animating={true} size="small" />
         ) : (

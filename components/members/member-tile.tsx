@@ -23,10 +23,10 @@ export const MemberTile = ({ userName, role = "member", imageUrl=DEFAULT_PROFILE
             className="w-20 h-20 rounded-full"
             alt={userName}
           />
-          <Text className="font-semibold text-center dark:text-white">
+          <Text className="font-semibold text-center">
             {userName}
           </Text>
-          <Text className="text-gray-600 dark:text-gray-300 text-sm">
+          <Text className="text-sm">
             {role}
           </Text>
         </VStack>

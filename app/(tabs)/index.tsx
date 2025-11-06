@@ -1,9 +1,10 @@
 import { VStack } from '@/components/ui/vstack';
 import { ScreenLayout } from '@/components/ui/screen-layout';
-import { useAuth } from '@/context/AuthContext';
-import { Heading } from '@/components/ui/heading';
 import HomeCard from '@/components/home/home-card';
 import { FundWatchlist } from '@/components/home/watchlist';
+import { MembersListComponent } from '@/components/members/members-list';
+import { ScrollView } from 'react-native';
+import { GreetingsCard } from '@/components/home/greetings-card';
 
 const mockFunds = [
   { id: '1', name: 'Global Equity Fund', symbol: 'GEF', change: '+2.5%', graphData: [10, 30, 20, 40, 0] },
@@ -12,15 +13,18 @@ const mockFunds = [
 ];
 
 export default function HomeScreen() {
-  const { user } = useAuth();
+  
 
   return (
     <ScreenLayout>
-      <VStack space="lg">
-        <Heading size={"3xl"}>{user?.userName}</Heading>
-        <HomeCard />
-        <FundWatchlist funds={mockFunds} />
-      </VStack>
+      <ScrollView className="h-full">
+        <VStack space="lg">
+          <GreetingsCard />
+          <HomeCard />
+          <MembersListComponent />
+          <FundWatchlist funds={mockFunds} />
+        </VStack>
+      </ScrollView>
     </ScreenLayout>
   );
 }

@@ -21,10 +21,10 @@ export const FundWatchlist = ({ funds }: WatchlistProps) => {
             {funds.map((fund) => (
               <Surface key={fund.id} className="w-56 mr-4 p-4">
                 <VStack space="xs">
-                  <Text className="text-lg font-semibold dark:text-white">
+                  <Text className="text-lg font-semibold">
                     {fund.name}
                   </Text>
-                  <Text className="text-sm text-gray-400">{fund.symbol}</Text>
+                  <Text className="text-sm">{fund.symbol}</Text>
                   <Text
                     className={`text-xl font-medium ${
                       fund.change.startsWith("+") ? "text-green-500" : "text-red-500"}`}>
