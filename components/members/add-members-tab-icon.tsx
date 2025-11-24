@@ -29,6 +29,6 @@ const styles = StyleSheet.create({
         transform: [{ translateX: -33 }],
         justifyContent: 'center',
         alignItems: 'center',
-        borderRadius: 30,
+        borderRadius: 50,
     },
 });

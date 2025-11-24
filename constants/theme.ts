@@ -8,6 +8,10 @@ import { Platform } from 'react-native';
 const tintColorLight = '#0a7ea4';
 const tintColorDark = '#fff';
 
+const borderColor = "#bae6fd"
+const backgroundActiveColorTouchableOpacity = "#e0f2fe"
+const backgroundDefaultColorTouchableOpacity = "#f8fafc"
+
 export const Colors = {
   light: {
     text: '#11181C',
@@ -26,6 +30,8 @@ export const Colors = {
     tabIconSelected: tintColorDark,
   },
 };
+
+export { borderColor, backgroundActiveColorTouchableOpacity, backgroundDefaultColorTouchableOpacity };
 
 export const Fonts = Platform.select({
   ios: {
