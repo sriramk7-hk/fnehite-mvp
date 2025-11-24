@@ -14,7 +14,11 @@ export default function TabLayout() {
   return (
     <Tabs
       screenOptions={{
+        tabBarShowLabel: false,
         headerShown: false,
+        tabBarIconStyle: {
+          top: 6
+        },
         tabBarButton: HapticTab,
         tabBarStyle: {
           position: 'absolute',
