@@ -3,6 +3,7 @@ import { Text } from "@/components/ui/text";
 import { VStack } from "../ui/vstack";
 import { Image } from "../ui/image";
 import { DEFAULT_PROFILE_IMAGE } from "@/constants/images"
+import { cyanColors, backgroundDefaultColorTouchableOpacity } from "@/constants/theme";
 
 interface TotalAssetsProps {
   imgUrl?: string;
@@ -25,14 +26,14 @@ export default function TotalAssets({ imgUrl = DEFAULT_PROFILE_IMAGE, amount }: 
 }
 
 const styles = StyleSheet.create({
-  amountStyle: { color: "#06b6d4", fontSize: 20, fontWeight: "bold" },
+  amountStyle: { color: cyanColors[500], fontSize: 20, fontWeight: "bold" },
   amountContainer: {
     marginTop: -14,
-    backgroundColor: "#e0f7fa",
+    backgroundColor: cyanColors[50],
     borderRadius: 20,
     paddingVertical: 8,
     paddingHorizontal: 24,
-    shadowColor: "#67e8f9",
+    shadowColor: cyanColors[300],
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.10,
     shadowRadius: 6,
@@ -42,11 +43,11 @@ const styles = StyleSheet.create({
     height: 120,
     borderRadius: 80,
     borderWidth: 2,
-    borderColor: "#67e8f9",
-    backgroundColor: "#f8fafc",
+    borderColor: cyanColors[300],
+    backgroundColor: backgroundDefaultColorTouchableOpacity,
     alignItems: "center",
     justifyContent: "center",
-    shadowColor: "#67e8f9",
+    shadowColor: cyanColors[300],
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.12,
     shadowRadius: 8,

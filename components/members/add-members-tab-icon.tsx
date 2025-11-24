@@ -1,11 +1,11 @@
 import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Colors } from '@/constants/theme';
+import { Colors, cyanColors } from '@/constants/theme';
 import { BottomTabBarButtonProps } from '@react-navigation/bottom-tabs';
 import { TouchableOpacity, StyleSheet } from 'react-native';
 import { router } from "expo-router";
 
-export const AddMembersTabIcon = (props: BottomTabBarButtonProps) =>{
-    
+export const AddMembersTabIcon = (props: BottomTabBarButtonProps) => {
+
     function NavigateAddmembers() {
         console.log("Navigate to Add Members Screen");
         router.replace('/(tabs)/(members)');
@@ -30,5 +30,13 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
         borderRadius: 50,
+        shadowColor: cyanColors[500],
+        shadowOffset: {
+            width: 0,
+            height: 4,
+        },
+        shadowOpacity: 0.3,
+        shadowRadius: 4.65,
+        elevation: 8,
     },
 });
