@@ -1,11 +1,12 @@
 import { Box } from "@/components/ui/box";
 
-export const ScreenLayout = ({ children, className = "", ...props }: {
+export const ScreenLayout = ({ children, sideAlone=false, className = "", ...props }: {
   children: React.ReactNode;
   className?: string;
+  sideAlone?: boolean;
   [key: string]: any;
 }) => (
-  <Box className={`mt-12 pb-4 px-4 ${className}`} {...props}>
+  <Box className={`${!sideAlone ? "pt-12" : ""} pb-4 px-4 ${className}`} {...props}>
     {children}
   </Box>
 );

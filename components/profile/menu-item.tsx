@@ -4,9 +4,10 @@ import { Text } from "@/components/ui/text";
 import { Pressable } from "@/components/ui/pressable";
 import { Spinner } from "@/components/ui/spinner";
 import type { MenuItemType } from "@/data/profile-menu";
-import { IconSymbol } from "../ui/icon-symbol";
 import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { MaterialIcons } from "@expo/vector-icons";
+import { ChevronRightIcon, Icon } from "../ui/icon";
 
 type MenuItemProps = MenuItemType;
 
@@ -29,7 +30,7 @@ export const MenuItem = ({ icon, label, onPress }: MenuItemProps) => {
   return (
     <Pressable onPress={handlePress} disabled={isLoading} className="py-3 px-4 active:bg-gray-100 dark:active:bg-gray-700">
       <HStack space="md" className="flex-1 justify-center">
-        <IconSymbol 
+        <MaterialIcons 
           name={icon} 
           size={28}
           color={iconColor}
@@ -38,9 +39,9 @@ export const MenuItem = ({ icon, label, onPress }: MenuItemProps) => {
         {isLoading ? (
           <Spinner animating={true} size="small" />
         ) : (
-          <IconSymbol 
-            name="chevron.right" 
-            size={28} 
+          <Icon
+            as={ChevronRightIcon} 
+            size="2xl" 
             color={iconColor}
           />
         )}

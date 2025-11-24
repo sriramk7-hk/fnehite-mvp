@@ -3,20 +3,26 @@ import { Text } from "@/components/ui/text";
 import { VStack } from "../ui/vstack";
 import { Image } from "../ui/image";
 import { DEFAULT_PROFILE_IMAGE } from "@/constants/images"
-import { cyanColors, backgroundDefaultColorTouchableOpacity } from "@/constants/theme";
+import { THEME_COLORS, backgroundDefaultColorTouchableOpacity } from "@/constants/theme";
+import { InitialAvatar } from "../ui/InitialsAvatar";
 
 interface TotalAssetsProps {
+  userName?: string,
   imgUrl?: string;
-  amount: string;
+  amount?: string;
 }
 
-export default function TotalAssets({ imgUrl = DEFAULT_PROFILE_IMAGE, amount }: TotalAssetsProps) {
+export default function MemberTotalAssets({ imgUrl, amount="N/A", userName="None" }: TotalAssetsProps) {
   return (
     <VStack className="items-center space-y-4">
-      <View >
-        <Image style={styles.imageContainer} alt="user-image" source={{ uri: imgUrl }} />
+      <View>
+        {
+          imgUrl ?
+            <Image style={[styles.imageContainer, styles.imageStyle, styles.borderColorStyle]} alt="user-image" source={{ uri: imgUrl }} />
+          : <InitialAvatar defaultColor={true} style={[styles.borderColorStyle]} size={120} name={userName} />
+        }
       </View>
-      <View style={styles.amountContainer}>
+      <View style={[styles.borderColorStyle, styles.amountContainer]}>
         <Text style={styles.amountStyle}>
           {amount}
         </Text>
@@ -26,30 +32,34 @@ export default function TotalAssets({ imgUrl = DEFAULT_PROFILE_IMAGE, amount }: 
 }
 
 const styles = StyleSheet.create({
-  amountStyle: { color: cyanColors[500], fontSize: 20, fontWeight: "bold" },
+  amountStyle: { color: THEME_COLORS[500], fontSize: 20, fontWeight: "bold" },
   amountContainer: {
-    marginTop: -14,
-    backgroundColor: cyanColors[50],
+    marginTop: -12,
+    backgroundColor: THEME_COLORS[50],
     borderRadius: 20,
     paddingVertical: 8,
     paddingHorizontal: 24,
-    shadowColor: cyanColors[300],
+    shadowColor: THEME_COLORS[300],
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.10,
     shadowRadius: 6,
+  },
+  borderColorStyle: {
+    borderWidth: 2,
+    borderColor: THEME_COLORS[300],
+  },
+  imageStyle: {
+    backgroundColor: backgroundDefaultColorTouchableOpacity,
+    shadowColor: THEME_COLORS[300],
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.12,
+    shadowRadius: 8,
   },
   imageContainer: {
     width: 120,
     height: 120,
     borderRadius: 80,
-    borderWidth: 2,
-    borderColor: cyanColors[300],
-    backgroundColor: backgroundDefaultColorTouchableOpacity,
     alignItems: "center",
-    justifyContent: "center",
-    shadowColor: cyanColors[300],
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.12,
-    shadowRadius: 8,
+    justifyContent: "center"
   }
 })

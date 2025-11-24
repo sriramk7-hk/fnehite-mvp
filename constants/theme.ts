@@ -5,14 +5,17 @@
 
 import { Platform } from 'react-native';
 
-export const cyanColors = {
+export const THEME_COLORS = {
   50: "#e0f7fa",
   300: "#67e8f9",
   500: "#06b6d4",
 }
 
-const tintColorLight = cyanColors[500];
-const tintColorDark = cyanColors[300];
+export const THEME_TITLE_COLOR = "#48cae4"
+export const WHITE = "#ffffff"
+
+const tintColorLight = THEME_COLORS[500];
+const tintColorDark = THEME_COLORS[300];
 
 const borderColor = "#bae6fd"
 const backgroundActiveColorTouchableOpacity = "#e0f2fe"

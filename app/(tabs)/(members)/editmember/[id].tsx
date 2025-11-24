@@ -9,7 +9,7 @@ import { useEffect, useState } from "react";
 import { Spinner } from "@/components/spinner";
 import { ScrollView } from "react-native";
 import { VStack } from "@/components/ui/vstack";
-import RecurringDepositSetup from "@/components/members/setup-recurring-deposit";
+import RecurringDeposit from "@/components/members/recurring-deposit";
 
 export default function MemberDetailsScreen() {
   const { id } = useLocalSearchParams();
@@ -41,7 +41,7 @@ export default function MemberDetailsScreen() {
       <ScreenLayout>
           <VStack space="lg">
             <MemberDetailsCard member={member} />
-            <RecurringDepositSetup />
+            <RecurringDeposit />
           </VStack>
       </ScreenLayout>
     </ScrollView>

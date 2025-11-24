@@ -9,6 +9,8 @@ import {
   IPrimitiveIcon,
   Svg,
 } from '@gluestack-ui/core/icon/creator';
+import { MaterialIcons } from '@expo/vector-icons';
+import { ComponentProps } from 'react';
 
 export const UIIcon = createIcon({
   Root: PrimitiveIcon,
@@ -27,6 +29,7 @@ const iconStyle = tva({
       'md': 'h-[18px] w-[18px]',
       'lg': 'h-5 w-5',
       'xl': 'h-6 w-6',
+      '2xl': 'h-8 w-8'
     },
   },
 });
@@ -114,6 +117,9 @@ const createIconUI = ({ ...props }: ParameterTypes) => {
 };
 export { createIconUI as createIcon };
 // All Icons
+
+export type MaterialIconsName = ComponentProps<typeof MaterialIcons>['name'];
+
 const AddIcon = createIcon({
   Root: Svg,
   viewBox: '0 0 24 24',

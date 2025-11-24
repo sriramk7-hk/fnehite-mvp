@@ -1,7 +1,7 @@
 import { Tabs } from 'expo-router';
 import React from 'react';
 import { HapticTab } from '@/components/haptic-tab';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { Octicons, FontAwesome } from '@expo/vector-icons';
 import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { AddMembersTabIcon } from '@/components/members/add-members-tab-icon';
@@ -17,14 +17,14 @@ export default function TabLayout() {
         tabBarShowLabel: false,
         headerShown: false,
         tabBarIconStyle: {
-          top: 6
+          top: 10
         },
         tabBarButton: HapticTab,
         tabBarStyle: {
           position: 'absolute',
           bottom: 20,
-          marginLeft: 20,
-          marginRight: 20,
+          marginLeft: 15,
+          marginRight: 15,
           borderRadius: 15
         }
       }}
@@ -34,9 +34,9 @@ export default function TabLayout() {
         options={{
           title: 'Home',
           tabBarIcon: ({ focused }) => (
-            <IconSymbol
+            <Octicons
               size={28}
-              name="house.fill"
+              name="home-fill"
               color={focused ? activeIcon : inactiveIcon}
             />
           ),
@@ -54,9 +54,9 @@ export default function TabLayout() {
         options={{
           title: 'Profile',
           tabBarIcon: ({ focused }) => (
-            <IconSymbol
+            <FontAwesome
               size={28}
-              name="person.fill"
+              name="user-circle"
               color={focused ? activeIcon : inactiveIcon}
             />
           ),

@@ -1,5 +1,5 @@
 import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Colors, cyanColors } from '@/constants/theme';
+import { Colors, THEME_COLORS } from '@/constants/theme';
 import { BottomTabBarButtonProps } from '@react-navigation/bottom-tabs';
 import { TouchableOpacity, StyleSheet } from 'react-native';
 import { router } from "expo-router";
@@ -30,7 +30,7 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
         borderRadius: 50,
-        shadowColor: cyanColors[500],
+        shadowColor: THEME_COLORS[500],
         shadowOffset: {
             width: 0,
             height: 4,

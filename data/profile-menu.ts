@@ -1,11 +1,12 @@
 import { router } from "expo-router";
 import { useAuth } from "@/context/AuthContext";
 import { Alert } from "react-native";
-import { IconSymbolName } from "@/components/ui/icon-symbol";
+import { MaterialIcons } from "@expo/vector-icons";
+import { MaterialIconsName } from "@/components/ui/icon";
 
 export interface MenuItemType {
   id: string;
-  icon: IconSymbolName;
+  icon: MaterialIconsName;
   label: string;
   onPress: () => Promise<void> | void;
   dividerAfter?: boolean;
@@ -22,13 +23,13 @@ export const useProfileMenu = () => {
   const menuItems: MenuItemType[] = [
     {
       id: "account",
-      icon: "person.2.badge.gearshape",
+      icon: "manage-accounts",
       label: "Account",
       onPress: () => handleNavigation("Account"),
     },
     {
       id: "logout",
-      icon: "backward.fill",
+      icon: "logout",
       label: "Logout",
       onPress: async () => {
         logout()
