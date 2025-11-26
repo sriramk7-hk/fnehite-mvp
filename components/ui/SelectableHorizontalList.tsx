@@ -25,8 +25,8 @@ export default function SelectableHorizontalList({ list=[], selected="", header,
 			<ScrollView horizontal showsHorizontalScrollIndicator={false}>
 				<HStack space="lg">
 					{
-						list.map((val) => (
-							<Pressable onPress={() => onSelect(val.id)}>
+						list.map((val, ind) => (
+							<Pressable key={ind} onPress={() => onSelect(val.id)}>
 								{({pressed}) => {
 									let isActive = pressed || selected === val.id
 									return (

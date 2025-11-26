@@ -56,6 +56,7 @@ const buttonStyle = tva({
       outline:
         'bg-transparent border data-[hover=true]:bg-background-50 data-[active=true]:bg-transparent',
       solid: '',
+      themed: `bg-app-500`
     },
 
     size: {
@@ -136,6 +137,7 @@ const buttonTextStyle = tva({
       outline: '',
       solid:
         'text-typography-0 data-[hover=true]:text-typography-0 data-[active=true]:text-typography-0',
+      themed: `text-app-50`
     },
     size: {
       xs: 'text-xs',

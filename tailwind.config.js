@@ -19,6 +19,11 @@ module.exports = {
   theme: {
     extend: {
       colors: {
+        app: {
+          50: "#e0f7fa",
+          300: "#67e8f9",
+          500: "#06b6d4"
+        },
         primary: {
           0: 'rgb(var(--color-primary-0)/<alpha-value>)',
           50: 'rgb(var(--color-primary-50)/<alpha-value>)',

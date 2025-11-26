@@ -5,6 +5,7 @@ import { Image } from "../ui/image";
 import { DEFAULT_PROFILE_IMAGE } from "@/constants/images"
 import { THEME_COLORS, backgroundDefaultColorTouchableOpacity } from "@/constants/theme";
 import { InitialAvatar } from "../ui/InitialsAvatar";
+import constants from "@/constants/constants";
 
 interface TotalAssetsProps {
   userName?: string,
@@ -19,12 +20,12 @@ export default function MemberTotalAssets({ imgUrl, amount="N/A", userName="None
         {
           imgUrl ?
             <Image style={[styles.imageContainer, styles.imageStyle, styles.borderColorStyle]} alt="user-image" source={{ uri: imgUrl }} />
-          : <InitialAvatar defaultColor={true} style={[styles.borderColorStyle]} size={120} name={userName} />
+          : <InitialAvatar defaultColor={true} style={[styles.borderColorStyle]} size={150} name={userName} />
         }
       </View>
       <View style={[styles.borderColorStyle, styles.amountContainer]}>
         <Text style={styles.amountStyle}>
-          {amount}
+          {constants.CURRENCY_SYMBOL}{amount}
         </Text>
       </View>
     </VStack>
@@ -56,8 +57,8 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
   },
   imageContainer: {
-    width: 120,
-    height: 120,
+    width: 150,
+    height: 150,
     borderRadius: 80,
     alignItems: "center",
     justifyContent: "center"

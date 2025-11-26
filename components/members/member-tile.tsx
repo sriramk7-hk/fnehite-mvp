@@ -5,6 +5,7 @@ import { VStack } from "@/components/ui/vstack";
 import { Pressable } from "@/components/ui/pressable";
 import { DEFAULT_PROFILE_IMAGE } from "@/constants/images";
 import { InitialAvatar } from "../ui/InitialsAvatar";
+import { ThemedText } from "../themed-text";
 
 interface MemberTileProps {
   _id: string;
@@ -18,22 +19,25 @@ export const MemberTile = ({ userName, role = "member", imageUrl, onPress }: Mem
   return (
     <Pressable onPress={onPress} className="flex-1 m-2">
       <Surface className="p-4">
-        <VStack space="sm" className="items-center">
+        <VStack space="md" className="items-center">
           {
             imageUrl ?
               <Image
                 source={{ uri: imageUrl }}
-                className="w-20 h-20 rounded-full"
+                size={"xl"}
+                className="rounded-full"
                 alt={userName}
               />
-            : <InitialAvatar size={65} name={userName} />
+            : <InitialAvatar size={112} name={userName} />
           }
-          <Text className="font-semibold text-center">
-            {userName}
-          </Text>
-          <Text className="text-sm">
-            {role}
-          </Text>
+          <VStack className="items-center">
+            <ThemedText type="defaultSemiBold" themed>
+              {userName}
+            </ThemedText>
+            <ThemedText type="small" className="opacity-50">
+              {role}
+            </ThemedText>
+          </VStack>
         </VStack>
       </Surface>
     </Pressable>

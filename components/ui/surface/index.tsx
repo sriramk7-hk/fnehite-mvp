@@ -1,13 +1,16 @@
 import { Box } from "@/components/ui/box";
 import { Platform, useColorScheme } from "react-native";
+import { THEME_COLORS } from "@/constants/theme";
 
-export const Surface = ({ children, className = "", ...props }: {
+export const Surface = ({ children, themed, className = "", ...props }: {
   children: React.ReactNode;
   className?: string;
+  themed?: boolean
   [key: string]: any;
 }) => {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
+  let color = themed ? THEME_COLORS["50"] : "#ffffff"
 
   return (
     <Box
@@ -20,7 +23,7 @@ export const Surface = ({ children, className = "", ...props }: {
           shadowOpacity: 0.3,
           shadowRadius: 8,
         } : {
-          backgroundColor: '#ffffff',
+          backgroundColor: color,
           shadowColor: '#a1a1aa',
           shadowOffset: { width: -8, height: -8 },
           shadowOpacity: 0.4,

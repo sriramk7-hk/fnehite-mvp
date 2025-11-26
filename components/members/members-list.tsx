@@ -11,6 +11,8 @@ import { NoData } from "@/components/ui/no-data";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 import { Spinner } from "@/components/spinner";
+import { ThemedText } from "../themed-text";
+import { Surface } from "../ui/surface";
 
 export function MembersListComponent() {
   const [members, setMembers] = useState<Member[]>([]);
@@ -44,17 +46,17 @@ export function MembersListComponent() {
 
   return (
     <VStack space={"md"}>
-        <Text size={"xl"}>Members</Text>
+        <ThemedText themed type="subtitle">Members</ThemedText>
         {
             members.length === 0 && (<NoData message="No members found. Add a new member pressing the + button." />)
         }
         <HStack className="flex-wrap -mx-2">
         {members?.map((member, index) => (
-            <HStack key={index} className="w-1/2 mb-2">
-            <MemberTile
-                {...member}
-                onPress={() => handleMemberPress(member._id)}
-            />
+            <HStack key={index} className="w-1/2">
+              <MemberTile
+                  {...member}
+                  onPress={() => handleMemberPress(member._id)}
+              />
             </HStack>
         ))}
         </HStack>
