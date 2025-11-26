@@ -1,14 +1,19 @@
 import { useAuth } from '@/context/AuthContext';
-import { Heading } from '@/components/ui/heading';
+import { ThemedText } from '../themed-text';
 import { HStack } from '../ui/hstack';
 import { InitialAvatar } from '../ui/InitialsAvatar';
+import { VStack } from '../ui/vstack';
+import { Text } from '../ui/text';
 
 export function GreetingsCard() {
     const { user } = useAuth();
     return (
-        <HStack className='flex justify-start items-center gap-2'>
-            <InitialAvatar size={35} name={user?.userName || ""} />
-            <Heading size={"2xl"}>Hello, {user?.userName}</Heading>
+        <HStack className='flex justify-between items-center gap-2'>
+            <VStack space="sm">
+                <Text className='text-2xl font-medium'>👋 Hello!</Text>
+                <Text className='text-5xl font-semibold'>{user?.userName}</Text>
+            </VStack>
+            <InitialAvatar size={65} name={user?.userName || ""} />
         </HStack>
     )
 }

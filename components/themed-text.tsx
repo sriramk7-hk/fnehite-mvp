@@ -24,7 +24,7 @@ export function ThemedText({
 
   return (
     <Text
-      className={className}
+      className={`${className}`}
       style={[
         { color },
         type === 'default' ? styles.default : undefined,
@@ -57,7 +57,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 32,
     fontWeight: 'bold',
-    lineHeight: 32,
+    lineHeight: 36,
   },
   subtitle: {
     fontSize: 20,
