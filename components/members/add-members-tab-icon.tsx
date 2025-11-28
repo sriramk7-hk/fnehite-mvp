@@ -7,7 +7,6 @@ import { router } from "expo-router";
 export const AddMembersTabIcon = (props: BottomTabBarButtonProps) => {
 
     function NavigateAddmembers() {
-        console.log("Navigate to Add Members Screen");
         router.replace('/(tabs)/(members)');
     }
 
