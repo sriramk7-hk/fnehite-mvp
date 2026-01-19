@@ -19,8 +19,8 @@ export default function PortfolioList({}) {
 	const renderPagination = () => {
 	    return (
 	      <View className='flex-row justify-center mt-4'>
-	        {data.map((_, index) => (
-	          <View key={index} className='h-8 w-10 color-slate-400' />
+	        {data.map((val, index) => (
+	          <View key={index} className='h-7 w-7 bg-slate-400' />
 	        ))}
 	      </View>
 	    );
@@ -35,7 +35,7 @@ export default function PortfolioList({}) {
 	        pagingEnabled={true}
 	        showsHorizontalScrollIndicator={false}
 	      />
-	      {renderPagination()}
+	      {/*{renderPagination()}*/}
 	    </View>
 	)
 }

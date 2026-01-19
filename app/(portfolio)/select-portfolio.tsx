@@ -8,12 +8,13 @@ export default function SelectPortfolio() {
 
   return (
     <ScrollView className="flex-1">
-      <ScreenLayout>
+      
         <VStack space="lg">
-        	<Text className="text-3xl font-medium">Configure Portfolio</Text>
+          <ScreenLayout>
+            <Text className="text-3xl font-medium">Premade Portfolio</Text>
+          </ScreenLayout>
         	<PortfolioList />
         </VStack>
-      </ScreenLayout>
     </ScrollView>
   );
 }

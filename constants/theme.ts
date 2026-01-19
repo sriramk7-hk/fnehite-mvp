@@ -11,6 +11,11 @@ export const THEME_COLORS = {
   500: "#06b6d4",
 }
 
+export const THEME_COLORS_2 = {
+  a: "#17C3B2",
+  b: "#E6FCF7"
+}
+
 export const THEME_TITLE_COLOR = "#48cae4"
 export const WHITE = "#ffffff"
 
