@@ -16,7 +16,7 @@ export default function SplashScreen() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>FINHITE MVP</Text>
+      <Text style={styles.title}>FINHITE MEP</Text>
       <ActivityIndicator size="large" color="#007AFF" />
     </View>
   );

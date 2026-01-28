@@ -6,7 +6,7 @@ export interface Member {
   imageUrl: string;
 }
 
-import { FormField } from "@/components/ui/form";
+import type { FormField } from "@/types/component-types";
 
 export const memberFormFields: FormField[] = [
   {
