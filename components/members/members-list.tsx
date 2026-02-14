@@ -1,11 +1,11 @@
 
 import { HStack } from "@/components/ui/hstack";
-import { useEffect, useState } from "react";
+import React from "react";
 import { router } from "expo-router";
 import { MemberTile } from "@/components/members/member-tile";
 import { Member } from "@/data/members";
-import { getMembers } from "@/api/member";
-import { useMutation } from "@tanstack/react-query";
+import { getMembers, memberKeys } from "@/api/member";
+import { useQuery } from "@tanstack/react-query";
 import { useMessage } from "@/context/MessageContext";
 import { NoData } from "@/components/ui/no-data";
 import { Text } from "@/components/ui/text";
@@ -15,33 +15,28 @@ import { ThemedText } from "../themed-text";
 import { Surface } from "../ui/surface";
 
 export function MembersListComponent() {
-  const [members, setMembers] = useState<Member[]>([]);
   const { showMessage } = useMessage();
-  
-  const fetchMembersMutation = useMutation({
-    mutationFn: getMembers,
-    onSuccess: (data) => {
-      console.log("Fetched members:", data);
-      setMembers(data.members || []);
-    },
-    onError: (error) => {
-      showMessage({ type: "error", message: error.message });
-    }
+
+  const { data, isLoading, isError, error } = useQuery({
+    queryKey: memberKeys.all,
+    queryFn: getMembers
   });
 
-  useEffect(() => {
-    fetchMembersMutation.mutate();
-  }, []);
+  const members: Member[] = data?.members || [];
+
+  React.useEffect(() => {
+    if (isError) {
+      showMessage({ type: 'error', message: (error as any)?.message || 'Failed to load members' });
+    }
+  }, [isError, error]);
 
   const handleMemberPress = (id: string) => {
     router.push(`/editmember/${id}`);
   };
   
 
-  if (fetchMembersMutation.isPending) {
-    return (
-      <Spinner />
-    );
+  if (isLoading) {
+    return <Spinner />;
   }
 
   return (

@@ -8,7 +8,7 @@ export type ThemedTextProps = TextProps & {
   darkColor?: string;
   themed?: boolean,
   className?: string,
-  type?: 'default' | 'title' | 'defaultSemiBold' | 'subtitle' | 'link' | 'small';
+  type?: 'default' | 'title' | 'defaultSemiBold' | 'subtitle' | 'link' | 'small' | 'subtitleThin';
 };
 
 export function ThemedText({
@@ -31,6 +31,7 @@ export function ThemedText({
         type === 'title' ? styles.title : undefined,
         type === 'defaultSemiBold' ? styles.defaultSemiBold : undefined,
         type === 'subtitle' ? styles.subtitle : undefined,
+        type === 'subtitleThin' ? styles.subtitleThin : undefined,
         type === 'link' ? styles.link : undefined,
         type === 'small' ? styles.small : undefined,
         style,
@@ -59,8 +60,11 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     lineHeight: 36,
   },
+  subtitleThin: {
+    fontSize: 18,
+  },
   subtitle: {
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: 'bold',
   },
   link: {
