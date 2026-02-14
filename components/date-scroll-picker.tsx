@@ -18,6 +18,7 @@ type Props = {
   itemHeight?: number;
   visibleItemCount?: number; // must be odd
   style?: any;
+  className?: string;
 };
 
 const MONTHS = [
@@ -36,6 +37,7 @@ export default function DateScrollPicker({
   itemHeight = 40,
   visibleItemCount = 5,
   style,
+  className=""
 }: Props) {
   // ensure visibleItemCount is odd
   if (visibleItemCount % 2 === 0) visibleItemCount = visibleItemCount + 1;
@@ -114,7 +116,7 @@ export default function DateScrollPicker({
     const centerTop = itemHeight * offsetPad;
 
     return (
-      <View style={[styles.dialBox, { width: 110, height: boxHeight }] }>
+      <View style={[styles.dialBox, { width: 100, height: boxHeight }] }>
         <ScrollView
           ref={ref}
           showsVerticalScrollIndicator={false}
@@ -162,7 +164,7 @@ export default function DateScrollPicker({
   };
 
   return (
-    <View style={[styles.container, style]}>
+    <View className={className} style={[styles.container, style]}>
       {renderColumn(days, dayRef, 'day', (d) => String(d), 'day')}
       {renderColumn(months, monthRef, 'month', (m) => m.label, 'month')}
       {renderColumn(years, yearRef, 'year', (y) => String(y), 'year')}

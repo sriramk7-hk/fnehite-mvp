@@ -46,7 +46,7 @@ export default function Login() {
     });
 
     const handleRegisterRedirect = () => {
-        router.replace('/(auth)/landing-page');
+        router.replace('/(auth)/register');
     }
 
     return (
