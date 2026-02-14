@@ -15,6 +15,10 @@ import { Link, LinkText } from "@/components/ui/link"
 import { useAuth } from "@/context/AuthContext"
 import { router } from "expo-router"
 import { useMessage } from "@/context/MessageContext"
+import BackgroundGradient from '@/components/ui/background-gradient'
+import { ACCENT_COLORS } from '@/constants/theme'
+import { View, ImageBackground } from 'react-native'
+import { LOGIN_BACKGROUND } from '@/constants/images'
 
 export default function Login() {
     const { login, isLoggedIn } = useAuth();
@@ -42,38 +46,49 @@ export default function Login() {
     });
 
     const handleRegisterRedirect = () => {
-        router.replace('/(auth)/register');
+        router.replace('/(auth)/landing-page');
     }
 
     return (
-        <Center className="flex-1">
-            <Box className="p-5 max-w-96 border border-background-300 rounded-lg w-3/4">
-                <VStack className="pb-4" space="xs">
-                    <Heading className="leading-[30px]">Login</Heading>
-                    <Text className="text-sm">
-                        Welcome back. Please enter the email and password.
-                    </Text>
-                </VStack>
-                <VStack className="py-2" space="xl">
-                    <Input>
-                        <InputField placeholder="Email" value={credentials.userId || ""} onChangeText={(data) => handleInputChange(data, "userId")} />
-                    </Input>
-                    <Input>
-                        <InputField placeholder="Password" type="password" onChangeText={(data) => handleInputChange(data, "password")} />
-                    </Input>
-                    <Button onPress={() => loginMutation.mutate()} disabled={loginMutation.isPending}>
-                        {
-                            loginMutation.isPending ? <ButtonSpinner animating={true} /> : null
-                        }
-                        <ButtonText>Login</ButtonText>
-                    </Button>
-                    <HStack reversed>
-                        <Link onPress={() => handleRegisterRedirect()}>
-                            <LinkText>Don't have an account? Register</LinkText>
-                        </Link>
-                    </HStack>
-                </VStack>
-            </Box>
-        </Center>
+        
+        <ImageBackground source={LOGIN_BACKGROUND} className="flex-1" resizeMode="cover">
+            
+            <Center className="flex-1 px-2">
+                <Box className="p-6 max-w-96 rounded-2xl w-11/12 bg-white/90 shadow-md">
+                    <VStack className="pb-2" space="xs">
+                        <Heading size="xl" className="leading-[30px]">Welcome Back</Heading>
+                        <Text className="text-sm text-foreground/70">
+                            Enter your credentials to continue.
+                        </Text>
+                    </VStack>
+
+                    <VStack className="py-4" space="xl">
+                        <Input>
+                            <InputField placeholder="Email" value={credentials.userId || ""} onChangeText={(data) => handleInputChange(data, "userId")} />
+                        </Input>
+                        <Input>
+                            <InputField placeholder="Password" type="password" onChangeText={(data) => handleInputChange(data, "password")} />
+                        </Input>
+
+                        <Button onPress={() => loginMutation.mutate()} disabled={loginMutation.isPending} style={[{ backgroundColor: ACCENT_COLORS.finhite_green }, styles.buttonStyle]}>
+                            {loginMutation.isPending ? <ButtonSpinner animating={true} /> : null}
+                            <ButtonText className="text-white">Login</ButtonText>
+                        </Button>
+
+                        <HStack reversed>
+                            <Link onPress={() => handleRegisterRedirect()}>
+                                <LinkText>Don't have an account? Register</LinkText>
+                            </Link>
+                        </HStack>
+                    </VStack>
+                </Box>
+            </Center>
+        </ImageBackground>
     )
+}
+
+const styles = {
+    buttonStyle: {
+        borderRadius: 14,
+    }
 }

@@ -1,5 +1,5 @@
 import { ScreenLayout } from "@/components/ui/screen-layout";
-import { ScrollView } from "react-native";
+import { ScrollView, ImageBackground } from "react-native";
 import SuccessMessage from "@/components/success-message";
 import AuthAPI from "@/api/auth";
 import { HStack } from "@/components/ui/hstack";
@@ -9,6 +9,7 @@ import { Heading } from "@/components/ui/heading";
 import { useMutation } from '@tanstack/react-query';
 import { useMessage } from '@/context/MessageContext';
 import { RegistrationHome } from "@/components/auth/registration-home";
+import { REGISTER_BACKGROUND } from '@/constants/images'
 
 export default function Register() {
   const { showMessage } = useMessage();
@@ -41,12 +42,14 @@ export default function Register() {
   };
 
   return (
-    <ScreenLayout>
-      <ScrollView>
-        
-        <RegistrationHome />
-      </ScrollView>
-    </ScreenLayout>
+    <ImageBackground source={REGISTER_BACKGROUND} className="flex-1" resizeMode="cover">
+      <ScreenLayout>
+          <ScrollView>
+            
+            <RegistrationHome />
+          </ScrollView>
+      </ScreenLayout>
+    </ImageBackground>
     
   );
 }

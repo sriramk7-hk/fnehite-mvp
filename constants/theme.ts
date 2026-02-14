@@ -19,6 +19,22 @@ export const THEME_COLORS_2 = {
 export const THEME_TITLE_COLOR = "#48cae4"
 export const WHITE = "#ffffff"
 
+// App-specific accent colors
+export const ACCENT_COLORS = {
+  finhite_blue: '#1f8fff',
+  finhite_green: '#4ade80',
+}
+
+// gradient pairing for accents (used by BackgroundGradient component)
+// Soft pastel gradient for subtle background accents
+export const ACCENT_GRADIENT = {
+  // a gentle pastel trio: very light blue -> pale pink -> mint
+  colors: ['#C1E1C1', '#AEC6CF', '#FFB347'],
+  // keep start/end for backward compatibility
+  start: '#eef6ff',
+  end: '#f0fff4',
+}
+
 const tintColorLight = THEME_COLORS[500];
 const tintColorDark = THEME_COLORS[300];
 

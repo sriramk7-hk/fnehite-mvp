@@ -10,7 +10,7 @@ export default function SplashScreen() {
     
     if (isLoading) return;
     else if (isLoggedIn) router.replace('/(tabs)');
-    else router.replace('/(auth)/login');
+    else router.replace('/(auth)/landing-page');
 
   }, [isLoading, isLoggedIn]);
 
