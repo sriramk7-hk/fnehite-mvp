@@ -17,9 +17,10 @@ const chartColors = [
 ];
 
 export function InvestmentCard({ item, cardWidth, cardHeight }: { item: any, cardWidth?: number, cardHeight?: number }) {
-    const containerWidth = cardWidth ?? Dimensions.get("window").width - 32;
+    const ScreenWidth = Dimensions.get("window").width
+    const containerWidth = cardWidth ?? ScreenWidth - 32;
     const containerHeight = cardHeight ?? Math.round(Dimensions.get("window").height * 0.8);
-    const pieWidth = Math.round(containerWidth - 48);
+    const pieWidth = Math.round(ScreenWidth);
 
     const chartData = [
         {
@@ -70,21 +71,20 @@ export function InvestmentCard({ item, cardWidth, cardHeight }: { item: any, car
                     <Text style={styles.subtitle}>{item.description || 'Recommended for your child'}</Text>
                 </VStack>
             </VStack>
-            <VStack className="justify-center">
+            <View style={{ alignItems: 'center', marginVertical: 8 }}>
                 <PieChart
                     data={chartData}
                     width={pieWidth}
-                    height={Math.round(containerHeight * 0.45)}
+                    height={Math.round(containerHeight * 0.46)}
                     chartConfig={{
                         color: () => "#333",
                     }}
                     accessor={"population"}
                     backgroundColor={"transparent"}
-                    paddingLeft={"0"}
-                    center={[0, 0]}
+                    paddingLeft={"100"}
                     hasLegend={false}
                 />
-            </VStack>
+            </View>
             <View style={styles.legendContainer}>
                 {chartData.map((d, idx) => (
                     <View key={d.name} style={styles.legendRow}>
@@ -112,7 +112,8 @@ const styles = StyleSheet.create({
         color: "#17C3B2",
     },
     legendContainer: {
-        marginTop: 4,
+        marginTop: 8,
+        paddingHorizontal: 6,
     },
     legendRow: {
         flexDirection: "row",

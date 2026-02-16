@@ -10,12 +10,12 @@ export default function SelectPortfolio() {
   return (
     <ImageBackground source={GRADIENT_BACKGROUND_2} className="flex-1" resizeMode="cover">
       <ScrollView className="flex-1">
-          <VStack space="lg">
-            <ScreenLayout>
+          <ScreenLayout>
+            <VStack space="lg">
               <ThemedText type="title" themed>Premade Portfolio</ThemedText>
-            </ScreenLayout>
-            <PortfolioList />
-          </VStack>
+              <PortfolioList />
+            </VStack>
+          </ScreenLayout>
       </ScrollView>
     </ImageBackground>
   );

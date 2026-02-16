@@ -7,6 +7,7 @@ import { View, FlatList, Dimensions, StyleSheet, NativeSyntheticEvent, NativeScr
 import { ACCENT_COLORS } from '@/constants/theme'
 import { Button, ButtonText } from '@/components/ui/button'
 import { Center } from '@/components/ui/center'
+import { router } from "expo-router";
 
 const DATA = [
 	{id: 1, header: "Growth", description: "AHC"},
@@ -17,7 +18,8 @@ const DATA = [
 
 const WINDOW_WIDTH = Dimensions.get('window').width;
 const WINDOW_HEIGHT = Dimensions.get('window').height;
-const ITEM_WIDTH = Math.round(WINDOW_WIDTH * 0.95);
+const ITEM_WIDTH = Math.round(WINDOW_WIDTH - 28);
+const ITEM_HEIGHT = Math.round(WINDOW_HEIGHT * 0.8);
 const SPACING = 16;
 
 export default function PortfolioList({}) {
@@ -46,6 +48,10 @@ export default function PortfolioList({}) {
 		</View>
 	)
 
+	function handleNavigateConfirmNavigation() {
+	    router.push("/(transaction)/confirm-transaction")
+	 }
+
 	return (
 		<View>
 			<FlatList
@@ -57,11 +63,10 @@ export default function PortfolioList({}) {
 				snapToInterval={ITEM_WIDTH + SPACING}
 				decelerationRate='fast'
 				snapToAlignment='start'
-				contentContainerStyle={{ paddingHorizontal: (WINDOW_WIDTH - ITEM_WIDTH) / 2 }}
 				onMomentumScrollEnd={onMomentumScrollEnd}
 						renderItem={({ item, index }) => (
 							<View key={index} style={{ width: ITEM_WIDTH, marginRight: SPACING }}>
-								<InvestmentCard item={item} cardWidth={ITEM_WIDTH} cardHeight={Math.round(WINDOW_HEIGHT * 0.8)} />
+								<InvestmentCard item={item} cardWidth={ITEM_WIDTH} cardHeight={ITEM_HEIGHT} />
 							</View>
 						)}
 				/>
@@ -76,7 +81,7 @@ export default function PortfolioList({}) {
 							console.log('Select portfolio pressed', DATA[activeIndex]);
 						}}
 					>
-						<ButtonText className="text-white">Select this portfolio</ButtonText>
+						<ButtonText className="text-white" onPress={() => handleNavigateConfirmNavigation()}>Select this portfolio</ButtonText>
 					</Button>
 				</Center>
 		</View>
