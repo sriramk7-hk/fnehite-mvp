@@ -7,7 +7,7 @@ import { useMutation } from "@tanstack/react-query";
 import { addMember } from "@/api/member";
 import { useMessage } from "@/context/MessageContext";
 import { ImageBackground } from "react-native";
-import { REGISTER_BACKGROUND_2 } from "@/constants/images";
+import { GRADIENT_BACKGROUND_1 } from "@/constants/images";
 import { ThemedText } from "@/components/themed-text";
 import { HStack } from "@/components/ui/hstack";
 import { ThemedInput } from "@/components/themed-input";
@@ -34,7 +34,7 @@ export default function AddMemberScreen() {
   }
 
   return (
-    <ImageBackground source={REGISTER_BACKGROUND_2} className="flex-1" resizeMode="cover">
+    <ImageBackground source={GRADIENT_BACKGROUND_1} className="flex-1" resizeMode="cover">
       <ScreenLayout>
         <ScrollView>
           <VStack space="lg">

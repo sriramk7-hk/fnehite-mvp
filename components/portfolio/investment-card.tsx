@@ -16,7 +16,11 @@ const chartColors = [
     "#F0F4EF", // Small company stocks
 ];
 
-export function InvestmentCard({ item }: { item: any }) {
+export function InvestmentCard({ item, cardWidth, cardHeight }: { item: any, cardWidth?: number, cardHeight?: number }) {
+    const containerWidth = cardWidth ?? Dimensions.get("window").width - 32;
+    const containerHeight = cardHeight ?? Math.round(Dimensions.get("window").height * 0.8);
+    const pieWidth = Math.round(containerWidth - 48);
+
     const chartData = [
         {
             name: "Municipal bonds",
@@ -56,28 +60,28 @@ export function InvestmentCard({ item }: { item: any }) {
     ];
 
     return (
-        <Surface style={{ padding: 16, marginLeft: 16, marginRight: 16, width: Dimensions.get("window").width - 32 }}>
+        <Surface style={{ padding: 16, width: containerWidth, height: containerHeight, borderRadius: 16, overflow: 'hidden' }}>
             <VStack space={"sm"}>
                 <HStack className="justify-between">
-                    <ThemedText type="subtitle">Balanced</ThemedText>
+                    <ThemedText type="subtitle">{item.header || 'Balanced'}</ThemedText>
                     <MaterialIcons name="info-outline" size={20} color={THEME_COLORS_2.a} />
                 </HStack>
                 <VStack style={styles.subtitleContainer}>
-                    <Text style={styles.subtitle}>Recommended for your child</Text>
+                    <Text style={styles.subtitle}>{item.description || 'Recommended for your child'}</Text>
                 </VStack>
             </VStack>
-            <VStack className="justify--center">
+            <VStack className="justify-center">
                 <PieChart
                     data={chartData}
-                    width={Dimensions.get("window").width}
-                    height={180}
+                    width={pieWidth}
+                    height={Math.round(containerHeight * 0.45)}
                     chartConfig={{
                         color: () => "#333",
                     }}
                     accessor={"population"}
                     backgroundColor={"transparent"}
                     paddingLeft={"0"}
-                    center={[68, 0]}
+                    center={[0, 0]}
                     hasLegend={false}
                 />
             </VStack>

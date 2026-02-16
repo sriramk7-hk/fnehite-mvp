@@ -1,41 +1,106 @@
 import { Card } from '@/components/ui/card';
 import { Heading } from '@/components/ui/heading';
 import { Text } from '@/components/ui/text';
-import { View, FlatList } from "react-native"
+import React, { useRef, useState } from 'react';
+import { View, FlatList, Dimensions, StyleSheet, NativeSyntheticEvent, NativeScrollEvent, Pressable } from "react-native"
  import { InvestmentCard } from './investment-card';
+import { ACCENT_COLORS } from '@/constants/theme'
+import { Button, ButtonText } from '@/components/ui/button'
+import { Center } from '@/components/ui/center'
 
-const data = [
+const DATA = [
 	{id: 1, header: "Growth", description: "AHC"},
 	{id: 2, header: "Ultra-Growth", description: "AQWE"},
-	{id: 3, header: "Ultra-Growth", description: "AQWE"},
-	{id: 4, header: "Ultra-Growth", description: "AQWE"},
-	{id: 5, header: "Ultra-Growth", description: "AQWE"},
-	{id: 6, header: "Ultra-Growth", description: "AQWE"},
-	{id: 7, header: "Ultra-Growth", description: "AQWE"}
+	{id: 3, header: "Income", description: "INCO"},
+	{id: 4, header: "Value", description: "VAL"},
 ]
 
-export default function PortfolioList({}) {
+const WINDOW_WIDTH = Dimensions.get('window').width;
+const WINDOW_HEIGHT = Dimensions.get('window').height;
+const ITEM_WIDTH = Math.round(WINDOW_WIDTH * 0.95);
+const SPACING = 16;
 
-	const renderPagination = () => {
-	    return (
-	      <View className='flex-row justify-center mt-4'>
-	        {data.map((val, index) => (
-	          <View key={index} className='h-7 w-7 bg-slate-400' />
-	        ))}
-	      </View>
-	    );
+export default function PortfolioList({}) {
+	const [activeIndex, setActiveIndex] = useState(0);
+	const listRef = useRef<FlatList<any> | null>(null);
+
+	const onMomentumScrollEnd = (ev: NativeSyntheticEvent<NativeScrollEvent>) => {
+		const offsetX = ev.nativeEvent.contentOffset.x;
+		const index = Math.round(offsetX / (ITEM_WIDTH + SPACING));
+		setActiveIndex(index);
 	}
+
+	const renderPagination = () => (
+		<View style={styles.pagination}>
+			{DATA.map((_, i) => (
+				<Pressable
+					key={i}
+					onPress={() => listRef.current?.scrollToOffset({ offset: i * (ITEM_WIDTH + SPACING), animated: true })}
+					style={[
+						styles.dot,
+						i === activeIndex ? styles.dotActive : undefined,
+						{ backgroundColor: i === activeIndex ? ACCENT_COLORS.finhite_blue : '#E6EEF9' }
+					]}
+				/>
+			))}
+		</View>
+	)
 
 	return (
 		<View>
-	      <FlatList
-	        data={data}
-	        renderItem={({ item }) => <InvestmentCard item={item} />}
-	        horizontal={true}
-	        pagingEnabled={true}
-	        showsHorizontalScrollIndicator={false}
-	      />
-	      {/*{renderPagination()}*/}
-	    </View>
+			<FlatList
+				ref={listRef}
+				data={DATA}
+				keyExtractor={(item) => String(item.id)}
+				horizontal
+				showsHorizontalScrollIndicator={false}
+				snapToInterval={ITEM_WIDTH + SPACING}
+				decelerationRate='fast'
+				snapToAlignment='start'
+				contentContainerStyle={{ paddingHorizontal: (WINDOW_WIDTH - ITEM_WIDTH) / 2 }}
+				onMomentumScrollEnd={onMomentumScrollEnd}
+						renderItem={({ item, index }) => (
+							<View key={index} style={{ width: ITEM_WIDTH, marginRight: SPACING }}>
+								<InvestmentCard item={item} cardWidth={ITEM_WIDTH} cardHeight={Math.round(WINDOW_HEIGHT * 0.8)} />
+							</View>
+						)}
+				/>
+				{renderPagination()}
+				<Center>
+					<Button
+						size="lg"
+						action="primary"
+						style={{ width: ITEM_WIDTH, marginTop: 16, borderRadius: 14, backgroundColor: ACCENT_COLORS.finhite_blue }}
+						onPress={() => {
+							// TODO: wire selection action
+							console.log('Select portfolio pressed', DATA[activeIndex]);
+						}}
+					>
+						<ButtonText className="text-white">Select this portfolio</ButtonText>
+					</Button>
+				</Center>
+		</View>
 	)
 }
+
+const styles = StyleSheet.create({
+	pagination: {
+		flexDirection: 'row',
+		justifyContent: 'center',
+		alignItems: 'center',
+		marginTop: 12,
+		gap: 8,
+	},
+	dot: {
+		width: 10,
+		height: 10,
+		borderRadius: 12,
+		marginHorizontal: 6,
+		backgroundColor: '#E6EEF9',
+	},
+	dotActive: {
+		width: 22,
+		height: 10,
+		borderRadius: 12,
+	}
+})
