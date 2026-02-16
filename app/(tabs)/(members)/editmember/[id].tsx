@@ -10,7 +10,10 @@ import { Spinner } from "@/components/spinner";
 import { ScrollView } from "react-native";
 import { VStack } from "@/components/ui/vstack";
 import RecurringDeposit from "@/components/members/recurring-deposit";
- import MemberPortfolio from "@/components/members/member-portfolio";
+import MemberPortfolio from "@/components/members/member-portfolio";
+import MemberTransaction from "@/components/members/member-transactions";
+import PANCard from "@/components/members/pan-card";
+import BankAccountCard from "@/components/members/bank-account-card";
 
 export default function MemberDetailsScreen() {
   const { id } = useLocalSearchParams();
@@ -42,8 +45,11 @@ export default function MemberDetailsScreen() {
       <ScreenLayout>
           <VStack space="lg">
             <MemberDetailsCard member={member} />
+            <PANCard />
+            <BankAccountCard  />
             <RecurringDeposit />
             <MemberPortfolio />
+            <MemberTransaction />
           </VStack>
       </ScreenLayout>
     </ScrollView>
