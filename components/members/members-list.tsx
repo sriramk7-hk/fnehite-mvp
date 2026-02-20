@@ -31,7 +31,7 @@ export function MembersListComponent() {
   }, [isError, error]);
 
   const handleMemberPress = (id: string) => {
-    router.push(`/editmember/${id}`);
+    router.push(`/(investment)/member-investment`);
   };
   
 

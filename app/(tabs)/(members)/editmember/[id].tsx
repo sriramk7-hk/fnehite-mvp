@@ -9,7 +9,6 @@ import { useEffect, useState } from "react";
 import { Spinner } from "@/components/spinner";
 import { ScrollView } from "react-native";
 import { VStack } from "@/components/ui/vstack";
-import RecurringDeposit from "@/components/members/recurring-deposit";
 import MemberPortfolio from "@/components/members/member-portfolio";
 import MemberTransaction from "@/components/members/member-transactions";
 import PANCard from "@/components/members/pan-card";
@@ -47,7 +46,6 @@ export default function MemberDetailsScreen() {
             <MemberDetailsCard member={member} />
             <PANCard />
             <BankAccountCard  />
-            <RecurringDeposit />
             <MemberPortfolio />
             <MemberTransaction />
           </VStack>

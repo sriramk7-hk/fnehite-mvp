@@ -7,6 +7,8 @@ export default function SplashScreen() {
   const { isLoading, isLoggedIn } = useAuth();
 
   useEffect(() => {
+
+    console.log("IS LOGGED N?", isLoggedIn)
     
     if (isLoading) return;
     else if (isLoggedIn) router.replace('/(tabs)');
