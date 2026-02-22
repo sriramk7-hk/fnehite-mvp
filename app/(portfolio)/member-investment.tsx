@@ -7,22 +7,22 @@ import MemberInfoBadgeContainer from "@/components/members/member-info-badge-con
 import MemberPortfolio from "@/components/members/member-portfolio";
 import MemberTransaction from "@/components/members/member-transactions";
 import MemberTotalAssets from "@/components/members/member-total-assets";
+import MemberActions from "@/components/members/member-actions"
 
 export default function SelectPortfolio() {
 
   return (
     <ImageBackground source={GRADIENT_BACKGROUND_2} className="flex-1" resizeMode="cover">
-      <ScrollView className="flex-1">
-          <ScreenLayout>
-            <MemberInfoBadgeContainer>
-              <VStack space="lg" >
-                <MemberTotalAssets />
-                <MemberPortfolio />
-                <MemberTransaction />
-              </VStack>
-            </MemberInfoBadgeContainer>
-          </ScreenLayout>
-      </ScrollView>
+      <ScreenLayout className="flex-1">
+        <MemberInfoBadgeContainer>
+          <VStack space="xl" >
+            <MemberTotalAssets />
+            <MemberActions />
+            <MemberPortfolio />
+            <MemberTransaction />
+          </VStack>
+        </MemberInfoBadgeContainer>
+      </ScreenLayout>
     </ImageBackground>
   );
 }

@@ -50,7 +50,7 @@ export default function TransactionStatusList({ items = [], onPress, empty }: Pr
     );
   }
 
-  const renderItem = ({ item }: { item: TransactionRow }) => {
+  const RenderList = ({ item }: { item: TransactionRow }) => {
     const icon = statusIcon(item.status);
     return (
       <Pressable onPress={() => onPress && onPress(item)}>
@@ -80,13 +80,16 @@ export default function TransactionStatusList({ items = [], onPress, empty }: Pr
   };
 
   return (
-    <FlatList
-      data={items}
-      keyExtractor={(i) => String(i.id)}
-      renderItem={renderItem}
-      ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
-      contentContainerStyle={{ paddingVertical: 8 }}
-    />
+    <VStack space="md">
+      {
+        items.map((item, index) => {
+
+          return (
+            <RenderList item={item} key={index} />
+          )
+        })
+      }
+    </VStack>
   );
 }
 
@@ -102,38 +105,38 @@ export function RecentTransactions({  last7Days = [], onViewAll }: { last7Days?:
         {last7Days.length === 0 ? (
           <NoData message="No transactions found for the last 7 days." />
         ) : (
-          <FlatList
-            data={last7Days}
-            keyExtractor={item => item.id.toString()}
-            renderItem={({ item }: { item: TransactionRow }) => {
-              const icon = statusIcon(item.status);
-              const isAmountPositive = (item.amount ?? 0) >= 0;
-              return (
-                <Surface style={styles.recentTransactionRow}>
-                  <HStack className="justify-between items-center">
-                    <HStack space="md" className="w-3/4">
-                      <View style={[styles.badge, { backgroundColor: icon.color + '22' }]}>
-                        {icon.lib === 'MaterialIcons' ? (
-                          <MaterialIcons name={icon.name as any} size={20} color={icon.color} />
-                        ) : (
-                          <MaterialCommunityIcons name={icon.name as any} size={20} color={icon.color} />
-                        )}
-                      </View>
-                      <VStack>
-                        <Text className="font-bold text-lg" style={{ fontWeight: "bold", fontSize: 16 }}>{item.title}</Text>
-                        <Text className="text-sm">{formatDateWithTime(item.date)}</Text>
+          <VStack space="md">
+            {
+              last7Days.map((item, index) => {
+                const icon = statusIcon(item.status);
+                const isAmountPositive = (item.amount ?? 0) >= 0;
+                return (
+                  <Surface key={index} style={styles.recentTransactionRow}>
+                    <HStack className="justify-between items-center">
+                      <HStack space="md" className="w-3/4">
+                        <View style={[styles.badge, { backgroundColor: icon.color + '22' }]}>
+                          {icon.lib === 'MaterialIcons' ? (
+                            <MaterialIcons name={icon.name as any} size={20} color={icon.color} />
+                          ) : (
+                            <MaterialCommunityIcons name={icon.name as any} size={20} color={icon.color} />
+                          )}
+                        </View>
+                        <VStack>
+                          <Text className="font-bold text-lg" style={{ fontWeight: "bold", fontSize: 16 }}>{item.title}</Text>
+                          <Text className="text-sm">{formatDateWithTime(item.date)}</Text>
+                        </VStack>
+                      </HStack>
+                      <VStack className="w-1/4 items-end">
+                        <Text className="font-bold text-lg" style={{ color: isAmountPositive ? "#4ade80" : "#f87171" }}>
+                          {isAmountPositive ? "+" : "-"}${Math.abs(item.amount ?? 0).toLocaleString()}
+                        </Text>
                       </VStack>
                     </HStack>
-                    <VStack className="w-1/4 items-end">
-                      <Text className="font-bold text-lg" style={{ color: isAmountPositive ? "#4ade80" : "#f87171" }}>
-                        {isAmountPositive ? "+" : "-"}${Math.abs(item.amount ?? 0).toLocaleString()}
-                      </Text>
-                    </VStack>
-                  </HStack>
-                </Surface>
-              )
-            }}
-          />
+                  </Surface>
+                )
+              })
+            }
+          </VStack>
         )}
       </VStack>
     </View>
@@ -148,7 +151,6 @@ const styles = StyleSheet.create({
   recentTransactionRow: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: 10,
     borderRadius: 18,
     padding: 16,
     shadowColor: "#000",

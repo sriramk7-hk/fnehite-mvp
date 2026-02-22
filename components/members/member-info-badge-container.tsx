@@ -45,12 +45,12 @@ export const MemberInfoBageContainer = ({ children }: { children: React.ReactNod
                 source={{ uri: currentMember?.avatarUrl || 'https://via.placeholder.com/150' }} 
                 className="w-10 h-10 rounded-full bg-gray-200"
               />
-            : <InitialAvatar defaultColor={true} size={35} name={currentMember?.userName} />
+            : <InitialAvatar size={32} name={currentMember?.userName} />
           }
           <View>
-            <ThemedText themed type="subtitle" numberOfLines={1}>
+            <Text className="text-2xl">
               {currentMember?.userName || "Member"}
-            </ThemedText>
+            </Text>
           </View>
         </HStack>
 

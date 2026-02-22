@@ -6,7 +6,7 @@ import { router } from "expo-router";
 export default function MemberPortfolio() {
 
   function handleNavigateSelectPortfolio() {
-    router.push("/(portfolio)/select-portfolio")
+    router.push("/(investment)/select-portfolio")
   }
 
   return (

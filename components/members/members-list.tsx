@@ -34,7 +34,7 @@ export function MembersListComponent() {
   const handleMemberPress = (m: Member) => {
 
     useMembersStore.getState().setCurrentMember(m);
-    router.push(`/(investment)/member-investment`);
+    router.push(`/(portfolio)/member-investment`);
   };
   
 

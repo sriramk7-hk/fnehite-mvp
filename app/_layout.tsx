@@ -32,6 +32,9 @@ export default function RootLayout() {
                   <Stack.Screen name="(auth)/landing-page" />
                   <Stack.Screen name="(auth)/login" />
                   <Stack.Screen name="(auth)/register" />
+                  <Stack.Screen name="(members)/edit/:id" />
+                  <Stack.Screen name="(investment)/select-portfolio" />
+                  <Stack.Screen name="(portfolio)/member-investment" />
                   <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
                 </Stack>
               </AuthProvider>
