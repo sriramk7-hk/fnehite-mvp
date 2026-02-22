@@ -35,7 +35,7 @@ export default function AddMemberScreen() {
 
   return (
     <ImageBackground source={GRADIENT_BACKGROUND_1} className="flex-1" resizeMode="cover">
-      <ScreenLayout>
+      <ScreenLayout navbarPage={true}>
         <ScrollView>
           <VStack space="lg">
             <ThemedText type="title" themed>Add Member</ThemedText>

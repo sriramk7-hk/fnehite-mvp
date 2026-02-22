@@ -13,7 +13,7 @@ export default function HomeScreen() {
   return (
     <ImageBackground source={GRADIENT_BACKGROUND_2} className="flex-1" resizeMode="cover">
       <ScrollView className="h-full">
-        <ScreenLayout>
+        <ScreenLayout navbarPage={true}>
             <VStack space="lg">
               <GreetingsCard />
               <HomeCard />

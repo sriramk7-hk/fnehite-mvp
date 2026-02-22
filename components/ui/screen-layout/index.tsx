@@ -7,7 +7,7 @@ export const ScreenLayout = ({ children, sideAlone=false, navbarPage=false, clas
   navbarPage?: boolean;
   [key: string]: any;
 }) => (
-  <Box className={`${!sideAlone ? "pt-12" : ""} pb-4 px-4 ${className}`} {...props}>
+  <Box className={`${!sideAlone ? "pt-12" : ""} pb-${navbarPage ? "28" : "4"} px-4 ${className}`} {...props}>
     {children}
   </Box>
 );
