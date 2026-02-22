@@ -13,6 +13,7 @@ import { VStack } from "@/components/ui/vstack";
 import { Spinner } from "@/components/spinner";
 import { ThemedText } from "../themed-text";
 import { Surface } from "../ui/surface";
+import { useMembersStore } from '@/stores';
 
 export function MembersListComponent() {
   const { showMessage } = useMessage();
@@ -30,7 +31,9 @@ export function MembersListComponent() {
     }
   }, [isError, error]);
 
-  const handleMemberPress = (id: string) => {
+  const handleMemberPress = (m: Member) => {
+
+    useMembersStore.getState().setCurrentMember(m);
     router.push(`/(investment)/member-investment`);
   };
   
@@ -41,20 +44,17 @@ export function MembersListComponent() {
 
   return (
     <VStack space={"md"}>
-        <ThemedText themed type="subtitle">Members</ThemedText>
         {
             members.length === 0 && (<NoData message="No members found. Add a new member pressing the + button." />)
         }
-        <HStack className="flex-wrap -mx-2">
-        {members?.map((member, index) => (
-            <HStack key={index} className="w-1/2">
+        <VStack space={"md"}>
+          {members?.map((member, index) => (
               <MemberTile
-                  {...member}
-                  onPress={() => handleMemberPress(member._id)}
+                  key={index} {...member}
+                  onPress={() => handleMemberPress(member)}
               />
-            </HStack>
-        ))}
-        </HStack>
+          ))}
+        </VStack>
     </VStack>
   );
 }

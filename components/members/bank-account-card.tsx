@@ -26,7 +26,7 @@ export default function BankAccountCard({
   };
 
   return (
-    <Surface className="p-4" themed>
+    <Surface className="p-4">
       <HStack className="items-center justify-between">
         <VStack space="xs">
           <Text className="text-xs text-typography-500">Bank</Text>

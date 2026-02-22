@@ -9,8 +9,6 @@ import { useEffect, useState } from "react";
 import { Spinner } from "@/components/spinner";
 import { ScrollView } from "react-native";
 import { VStack } from "@/components/ui/vstack";
-import MemberPortfolio from "@/components/members/member-portfolio";
-import MemberTransaction from "@/components/members/member-transactions";
 import PANCard from "@/components/members/pan-card";
 import BankAccountCard from "@/components/members/bank-account-card";
 
@@ -18,11 +16,11 @@ export default function MemberDetailsScreen() {
   const { id } = useLocalSearchParams();
   const { showMessage } = useMessage();
   const [member, setMember] = useState<Member>({} as Member);
-
   const fetchMemberMutation = useMutation({
     mutationFn: () => getMemberById(id as string),
     onSuccess: (data) => {
-      setMember(data.member || {} as Member);
+      const m = data.member || ({} as Member);
+      setMember(m);
     },
     onError: (error) => {
       showMessage({ type: "error", message: error.message });
@@ -46,8 +44,6 @@ export default function MemberDetailsScreen() {
             <MemberDetailsCard member={member} />
             <PANCard />
             <BankAccountCard  />
-            <MemberPortfolio />
-            <MemberTransaction />
           </VStack>
       </ScreenLayout>
     </ScrollView>

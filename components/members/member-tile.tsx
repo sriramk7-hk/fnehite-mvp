@@ -34,9 +34,6 @@ export const MemberTile = ({ userName, role = "member", imageUrl, onPress }: Mem
             <ThemedText type="defaultSemiBold" themed>
               {userName}
             </ThemedText>
-            <ThemedText type="small" className="opacity-50">
-              {role}
-            </ThemedText>
           </VStack>
         </VStack>
       </Surface>
