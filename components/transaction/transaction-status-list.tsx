@@ -7,6 +7,10 @@ import { VStack } from '@/components/ui/vstack';
 import { Surface } from '@/components/ui/surface';
 import { MaterialIcons, MaterialCommunityIcons, Entypo } from '@expo/vector-icons';
 import { ACCENT_COLORS } from '@/constants/theme';
+import TouchableOpacityLink from "@/components/ui/touchableopacitylink";
+import { formatDateWithTime } from '@/utils/util';
+import constants from '@/constants/constants';
+import { NoData } from "@/components/ui/no-data";
 
 export type TransactionStatus = 'completed' | 'failed' | 'pending';
 
@@ -17,7 +21,7 @@ export type TransactionRow = {
   type?: string; // SIP, MF, Buy, Sell
   amount?: number;
   currency?: string;
-  date?: string;
+  date?: string | Date;
   status?: TransactionStatus;
 };
 
@@ -66,8 +70,8 @@ export default function TransactionStatusList({ items = [], onPress, empty }: Pr
             </VStack>
 
             <VStack style={{ alignItems: 'flex-end' }}>
-              <Text style={styles.amount}>{item.currency ?? '₹'}{(item.amount ?? 0).toFixed(2)}</Text>
-              <Text style={styles.date}>{item.date ?? ''}</Text>
+              <Text style={styles.amount}>{item.currency ?? constants.CURRENCY_SYMBOL}{(item.amount ?? 0).toFixed(2)}</Text>
+              <Text style={styles.date}>{formatDateWithTime(item.date)}</Text>
             </VStack>
           </HStack>
         </Surface>
@@ -86,10 +90,71 @@ export default function TransactionStatusList({ items = [], onPress, empty }: Pr
   );
 }
 
+export function RecentTransactions({  last7Days = [], onViewAll }: { last7Days?: TransactionRow[]; onViewAll: () => void }) {
+
+  return (
+    <View>
+      <VStack space="md">
+        <HStack className="justify-between items-center">
+          <Text className="text-xl font-semibold">Latest Transaction</Text>
+          <TouchableOpacityLink badge text="View All" onPress={onViewAll} />
+        </HStack>
+        {last7Days.length === 0 ? (
+          <NoData message="No transactions found for the last 7 days." />
+        ) : (
+          <FlatList
+            data={last7Days}
+            keyExtractor={item => item.id.toString()}
+            renderItem={({ item }: { item: TransactionRow }) => {
+              const icon = statusIcon(item.status);
+              const isAmountPositive = (item.amount ?? 0) >= 0;
+              return (
+                <Surface style={styles.recentTransactionRow}>
+                  <HStack className="justify-between items-center">
+                    <HStack space="md" className="w-3/4">
+                      <View style={[styles.badge, { backgroundColor: icon.color + '22' }]}>
+                        {icon.lib === 'MaterialIcons' ? (
+                          <MaterialIcons name={icon.name as any} size={20} color={icon.color} />
+                        ) : (
+                          <MaterialCommunityIcons name={icon.name as any} size={20} color={icon.color} />
+                        )}
+                      </View>
+                      <VStack>
+                        <Text className="font-bold text-lg" style={{ fontWeight: "bold", fontSize: 16 }}>{item.title}</Text>
+                        <Text className="text-sm">{formatDateWithTime(item.date)}</Text>
+                      </VStack>
+                    </HStack>
+                    <VStack className="w-1/4 items-end">
+                      <Text className="font-bold text-lg" style={{ color: isAmountPositive ? "#4ade80" : "#f87171" }}>
+                        {isAmountPositive ? "+" : "-"}${Math.abs(item.amount ?? 0).toLocaleString()}
+                      </Text>
+                    </VStack>
+                  </HStack>
+                </Surface>
+              )
+            }}
+          />
+        )}
+      </VStack>
+    </View>
+  )
+}
+
 const styles = StyleSheet.create({
   row: {
     padding: 12,
     borderRadius: 12,
+  },
+  recentTransactionRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 10,
+    borderRadius: 18,
+    padding: 16,
+    shadowColor: "#000",
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    elevation: 2,
   },
   badge: {
     width: 44,

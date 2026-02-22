@@ -1,4 +1,4 @@
-import { TouchableOpacity } from "react-native";
+import { TouchableOpacity, StyleSheet } from "react-native";
 import { Text } from "@/components/ui/text";
 import { useState } from "react";
 import { HStack } from "@/components/ui/hstack";
@@ -9,10 +9,11 @@ import { ThemedText } from "@/components/themed-text";
 
 interface TouchableOpacityLinkProps {
   text: string;
-  onPress: () => void;
+  onPress: () => void | undefined;
   className?: string;
   value?: string;
   selectable?: boolean;
+  badge?: boolean;
 }
 
 export default function TouchableOpacityLink({
@@ -21,8 +22,11 @@ export default function TouchableOpacityLink({
   className = "",
   value = "",
   selectable = false,
+  badge = false
 }: TouchableOpacityLinkProps) {
   const [pressed, setPressed] = useState(false);
+
+  let backgroundActiveStyle = { backgroundColor: pressed ? backgroundActiveColorTouchableOpacity : backgroundDefaultColorTouchableOpacity }
 
   return (
     <TouchableOpacity
@@ -33,37 +37,53 @@ export default function TouchableOpacityLink({
       className={className}
     >
       {
-        selectable ? (
-          <HStack style={{
-              justifyContent: "space-between",
-              backgroundColor: pressed ? backgroundActiveColorTouchableOpacity : backgroundDefaultColorTouchableOpacity,
-              paddingVertical: 16,
-              paddingHorizontal: 16,
-              borderWidth: 1,
-              borderColor: borderColor,
-              borderRadius: 14
-            }}>
+        badge ? (
+          <HStack style={[styles.badge]}>
+            <Text size="md">{text}</Text>
+            <Ionicons name="chevron-forward" size={20} color="black" />
+          </HStack>
+        ) : selectable ? (
+          <HStack style={[styles.selectable, backgroundActiveStyle]}>
             <VStack>
               <ThemedText themed>{text}</ThemedText>
               {
                 value && <ThemedText type="subtitle" themed>{value}</ThemedText>
               }
             </VStack>
-            <Ionicons name="arrow-forward" size={24} color="black" />
+            <Ionicons name="chevron-forward" size={24} color="black" />
           </HStack>
-        ) : <HStack style={{
-                justifyContent: "space-between",
-                backgroundColor: pressed ? backgroundActiveColorTouchableOpacity : backgroundDefaultColorTouchableOpacity,
-                paddingVertical: 12,
-                paddingHorizontal: 16,
-                borderWidth: 1,
-                borderColor: borderColor,
-                borderRadius: 8
-              }}>
+        ) : <HStack style={[styles.default, backgroundActiveStyle]}>
               <Text size="lg">{text}</Text>
-              <Ionicons name="arrow-forward" size={24} color="black" />
+              <Ionicons name="chevron-forward" size={24} color="black" />
             </HStack>
       }
     </TouchableOpacity>
   );
 }
+
+const styles = StyleSheet.create({
+  default: {
+    justifyContent: "space-between",
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderWidth: 1,
+    borderColor: borderColor,
+    borderRadius: 8,
+    gap: 5
+  },
+  selectable: {
+    justifyContent: "space-between",
+    paddingVertical: 16,
+    paddingHorizontal: 16,
+    borderWidth: 1,
+    borderColor: borderColor,
+    borderRadius: 14,
+    gap: 5
+  },
+  badge: {
+    justifyContent: "space-between",
+    padding: 12,
+    borderRadius: 24,
+    gap: 5
+  }
+})
