@@ -63,7 +63,7 @@ export const MemberInfoBageContainer = ({ children }: { children: React.ReactNod
       {/* --- SCROLLABLE CONTENT --- */}
       <ScrollView 
         className="flex-1" showsHorizontalScrollIndicator={false}
-        showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: 80 }} >
+        showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: 80 }}>
         {children}
       </ScrollView>
     </View>

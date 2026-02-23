@@ -8,6 +8,7 @@ import MemberFundAllocation from "@/components/members/member-funds-allocation";
 import MemberTransaction from "@/components/members/member-transactions";
 import MemberTotalAssets from "@/components/members/member-total-assets";
 import MemberActions from "@/components/members/member-actions"
+import MemberGoalsList from "@/components/goals/member-goals-list"
 
 export default function SelectPortfolio() {
 
@@ -21,6 +22,7 @@ export default function SelectPortfolio() {
               <MemberActions />
               <MemberFundAllocation />
             </VStack>
+            <MemberGoalsList />
             <MemberTransaction />
           </VStack>
         </MemberInfoBadgeContainer>

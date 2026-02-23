@@ -6,6 +6,7 @@ import { HStack } from '../ui/hstack';
 import { PieChart } from 'react-native-chart-kit';
 import { ACCENT_GRADIENT } from '@/constants/theme';
 import { Table, TableBody, TableHeader, TableRow, TableHead, TableData } from '@/components/ui/table';
+import constants from "@/constants/constants"
 
 const ALLOCATIONS = [
   { label: 'Apple', color: '#7dd3fc', shares: 5, value: 900, percent: 45, change: 12 },
@@ -70,7 +71,7 @@ export default function MemberFundAllocation() {
                       {item.label}
                     </TableData>
                     <TableData style={styles.assetCell}>{item.shares ?? '-'}</TableData>
-                    <TableData style={styles.assetCell}>${item.value.toLocaleString()}</TableData>
+                    <TableData style={styles.assetCell}>{constants.CURRENCY_SYMBOL}{item.value.toLocaleString()}</TableData>
                     <TableData style={[styles.assetCell, { color: '#22c55e', fontWeight: 'bold' }]}>+{item.change}%</TableData>
                   </TableRow>
                 ))}
