@@ -82,7 +82,6 @@ const styles = StyleSheet.create({
   },
   badge: {
     justifyContent: "space-between",
-    padding: 12,
     borderRadius: 24,
     gap: 5
   }

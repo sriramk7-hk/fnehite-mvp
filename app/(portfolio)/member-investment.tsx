@@ -17,8 +17,10 @@ export default function SelectPortfolio() {
         <MemberInfoBadgeContainer>
           <VStack space="xl" >
             <MemberTotalAssets />
-            <MemberActions />
-            <MemberPortfolio />
+            <VStack space="4xl">
+              <MemberActions />
+              <MemberPortfolio />
+            </VStack>
             <MemberTransaction />
           </VStack>
         </MemberInfoBadgeContainer>

@@ -96,8 +96,8 @@ export default function TransactionStatusList({ items = [], onPress, empty }: Pr
 export function RecentTransactions({  last7Days = [], onViewAll }: { last7Days?: TransactionRow[]; onViewAll: () => void }) {
 
   return (
-    <View>
-      <VStack space="md">
+    <Surface className="p-3">
+      <VStack space="lg">
         <HStack className="justify-between items-center">
           <Text className="text-xl font-semibold">Latest Transaction</Text>
           <TouchableOpacityLink badge text="View All" onPress={onViewAll} />
@@ -139,7 +139,7 @@ export function RecentTransactions({  last7Days = [], onViewAll }: { last7Days?:
           </VStack>
         )}
       </VStack>
-    </View>
+    </Surface>
   )
 }
 
@@ -152,7 +152,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     borderRadius: 18,
-    padding: 16,
+    padding: 12,
     shadowColor: "#000",
     shadowOpacity: 0.08,
     shadowRadius: 8,
