@@ -7,9 +7,9 @@ import { RecentTransactions, TransactionRow } from "../transaction/transaction-s
 export function MemberTransactions() {
   // Example: Replace with actual member transactions from store or API
   const transactions = [
-    { id: 1, title: "Salary Credit", status: "completed", date: new Date().toISOString(), amount: 16.0 },
-    { id: 2, title: "Zomato", status: "failed", date: new Date(Date.now() - 86400000).toISOString(), amount: -32.0 },
-    { id: 3, title: "Electricity Bill", status: "pending", date: new Date(Date.now() - 4 * 86400000).toISOString(), amount: -1200.0 },
+    { id: 1, title: "Mutual Fund A", status: "completed", date: new Date().toISOString(), amount: 16.0 },
+    { id: 2, title: "Goal", status: "failed", date: new Date(Date.now() - 86400000).toISOString(), amount: -32.0 },
+    { id: 3, title: "SIP", status: "pending", date: new Date(Date.now() - 4 * 86400000).toISOString(), amount: -1200.0 },
   ] as TransactionRow[];
 
   const last7Days = transactions.filter(t => {
