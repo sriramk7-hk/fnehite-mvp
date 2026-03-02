@@ -12,6 +12,10 @@ import { MemberGoalsList } from "@/components/goals/member-goals-list"
 
 export default function SelectPortfolio() {
 
+  const handleAction = () => {
+    
+  }
+
   return (
     <ImageBackground source={GRADIENT_BACKGROUND_2} className="flex-1" resizeMode="cover">
       <ScreenLayout className="flex-1">
@@ -19,7 +23,7 @@ export default function SelectPortfolio() {
           <VStack space="xl" >
             <MemberTotalAssets />
             <VStack space="4xl">
-              <MemberActions />
+              <MemberActions onAction={handleAction} />
               <MemberFundAllocation />
             </VStack>
             <MemberGoalsList />

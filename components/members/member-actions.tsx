@@ -4,14 +4,15 @@ import { BlurView } from 'expo-blur';
 import { VStack } from '@/components/ui/vstack';
 import { HStack } from '@/components/ui/hstack';
 import { Center } from '@/components/ui/center';
-import { Gift, Plus, Image as ImageIcon, Lock } from 'lucide-react-native';
+import { Gift, Plus, Image as ImageIcon, Goal } from 'lucide-react-native';
 import { Text } from '@/components/ui/text';
+import constants from '@/constants/constants'
 
 const ACTIONS = [
-  { key: 'add', label: 'Add Investment', icon: Plus },
-  { key: 'gift', label: 'Gift Funds to member', icon: Gift },
-  { key: 'memories', label: 'Add Memories', icon: ImageIcon },
-  { key: 'vault', label: 'Add Files to Vault', icon: Lock },
+  { key: constants.MEMBER_ACTIONS.ACTION_A, label: 'Add Investment', icon: Plus },
+  { key: constants.MEMBER_ACTIONS.ACTION_B, label: 'Gift Funds to member', icon: Gift },
+  { key: constants.MEMBER_ACTIONS.ACTION_C, label: 'Add Memories', icon: ImageIcon },
+  { key: constants.MEMBER_ACTIONS.ACTION_D, label: 'Add Goals', icon: Goal },
 ] as const;
 
 export default function MemberActions({ onAction }: { onAction?: (key: string) => void }) {
