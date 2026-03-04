@@ -9,11 +9,33 @@ import MemberTransaction from "@/components/members/member-transactions";
 import MemberTotalAssets from "@/components/members/member-total-assets";
 import MemberActions from "@/components/members/member-actions"
 import { MemberGoalsList } from "@/components/goals/member-goals-list"
+import constants from "@/constants/constants"
+import { router } from "expo-router";
 
 export default function SelectPortfolio() {
 
-  const handleAction = () => {
-    
+  const handleNavigateInvestment = () => {
+    router.push("/(investment)/select-fund")
+  }
+
+  const handleAction = (actionType: string) => {
+
+    switch (actionType) {
+      case constants.MEMBER_ACTIONS.ACTION_A:
+        handleNavigateInvestment();
+        break;
+      case constants.MEMBER_ACTIONS.ACTION_B:
+
+        break;
+      case constants.MEMBER_ACTIONS.ACTION_C:
+
+        break;
+      case constants.MEMBER_ACTIONS.ACTION_D:
+
+        break;
+      default:
+        break;
+    }
   }
 
   return (
