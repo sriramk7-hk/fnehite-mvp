@@ -8,46 +8,39 @@ import { HStack } from '@/components/ui/hstack';
 import { Divider } from '@/components/ui/divider';
 import { Center } from '@/components/ui/center';
 import { Badge, BadgeText } from '@/components/ui/badge';
-
-interface FundDetailDrawerProps {
-  fund: {
-    code: string;
-    name: string;
-    price: string;
-    change: string;
-    changeValue: number;
-    trendData: number[];
-    // Add more fields as needed for details
-  };
-  onClose: () => void;
-}
+import constants from '@/constants/constants'
+import { useFundStore } from '@/stores';
 
 const chartWidth = Dimensions.get('window').width - 48;
 const drawerHeight = Dimensions.get('window').height - 32;
 const chartHeight = 180;
 
 const GRAPH_TIME_LINE = [
-  { name: "5Y", id: "5_year" },
-  { name: "1Y", id: "1_year" }, 
-  { name: "6M", id: "6_month" },
-  { name: "1M", id: "1_month" },
-  { name: "1W", id: "1_week" },
-  { name: "Today", id: "today" }
+  { name: "5Y", id: constants.MUTUAL_FUNDS_ANALYTICS_TIMELINE.FIVE_YEAR },
+  { name: "1Y", id: constants.MUTUAL_FUNDS_ANALYTICS_TIMELINE.ONE_YEAR }, 
+  { name: "6M", id: constants.MUTUAL_FUNDS_ANALYTICS_TIMELINE.SIX_MONTH },
+  { name: "1M", id: constants.MUTUAL_FUNDS_ANALYTICS_TIMELINE.ONE_MONTH },
+  { name: "1W", id: constants.MUTUAL_FUNDS_ANALYTICS_TIMELINE.ONE_WEEK },
 ]
 
-const FundDetailDrawer: React.FC<FundDetailDrawerProps> = ({ fund }) => {
-  const [selectedGraphTimeLine, setSelectedGraphTimeLine] = useState<any | null>("today")
+const FundDetailDrawer: React.FC<FundDetailDrawerProps> = ({ }) => {
+  const [selectedGraphTimeLine, setSelectedGraphTimeLine] = useState<any | null>(constants.MUTUAL_FUNDS_ANALYTICS_TIMELINE.ONE_WEEK)
 
-  const handlePressTimeTime = (timeline) => {
+  const handlePressTimeTime = (timeline: string) => {
     setSelectedGraphTimeLine(timeline)
   }
+
+  let fund = useFundStore.getState().currentFund
+
+  let chartLabel = fund?.analytics?.charts[selectedGraphTimeLine]?.map((val) => val.label) || []
+  let chartData = fund?.analytics?.charts[selectedGraphTimeLine]?.map((val) => val.value) || []
 
   return (
     <View style={[styles.container, { maxHeight: drawerHeight }]}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
         <VStack space="xl">
           <HStack space="md">
-            <UIImage source={require('../../assets/images/react-logo.png')} style={styles.logo} resizeMode="contain" />
+            <UIImage source={fund.amcLogo} style={styles.logo} resizeMode="contain" />
             <VStack space="sm">
               <Text style={styles.title}>{fund.name}</Text>
               <HStack space="md">
@@ -62,27 +55,34 @@ const FundDetailDrawer: React.FC<FundDetailDrawerProps> = ({ fund }) => {
           </HStack>
           <HStack space="xl">
             <VStack>
-              <Text style={styles.statInfo1}>{fund.price}</Text>
-              <Text style={[styles.statInfo2, { color: fund.changeValue >= 0 ? '#1DCB6C' : '#F75555' }]}> 
-                {fund.changeValue >= 0 ? '▲' : '▼'}{fund.change}
+              <Text style={styles.statInfo1}>{fund.analytics.nav}</Text>
+              <Text style={[styles.statInfo2, { color: fund.analytics.changeValue >= 0 ? '#1DCB6C' : '#F75555' }]}> 
+                {fund.analytics.changeValue >= 0 ? '▲' : '▼'}{fund.analytics.changePercent}%
               </Text>
             </VStack>
+            {
+              fund.sip ?
+                <>
+                  <Divider orientation="vertical" />
+                  <VStack>
+                    <Text style={styles.statInfo1}>{fund.sip && fund.sip[0] ? fund.sip[0].amountMin : 0}</Text>
+                    <Text style={[styles.statInfo2]}>Min. SIP</Text>
+                  </VStack>
+                </>
+              : null
+            }
             <Divider orientation="vertical" />
             <VStack>
-              <Text style={styles.statInfo1}>4046</Text>
+              <Text style={styles.statInfo1}>{constants.CURRENCY_SYMBOL}4046</Text>
               <Text style={[styles.statInfo2]}>Fund Size</Text>
             </VStack>
-            <Divider orientation="vertical" />
-            <VStack>
-              <Text style={styles.statInfo1}>1000</Text>
-              <Text style={[styles.statInfo2]}>Min. SIP</Text>
-            </VStack>
           </HStack>
-          <VStack space="lg">
+          <VStack space="sm">
             <LineChart
               data={{
-                labels: [],
-                datasets: [{ data: fund.trendData }],
+                labels: chartLabel,
+                datasets: [{data: chartData, color: () => (fund.analytics.changeValue >= 0 ? '#1DCB6C' : '#F75555'), strokeWidth: 2,}],
+                legend: ["Net Asset Value"],
               }}
               width={chartWidth}
               height={chartHeight}
@@ -91,12 +91,12 @@ const FundDetailDrawer: React.FC<FundDetailDrawerProps> = ({ fund }) => {
               withInnerLines={false}
               withOuterLines={false}
               withVerticalLabels={false}
-              withHorizontalLabels={false}
+              withHorizontalLabels={true}
               chartConfig={{
                 backgroundGradientFrom: '#fff',
                 backgroundGradientTo: '#fff',
-                color: () => (fund.changeValue >= 0 ? '#1DCB6C' : '#F75555'),
-                strokeWidth: 2,
+                color: () => (fund.analytics.changeValue >= 0 ? '#1DCB6C' : '#F75555'),
+                labelColor: (opacity = 1) => `rgba(34, 34, 34, ${opacity})`,
               }}
               style={{ marginVertical: 16, borderRadius: 12 }}
               bezier
@@ -147,18 +147,20 @@ const styles = StyleSheet.create({
     backgroundColor: '#F8F9FB',
   },
   title: {
-    fontSize: 20,
-    fontWeight: 'bold',
+    fontSize: 14,
+    fontWeight: 700,
     color: '#222',
   },
   statInfo1: {
-    fontSize: 20,
+    fontSize: 14,
     fontWeight: 'bold',
     color: '#222',
+    textAlign: "center",
   },
   statInfo2: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#999da0'
+    color: '#999da0',
+    textAlign: "center"
   },
 });

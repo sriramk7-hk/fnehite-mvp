@@ -9,4 +9,12 @@ const MEMBER_ACTIONS = {
 	ACTION_D: "goal"
 } 
 
-export default { CURRENCY_SYMBOL, MALE, FEMALE, MEMBER_ACTIONS }
+const MUTUAL_FUNDS_ANALYTICS_TIMELINE = {
+    FIVE_YEAR: "5_year",
+    ONE_YEAR: "1_year",
+    SIX_MONTH: "6_month",
+    ONE_MONTH: "1_month",
+    ONE_WEEK: "1_week",
+} as const;
+
+export default { CURRENCY_SYMBOL, MALE, FEMALE, MEMBER_ACTIONS, MUTUAL_FUNDS_ANALYTICS_TIMELINE }
