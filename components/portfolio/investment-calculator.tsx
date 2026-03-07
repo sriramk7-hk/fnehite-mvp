@@ -18,12 +18,17 @@ interface InvestmentCalculatorProps {
 const InvestmentCalculator: React.FC<InvestmentCalculatorProps> = ({  }) => {
   const [mode, setMode] = useState(INVESTMENT_OPTIONS.SIP);
   const [monthlyInvestment, setMonthlyInvestment] = useState(8000);
-  const [lumpSumInvestment, setLumpSumInvestment] = useState(880000);
+  const [lumpSumInvestment, setLumpSumInvestment] = useState(80000);
   const [annualReturn, setAnnualReturn] = useState(15);
   const [timePeriod, setTimePeriod] = useState(10);
 
   let fund = useFundStore.getState().currentFund
   const nav = fund?.analytics?.nav || 1;
+
+  const sip = fund?.sip || []
+  const lumpsum = fund?.lumpsum || {}
+
+  console.log(sip, lumpsum)
 
   // SIP Calculation (units purchased each month)
   const sipTotalInvestment = monthlyInvestment * 12 * timePeriod;
@@ -42,10 +47,20 @@ const InvestmentCalculator: React.FC<InvestmentCalculatorProps> = ({  }) => {
   const lumpSumTotalReturn = lumpSumMaturityAmount - lumpSumTotalInvestment;
   const lumpSumWealthMultiplier = lumpSumMaturityAmount / lumpSumTotalInvestment;
 
+  const filtered_menu = () => {
+    if (fund.sip && fund.lumpsum) {
+      return INVESTMENT_MENU
+    } else if (fund.sip || !fund.lumpsum) {
+      return INVESTMENT_MENU.filter((val) => val.id === INVESTMENT_OPTIONS.SIP)
+    } else if (!fund.sip || fund.lumpsum) {
+      return INVESTMENT_MENU.filter((val) => val.id !== INVESTMENT_OPTIONS.SIP)
+    }
+  }
+
   return (
     <View style={styles.calculatorContainer}>
       <MenuSwitch
-        options={INVESTMENT_MENU}
+        options={filtered_menu() || []}
         selectedId={mode}
         onSelect={(id) => setMode(id)}
       />
@@ -71,9 +86,9 @@ const InvestmentCalculator: React.FC<InvestmentCalculatorProps> = ({  }) => {
               orientation="horizontal"
               isDisabled={false}
               isReversed={false}
-              minValue={1000}
-              maxValue={100000}
-              step={100}
+              minValue={sip[0] ? sip[0].amountMin : 100}
+              maxValue={sip[0] ? sip[0].amountMax : 10000}
+              step={1000}
               onChange={setMonthlyInvestment}
               style={styles.slider}
             >
@@ -192,8 +207,8 @@ const InvestmentCalculator: React.FC<InvestmentCalculatorProps> = ({  }) => {
               orientation="horizontal"
               isDisabled={false}
               isReversed={false}
-              minValue={10000}
-              maxValue={10000000}
+              minValue={lumpsum.amountMin || 100}
+              maxValue={lumpsum.amountMax || 10000}
               step={1000}
               onChange={setLumpSumInvestment}
               style={styles.slider}

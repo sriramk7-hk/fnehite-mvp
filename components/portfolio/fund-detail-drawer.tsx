@@ -118,9 +118,13 @@ const FundDetailDrawer: React.FC = ({ }) => {
           </VStack>
           <Divider />
           {/* Investment Calculator for SIP & LumpSum */}
-          <VStack>
-            <InvestmentCalculator />
-          </VStack>
+          {
+            fund.sip || fund.lumpsum ?
+              <VStack>
+                <InvestmentCalculator />
+              </VStack>
+            : null
+          }
         </VStack>
       </ScrollView>
       {/* Add more details here as needed, e.g. holdings, management, etc. */}
