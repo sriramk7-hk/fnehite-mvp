@@ -10,6 +10,7 @@ import { Center } from '@/components/ui/center';
 import { Badge, BadgeText } from '@/components/ui/badge';
 import constants from '@/constants/constants'
 import { useFundStore } from '@/stores';
+import InvestmentCalculator from './investment-calculator';
 
 const chartWidth = Dimensions.get('window').width - 48;
 const drawerHeight = Dimensions.get('window').height - 32;
@@ -23,7 +24,7 @@ const GRAPH_TIME_LINE = [
   { name: "1W", id: constants.MUTUAL_FUNDS_ANALYTICS_TIMELINE.ONE_WEEK },
 ]
 
-const FundDetailDrawer: React.FC<FundDetailDrawerProps> = ({ }) => {
+const FundDetailDrawer: React.FC = ({ }) => {
   const [selectedGraphTimeLine, setSelectedGraphTimeLine] = useState<any | null>(constants.MUTUAL_FUNDS_ANALYTICS_TIMELINE.ONE_WEEK)
 
   const handlePressTimeTime = (timeline: string) => {
@@ -32,8 +33,8 @@ const FundDetailDrawer: React.FC<FundDetailDrawerProps> = ({ }) => {
 
   let fund = useFundStore.getState().currentFund
 
-  let chartLabel = fund?.analytics?.charts[selectedGraphTimeLine]?.map((val) => val.label) || []
-  let chartData = fund?.analytics?.charts[selectedGraphTimeLine]?.map((val) => val.value) || []
+  let chartLabel = fund?.analytics?.charts[selectedGraphTimeLine]?.map((val: any) => val.label) || []
+  let chartData = fund?.analytics?.charts[selectedGraphTimeLine]?.map((val: any) => val.value) || []
 
   return (
     <View style={[styles.container, { maxHeight: drawerHeight }]}>
@@ -116,8 +117,9 @@ const FundDetailDrawer: React.FC<FundDetailDrawerProps> = ({ }) => {
             </HStack>
           </VStack>
           <Divider />
-
+          {/* Investment Calculator for SIP & LumpSum */}
           <VStack>
+            <InvestmentCalculator />
           </VStack>
         </VStack>
       </ScrollView>

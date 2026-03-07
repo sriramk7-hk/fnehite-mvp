@@ -1,0 +1,6 @@
+const INVESTMENT_OPTIONS = {
+    SIP: "SIP",
+    LUMPSUM: "LUMPSUM"
+}
+
+export { INVESTMENT_OPTIONS }
