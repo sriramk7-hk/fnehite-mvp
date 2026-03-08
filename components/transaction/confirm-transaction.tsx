@@ -10,24 +10,11 @@ import { THEME_COLORS } from "@/constants/theme";
 import BackgroundGradient from '@/components/ui/background-gradient';
 import SuccessModal from '@/components/ui/success-modal';
 import { Entypo } from '@expo/vector-icons';
-
-type TransactionItem = {
-  id?: string | number;
-  name: string;
-  type?: string; // SIP, MF, etc
-  units?: number;
-  amount?: number;
-  nav?: number;
-};
+import { useOrdersStore } from '@/stores';
+import constants from "@/constants/constants"
+import { INVESTMENT_OPTIONS } from '@/constants/menu';
 
 type ConfirmTransactionProps = {
-  transaction?: {
-    items?: TransactionItem[];
-    total?: number;
-    fees?: number;
-    networkFee?: number;
-    note?: string;
-  };
   onConfirm?: () => void;
 };
 
@@ -86,19 +73,40 @@ function SwipeToConfirm({ onConfirm }: { onConfirm?: () => void }) {
   );
 }
 
-export function ConfirmTransaction({ transaction, onConfirm }: ConfirmTransactionProps) {
-  const tx = transaction ?? {
-    items: [
-      { id: 1, name: 'SIP - Bluechip Fund', type: 'SIP', units: 10, amount: 1500, nav: 150 },
-      { id: 2, name: 'Mutual Fund - Growth', type: 'MF', units: 2, amount: 2000, nav: 1000 },
-    ],
-    total: 3500,
-    fees: 5,
-    networkFee: 0.23,
-    note: 'Order will execute at next NAV',
+function SIPInfo({ data }) {
+
+  console.log(data)
+  return (
+    <VStack space="sm">
+      <Text style={styles.itemMeta}>Current NAV • {data.fund.analytics.nav}</Text>
+      <Text style={styles.itemMeta}>Orders will be executed {data.selectedSIPScheme.frequencyText} for {data.installments} installments starting from today.</Text>
+    </VStack>
+  )
+}
+
+function LumpsumInfo({ data }) {
+
+  console.log(data)
+  return (
+    <VStack space="md">
+      <Text style={styles.itemMeta}>Current NAV • {data.fund.analytics.nav}</Text>
+    </VStack>
+  )
+}
+
+export function ConfirmTransaction({ onConfirm }: ConfirmTransactionProps) {
+
+  let orders = useOrdersStore.getState().currentOrders
+  const tx = {
+    items: orders,
+    total: orders.reduce((accumulator, order) => {
+      return accumulator + parseInt(order.amount);
+    }, 0),
+    fees: 0,
+    networkFee: 0,
+    note: '',
   };
 
-  const total = tx.total ?? tx.items?.reduce((s, it) => s + (it.amount || 0), 0);
   const [showSuccess, setShowSuccess] = useState(false);
 
   return (
@@ -107,13 +115,21 @@ export function ConfirmTransaction({ transaction, onConfirm }: ConfirmTransactio
         <VStack space="md">
           <ThemedText type="subtitle">Order summary</ThemedText>
           <VStack space="sm">
-            {tx.items?.map((it) => (
-              <HStack key={String(it.id)} className="justify-between items-center">
-                <VStack>
-                  <Text style={styles.itemTitle}>{it.name}</Text>
-                  <Text style={styles.itemMeta}>{it.type} • {it.units} units • NAV {it.nav}</Text>
+            {tx.items?.map((it, ind) => (
+              <HStack key={ind} className="justify-between items-start">
+                <VStack className="w-[70%]">
+                  <Text style={styles.itemTitle}>{it.fund.name}</Text>
+                  {
+                    it.investmentType === INVESTMENT_OPTIONS.SIP ?
+                      <SIPInfo data={it} />
+                    : it.investmentType === INVESTMENT_OPTIONS.LUMPSUM ? 
+                      <LumpsumInfo data={it} />
+                    : null
+                  }
                 </VStack>
-                <Text style={styles.itemAmount}>₹{(it.amount ?? 0).toFixed(2)}</Text>
+                <VStack className="w-[20%]">
+                  <Text style={styles.itemAmount}>{constants.CURRENCY_SYMBOL}{(it.amount ?? 0).toFixed(2)}</Text>
+                </VStack>
               </HStack>
             ))}
 
@@ -121,20 +137,20 @@ export function ConfirmTransaction({ transaction, onConfirm }: ConfirmTransactio
 
             <HStack className="justify-between">
               <Text style={styles.summaryLabel}>Fees</Text>
-              <Text style={styles.summaryValue}>₹{(tx.fees ?? 0).toFixed(2)}</Text>
+              <Text style={styles.summaryValue}>{constants.CURRENCY_SYMBOL}{(tx.fees ?? 0).toFixed(2)}</Text>
             </HStack>
 
             <HStack className="justify-between">
               <Text style={styles.summaryLabel}>Network fee</Text>
-              <Text style={styles.summaryValue}>₹{(tx.networkFee ?? 0).toFixed(2)}</Text>
+              <Text style={styles.summaryValue}>{constants.CURRENCY_SYMBOL}{(tx.networkFee ?? 0).toFixed(2)}</Text>
             </HStack>
 
             <HStack className="justify-between">
               <ThemedText type="subtitle">Total</ThemedText>
-              <ThemedText type="subtitle">₹{(total ?? 0).toFixed(2)}</ThemedText>
+              <ThemedText type="subtitle">{constants.CURRENCY_SYMBOL}{(tx.total ?? 0).toFixed(2)}</ThemedText>
             </HStack>
 
-            <Text style={styles.note}>{tx.note}</Text>
+            {tx.note && <Text style={styles.note}>{tx.note}</Text>}
           </VStack>
         </VStack>
       </Surface>
@@ -156,7 +172,7 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   itemTitle: {
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '600',
   },
   itemMeta: {
@@ -165,8 +181,9 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   itemAmount: {
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '700',
+    textAlign: "right"
   },
   divider: {
     height: 1,

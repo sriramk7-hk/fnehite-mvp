@@ -4,12 +4,12 @@ import { Text } from '@/components/ui/text';
 import { HStack } from '@/components/ui/hstack';
 
 interface MenuSwitchProps {
-  options: Array<{ name: string; id: string }>;
-  selectedId: string;
+  options: Array<{ name: string; value: string }>;
+  selectedValue: string;
   onSelect: (id: string) => void;
 }
 
-const MenuSwitch: React.FC<MenuSwitchProps> = ({ options, selectedId, onSelect }) => {
+const MenuSwitch: React.FC<MenuSwitchProps> = ({ options, selectedValue, onSelect }) => {
   // Enable LayoutAnimation for Android
   useEffect(() => {
     if (Platform.OS === 'android') {
@@ -19,17 +19,17 @@ const MenuSwitch: React.FC<MenuSwitchProps> = ({ options, selectedId, onSelect }
 
   useEffect(() => {
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-  }, [selectedId]);
+  }, [selectedValue]);
 
   return (
     <HStack space="md" style={styles.menuSwitch}>
       {options.map((option) => (
         <Pressable
-          key={option.id}
-          onPress={() => onSelect(option.id)}
-          style={[styles.menuButton, selectedId === option.id && styles.activeMenu]}
+          key={option.value}
+          onPress={() => onSelect(option.value)}
+          style={[styles.menuButton, selectedValue === option.value && styles.activeMenu]}
         >
-          <Text style={selectedId === option.id ? styles.activeMenuText : styles.menuText}>{option.name}</Text>
+          <Text style={selectedValue === option.value ? styles.activeMenuText : styles.menuText}>{option.name}</Text>
         </Pressable>
       ))}
     </HStack>
@@ -44,7 +44,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#f1f5f9',
     borderRadius: 16,
     justifyContent: 'space-between',
-    marginBottom: 12,
   },
   menuButton: {
     flex: 1,

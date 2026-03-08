@@ -4,6 +4,7 @@ import { ScreenLayout } from "@/components/ui/screen-layout";
 import { ThemedText } from "@/components/themed-text";
 import { GRADIENT_BACKGROUND_2 } from "@/constants/images";
 import { ConfirmTransaction } from "@/components/transaction/confirm-transaction";
+import MemberInfoBadgeContainer from "@/components/members/member-info-badge-container"
 
 export default function SelectPortfolio() {
 
@@ -12,10 +13,11 @@ export default function SelectPortfolio() {
       <ScrollView className="flex-1">
           <VStack space="lg">
             <ScreenLayout>
-              <ThemedText type="title" themed>Confirm Transaction</ThemedText>
-              <VStack className="mt-4">
-                <ConfirmTransaction />
-              </VStack>
+              <MemberInfoBadgeContainer noEdit>
+                <VStack>
+                  <ConfirmTransaction />
+                </VStack>
+              </MemberInfoBadgeContainer>
             </ScreenLayout>
           </VStack>
       </ScrollView>

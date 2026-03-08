@@ -13,6 +13,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useMessage } from "@/context/MessageContext";
 import { useFundStore } from '@/stores';
 import { Actionsheet, ActionsheetBackdrop, ActionsheetContent, ActionsheetDragIndicatorWrapper, ActionsheetDragIndicator } from "@/components/ui/actionsheet"
+import { ListSkeleton } from "@/components/ui/loader-skeleton"
 
 const MutualFundsList: React.FC = () => {
 	const [selectedFund, setSelectedFund] = useState<any | null>(null);
@@ -49,6 +50,9 @@ const MutualFundsList: React.FC = () => {
 		<Surface className='p-4'>
 			<VStack space="md">
 				<Heading size="xl">Funds</Heading>
+				{
+					true && <ListSkeleton />
+				}
 				<FlatList
 					data={funds}
 					keyExtractor={(item) => item.isin}
@@ -82,7 +86,7 @@ const MutualFundsList: React.FC = () => {
 	            <ActionsheetDragIndicator />
 	          </ActionsheetDragIndicatorWrapper>
 	          {selectedFund && (
-							<FundDetailDrawer />
+							<FundDetailDrawer onFundClose={handleCloseDrawer} />
 						)}
 	        </ActionsheetContent>
 	      </Actionsheet>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, StyleSheet, Pressable } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Slider, SliderTrack, SliderFilledTrack, SliderThumb } from '@/components/ui/slider';
@@ -12,10 +12,10 @@ import { INVESTMENT_MENU } from '@/data/funds';
 import { INVESTMENT_OPTIONS } from '@/constants/menu';
 
 interface InvestmentCalculatorProps {
-  
+  onInvestmentTypeChange: () => void;
 }
 
-const InvestmentCalculator: React.FC<InvestmentCalculatorProps> = ({  }) => {
+const InvestmentCalculator: React.FC<InvestmentCalculatorProps> = ({ onInvestmentTypeChange }) => {
   const [mode, setMode] = useState(INVESTMENT_OPTIONS.SIP);
   const [monthlyInvestment, setMonthlyInvestment] = useState(8000);
   const [lumpSumInvestment, setLumpSumInvestment] = useState(80000);
@@ -27,8 +27,6 @@ const InvestmentCalculator: React.FC<InvestmentCalculatorProps> = ({  }) => {
 
   const sip = fund?.sip || []
   const lumpsum = fund?.lumpsum || {}
-
-  console.log(sip, lumpsum)
 
   // SIP Calculation (units purchased each month)
   const sipTotalInvestment = monthlyInvestment * 12 * timePeriod;
@@ -47,6 +45,10 @@ const InvestmentCalculator: React.FC<InvestmentCalculatorProps> = ({  }) => {
   const lumpSumTotalReturn = lumpSumMaturityAmount - lumpSumTotalInvestment;
   const lumpSumWealthMultiplier = lumpSumMaturityAmount / lumpSumTotalInvestment;
 
+  useEffect(() => {
+    handleInvestmentTypeChange(mode)
+  }, [mode])
+
   const filtered_menu = () => {
     if (fund.sip && fund.lumpsum) {
       return INVESTMENT_MENU
@@ -57,259 +59,263 @@ const InvestmentCalculator: React.FC<InvestmentCalculatorProps> = ({  }) => {
     }
   }
 
+  const handleInvestmentTypeChange = (id) => {
+    setMode(id)
+    onInvestmentTypeChange(id)
+  }
+
   return (
     <View style={styles.calculatorContainer}>
-      <MenuSwitch
-        options={filtered_menu() || []}
-        selectedId={mode}
-        onSelect={(id) => setMode(id)}
-      />
-      {mode === INVESTMENT_OPTIONS.SIP ? (
-        <VStack space="lg">
-          {/* Monthly Investment */}
-          <VStack space="md">
-            <HStack space="md" style={styles.inputRow}>
-              <Text style={styles.label}>Monthly Investment</Text>
-              <Input style={styles.inputBox} size="md" variant="outline">
-                <InputField
-                  keyboardType="numeric"
-                  value={monthlyInvestment.toString()}
-                  onChangeText={v => setMonthlyInvestment(Number(v.replace(/[^0-9]/g, '')))}
-                  style={styles.inputField}
-                />
-              </Input>
+      <VStack space="xl">
+        <MenuSwitch
+          options={filtered_menu() || []}
+          selectedValue={mode}
+          onSelect={(id) => handleInvestmentTypeChange(id)}
+        />
+        {mode === INVESTMENT_OPTIONS.SIP ? (
+          <VStack space="lg">
+            {/* Monthly Investment */}
+            <VStack space="md">
+              <HStack space="md" style={styles.inputRow}>
+                <Text style={styles.label}>Monthly Investment</Text>
+                <Input style={styles.inputBox} size="md" variant="outline">
+                  <InputField
+                    keyboardType="numeric"
+                    value={monthlyInvestment.toString()}
+                    onChangeText={v => setMonthlyInvestment(Number(v.replace(/[^0-9]/g, '')))}
+                    style={styles.inputField}
+                  />
+                </Input>
+              </HStack>
+              <Slider
+                defaultValue={monthlyInvestment}
+                value={monthlyInvestment}
+                size="md"
+                orientation="horizontal"
+                isDisabled={false}
+                isReversed={false}
+                minValue={sip[0] ? sip[0].amountMin : 100}
+                maxValue={sip[0] ? sip[0].amountMax : 10000}
+                step={1000}
+                onChange={setMonthlyInvestment}
+                style={styles.slider}
+              >
+                <SliderTrack>
+                  <SliderFilledTrack />
+                </SliderTrack>
+                <SliderThumb />
+              </Slider>
+            </VStack>
+            {/* Expected Annual Return */}
+            <VStack space="md">
+              <HStack space="md" style={styles.inputRow}>
+                <Text style={styles.label}>Expected Annual Return (%)</Text>
+                <Input style={styles.inputBox} size="md" variant="outline">
+                  <InputField
+                    keyboardType="numeric"
+                    value={annualReturn.toString() + "%"}
+                    onChangeText={v => setAnnualReturn(Number(v.replace(/[^0-9]/g, '')))}
+                    style={styles.inputField}
+                  />
+                </Input>
+              </HStack>
+              <Slider
+                defaultValue={annualReturn}
+                value={annualReturn}
+                size="md"
+                orientation="horizontal"
+                isDisabled={false}
+                isReversed={false}
+                minValue={1}
+                maxValue={25}
+                step={1}
+                onChange={setAnnualReturn}
+                style={styles.slider}
+              >
+                <SliderTrack>
+                  <SliderFilledTrack />
+                </SliderTrack>
+                <SliderThumb />
+              </Slider>
+            </VStack>
+            {/* Time Period */}
+            <VStack space="md">
+              <HStack space="md" style={styles.inputRow}>
+                <Text style={styles.label}>Time Period</Text>
+                <Input style={styles.inputBox} size="md" variant="outline">
+                  <InputField
+                    keyboardType="numeric"
+                    value={timePeriod.toString() + "Yr"}
+                    onChangeText={v => setTimePeriod(Number(v.replace(/[^0-9]/g, '')))}
+                    style={styles.inputField}
+                  />
+                </Input>
+              </HStack>
+              <Slider
+                defaultValue={timePeriod}
+                value={timePeriod}
+                size="md"
+                orientation="horizontal"
+                isDisabled={false}
+                isReversed={false}
+                minValue={1}
+                maxValue={30}
+                step={1}
+                onChange={setTimePeriod}
+                style={styles.slider}
+              >
+                <SliderTrack>
+                  <SliderFilledTrack />
+                </SliderTrack>
+                <SliderThumb />
+              </Slider>
+            </VStack>
+            <Divider />
+            <HStack space="md" style={styles.resultRow}>
+              <Text style={styles.resultLabel}>Total Investment:</Text>
+              <Text style={styles.resultValue}>₹ {sipTotalInvestment.toLocaleString()}</Text>
             </HStack>
-            <Slider
-              defaultValue={monthlyInvestment}
-              value={monthlyInvestment}
-              size="md"
-              orientation="horizontal"
-              isDisabled={false}
-              isReversed={false}
-              minValue={sip[0] ? sip[0].amountMin : 100}
-              maxValue={sip[0] ? sip[0].amountMax : 10000}
-              step={1000}
-              onChange={setMonthlyInvestment}
-              style={styles.slider}
-            >
-              <SliderTrack>
-                <SliderFilledTrack />
-              </SliderTrack>
-              <SliderThumb />
-            </Slider>
-          </VStack>
-          {/* Expected Annual Return */}
-          <VStack space="md">
-            <HStack space="md" style={styles.inputRow}>
-              <Text style={styles.label}>Expected Annual Return (%)</Text>
-              <Input style={styles.inputBox} size="md" variant="outline">
-                <InputField
-                  keyboardType="numeric"
-                  value={annualReturn.toString() + "%"}
-                  onChangeText={v => setAnnualReturn(Number(v.replace(/[^0-9]/g, '')))}
-                  style={styles.inputField}
-                />
-              </Input>
+            <HStack space="md" style={styles.resultRow}>
+              <Text style={styles.resultLabel}>Total Return:</Text>
+              <Text style={styles.resultValueGreen}>₹ {sipTotalReturn.toLocaleString()}</Text>
             </HStack>
-            <Slider
-              defaultValue={annualReturn}
-              value={annualReturn}
-              size="md"
-              orientation="horizontal"
-              isDisabled={false}
-              isReversed={false}
-              minValue={1}
-              maxValue={25}
-              step={1}
-              onChange={setAnnualReturn}
-              style={styles.slider}
-            >
-              <SliderTrack>
-                <SliderFilledTrack />
-              </SliderTrack>
-              <SliderThumb />
-            </Slider>
-          </VStack>
-          {/* Time Period */}
-          <VStack space="md">
-            <HStack space="md" style={styles.inputRow}>
-              <Text style={styles.label}>Time Period</Text>
-              <Input style={styles.inputBox} size="md" variant="outline">
-                <InputField
-                  keyboardType="numeric"
-                  value={timePeriod.toString() + "Yr"}
-                  onChangeText={v => setTimePeriod(Number(v.replace(/[^0-9]/g, '')))}
-                  style={styles.inputField}
-                />
-              </Input>
+            <HStack space="md" style={styles.resultRow}>
+              <Text style={styles.resultLabel}>Maturity Amount:</Text>
+              <Text style={styles.resultValueBlue}>₹ {sipMaturityAmount.toLocaleString()}</Text>
             </HStack>
-            <Slider
-              defaultValue={timePeriod}
-              value={timePeriod}
-              size="md"
-              orientation="horizontal"
-              isDisabled={false}
-              isReversed={false}
-              minValue={1}
-              maxValue={30}
-              step={1}
-              onChange={setTimePeriod}
-              style={styles.slider}
-            >
-              <SliderTrack>
-                <SliderFilledTrack />
-              </SliderTrack>
-              <SliderThumb />
-            </Slider>
-          </VStack>
-          <Divider />
-          <HStack space="md" style={styles.resultRow}>
-            <Text style={styles.resultLabel}>Total Investment:</Text>
-            <Text style={styles.resultValue}>₹ {sipTotalInvestment.toLocaleString()}</Text>
-          </HStack>
-          <HStack space="md" style={styles.resultRow}>
-            <Text style={styles.resultLabel}>Total Return:</Text>
-            <Text style={styles.resultValueGreen}>₹ {sipTotalReturn.toLocaleString()}</Text>
-          </HStack>
-          <HStack space="md" style={styles.resultRow}>
-            <Text style={styles.resultLabel}>Maturity Amount:</Text>
-            <Text style={styles.resultValueBlue}>₹ {sipMaturityAmount.toLocaleString()}</Text>
-          </HStack>
-          <HStack space="md" style={styles.resultRow}>
-            <Text style={styles.resultLabel}>Wealth Multiplier:</Text>
-            <Text style={styles.resultValue}>{sipWealthMultiplier.toFixed(2)}x</Text>
-          </HStack>
-          <View style={styles.powerBoxLight}>
-            <Text style={styles.powerText}>
-              <Text className="font-bold">Power of SIP:</Text> Your monthly investment of ₹{monthlyInvestment.toLocaleString()} over {timePeriod} years at {annualReturn}% expected returns will grow to ₹{sipMaturityAmount.toLocaleString()}.
-            </Text>
-          </View>
-        </VStack>
-      ) : (
-        <VStack space="lg">
-          {/* Lump Sum Investment */}
-          <VStack space="md">
-            <HStack space="md" style={styles.inputRow}>
-              <Text style={styles.label}>Lump Sum Investment</Text>
-              <Input style={styles.inputBox} size="md" variant="outline">
-                <InputField
-                  keyboardType="numeric"
-                  value={lumpSumInvestment.toString()}
-                  onChangeText={v => setLumpSumInvestment(Number(v.replace(/[^0-9]/g, '')))}
-                  style={styles.inputField}
-                />
-              </Input>
+            <HStack space="md" style={styles.resultRow}>
+              <Text style={styles.resultLabel}>Wealth Multiplier:</Text>
+              <Text style={styles.resultValue}>{sipWealthMultiplier.toFixed(2)}x</Text>
             </HStack>
-            <Slider
-              defaultValue={lumpSumInvestment}
-              value={lumpSumInvestment}
-              size="md"
-              orientation="horizontal"
-              isDisabled={false}
-              isReversed={false}
-              minValue={lumpsum.amountMin || 100}
-              maxValue={lumpsum.amountMax || 10000}
-              step={1000}
-              onChange={setLumpSumInvestment}
-              style={styles.slider}
-            >
-              <SliderTrack>
-                <SliderFilledTrack />
-              </SliderTrack>
-              <SliderThumb />
-            </Slider>
+            <View style={styles.powerBoxLight}>
+              <Text style={styles.powerText}>
+                <Text className="font-bold">Power of SIP:</Text> Your monthly investment of ₹{monthlyInvestment.toLocaleString()} over {timePeriod} years at {annualReturn}% expected returns will grow to ₹{sipMaturityAmount.toLocaleString()}.
+              </Text>
+            </View>
           </VStack>
-          {/* Expected Annual Return */}
-          <VStack space="md">
-            <HStack space="md" style={styles.inputRow}>
-              <Text style={styles.label}>Expected Annual Return (%)</Text>
-              <Input style={styles.inputBox} size="md" variant="outline">
-                <InputField
-                  keyboardType="numeric"
-                  value={annualReturn.toString() + "%"}
-                  onChangeText={v => setAnnualReturn(Number(v.replace(/[^0-9]/g, '')))}
-                  style={styles.inputField}
-                />
-              </Input>
+        ) : (
+          <VStack space="lg">
+            {/* Lump Sum Investment */}
+            <VStack space="md">
+              <HStack space="md" style={styles.inputRow}>
+                <Text style={styles.label}>Lump Sum Investment</Text>
+                <Input style={styles.inputBox} size="md" variant="outline">
+                  <InputField
+                    keyboardType="numeric"
+                    value={lumpSumInvestment.toString()}
+                    onChangeText={v => setLumpSumInvestment(Number(v.replace(/[^0-9]/g, '')))}
+                    style={styles.inputField}
+                  />
+                </Input>
+              </HStack>
+              <Slider
+                defaultValue={lumpSumInvestment}
+                value={lumpSumInvestment}
+                size="md"
+                orientation="horizontal"
+                isDisabled={false}
+                isReversed={false}
+                minValue={lumpsum.amountMin || 100}
+                maxValue={lumpsum.amountMax || 10000}
+                step={1000}
+                onChange={setLumpSumInvestment}
+                style={styles.slider}
+              >
+                <SliderTrack>
+                  <SliderFilledTrack />
+                </SliderTrack>
+                <SliderThumb />
+              </Slider>
+            </VStack>
+            {/* Expected Annual Return */}
+            <VStack space="md">
+              <HStack space="md" style={styles.inputRow}>
+                <Text style={styles.label}>Expected Annual Return (%)</Text>
+                <Input style={styles.inputBox} size="md" variant="outline">
+                  <InputField
+                    keyboardType="numeric"
+                    value={annualReturn.toString() + "%"}
+                    onChangeText={v => setAnnualReturn(Number(v.replace(/[^0-9]/g, '')))}
+                    style={styles.inputField}
+                  />
+                </Input>
+              </HStack>
+              <Slider
+                defaultValue={annualReturn}
+                value={annualReturn}
+                size="md"
+                orientation="horizontal"
+                isDisabled={false}
+                isReversed={false}
+                minValue={1}
+                maxValue={25}
+                step={1}
+                onChange={setAnnualReturn}
+                style={styles.slider}
+              >
+                <SliderTrack>
+                  <SliderFilledTrack />
+                </SliderTrack>
+                <SliderThumb />
+              </Slider>
+            </VStack>
+            {/* Time Period */}
+            <VStack space="md">
+              <HStack space="md" style={styles.inputRow}>
+                <Text style={styles.label}>Time Period</Text>
+                <Input style={styles.inputBox} size="md" variant="outline">
+                  <InputField
+                    keyboardType="numeric"
+                    value={timePeriod.toString() + "Yr"}
+                    onChangeText={v => setTimePeriod(Number(v.replace(/[^0-9]/g, '')))}
+                    style={styles.inputField}
+                  />
+                </Input>
+              </HStack>
+              <Slider
+                defaultValue={timePeriod}
+                value={timePeriod}
+                size="md"
+                orientation="horizontal"
+                isDisabled={false}
+                isReversed={false}
+                minValue={1}
+                maxValue={30}
+                step={1}
+                onChange={setTimePeriod}
+                style={styles.slider}
+              >
+                <SliderTrack>
+                  <SliderFilledTrack />
+                </SliderTrack>
+                <SliderThumb />
+              </Slider>
+            </VStack>
+            <Divider />
+            <HStack space="md" style={styles.resultRow}>
+              <Text style={styles.resultLabel}>Total Investment:</Text>
+              <Text style={styles.resultValue}>₹ {lumpSumTotalInvestment.toLocaleString()}</Text>
             </HStack>
-            <Slider
-              defaultValue={annualReturn}
-              value={annualReturn}
-              size="md"
-              orientation="horizontal"
-              isDisabled={false}
-              isReversed={false}
-              minValue={1}
-              maxValue={25}
-              step={1}
-              onChange={setAnnualReturn}
-              style={styles.slider}
-            >
-              <SliderTrack>
-                <SliderFilledTrack />
-              </SliderTrack>
-              <SliderThumb />
-            </Slider>
-          </VStack>
-          {/* Time Period */}
-          <VStack space="md">
-            <HStack space="md" style={styles.inputRow}>
-              <Text style={styles.label}>Time Period</Text>
-              <Input style={styles.inputBox} size="md" variant="outline">
-                <InputField
-                  keyboardType="numeric"
-                  value={timePeriod.toString() + "Yr"}
-                  onChangeText={v => setTimePeriod(Number(v.replace(/[^0-9]/g, '')))}
-                  style={styles.inputField}
-                />
-              </Input>
+            <HStack space="md" style={styles.resultRow}>
+              <Text style={styles.resultLabel}>Total Return:</Text>
+              <Text style={styles.resultValueGreen}>₹ {lumpSumTotalReturn.toLocaleString()}</Text>
             </HStack>
-            <Slider
-              defaultValue={timePeriod}
-              value={timePeriod}
-              size="md"
-              orientation="horizontal"
-              isDisabled={false}
-              isReversed={false}
-              minValue={1}
-              maxValue={30}
-              step={1}
-              onChange={setTimePeriod}
-              style={styles.slider}
-            >
-              <SliderTrack>
-                <SliderFilledTrack />
-              </SliderTrack>
-              <SliderThumb />
-            </Slider>
+            <HStack space="md" style={styles.resultRow}>
+              <Text style={styles.resultLabel}>Maturity Amount:</Text>
+              <Text style={styles.resultValueBlue}>₹ {lumpSumMaturityAmount.toLocaleString()}</Text>
+            </HStack>
+            <HStack space="md" style={styles.resultRow}>
+              <Text style={styles.resultLabel}>Wealth Multiplier:</Text>
+              <Text style={styles.resultValue}>{lumpSumWealthMultiplier.toFixed(2)}x</Text>
+            </HStack>
+            <View style={styles.powerBoxLight}>
+              <Text style={styles.powerText}>
+                <Text className="font-bold">Power of Investment:</Text> Your lump sum of ₹{lumpSumInvestment.toLocaleString()} will grow to ₹{lumpSumMaturityAmount.toLocaleString()} in {timePeriod} years at {annualReturn}% annual returns.
+              </Text>
+            </View>
           </VStack>
-          <Divider />
-          <HStack space="md" style={styles.resultRow}>
-            <Text style={styles.resultLabel}>Total Investment:</Text>
-            <Text style={styles.resultValue}>₹ {lumpSumTotalInvestment.toLocaleString()}</Text>
-          </HStack>
-          <HStack space="md" style={styles.resultRow}>
-            <Text style={styles.resultLabel}>Total Return:</Text>
-            <Text style={styles.resultValueGreen}>₹ {lumpSumTotalReturn.toLocaleString()}</Text>
-          </HStack>
-          <HStack space="md" style={styles.resultRow}>
-            <Text style={styles.resultLabel}>Maturity Amount:</Text>
-            <Text style={styles.resultValueBlue}>₹ {lumpSumMaturityAmount.toLocaleString()}</Text>
-          </HStack>
-          <HStack space="md" style={styles.resultRow}>
-            <Text style={styles.resultLabel}>Wealth Multiplier:</Text>
-            <Text style={styles.resultValue}>{lumpSumWealthMultiplier.toFixed(2)}x</Text>
-          </HStack>
-          <View style={styles.powerBoxLight}>
-            <Text style={styles.powerText}>
-              <Text className="font-bold">Power of Investment:</Text> Your lump sum of ₹{lumpSumInvestment.toLocaleString()} will grow to ₹{lumpSumMaturityAmount.toLocaleString()} in {timePeriod} years at {annualReturn}% annual returns.
-            </Text>
-          </View>
-        </VStack>
-      )}
-      <Pressable style={styles.investButton}>
-        <Text style={styles.investButtonText}>Invest Now</Text>
-      </Pressable>
+        )}
+      </VStack>
     </View>
   );
 };
@@ -351,7 +357,7 @@ const styles = StyleSheet.create({
     color: '#222',
     paddingVertical: 4,
     paddingHorizontal: 8,
-    backgroundColor: '#ddd',
+    backgroundColor: '#f5f5f5',
     textAlign: "right"
   },
   resultRow: {
@@ -386,17 +392,5 @@ const styles = StyleSheet.create({
   powerText: {
     color: '#222',
     fontSize: 12,
-  },
-  investButton: {
-    marginTop: 16,
-    backgroundColor: '#222',
-    borderRadius: 8,
-    paddingVertical: 12,
-    alignItems: 'center',
-  },
-  investButtonText: {
-    color: '#fff',
-    fontWeight: '700',
-    fontSize: 16,
-  },
+  }
 });

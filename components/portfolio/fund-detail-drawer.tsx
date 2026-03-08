@@ -1,16 +1,16 @@
 import React, { useState } from 'react';
 import { View, StyleSheet, Dimensions, ScrollView, Pressable } from 'react-native';
 import { Text } from '@/components/ui/text';
-import { Image as UIImage } from '@/components/ui/image';
 import { LineChart } from 'react-native-chart-kit';
 import { VStack } from '@/components/ui/vstack';
 import { HStack } from '@/components/ui/hstack';
 import { Divider } from '@/components/ui/divider';
 import { Center } from '@/components/ui/center';
-import { Badge, BadgeText } from '@/components/ui/badge';
 import constants from '@/constants/constants'
 import { useFundStore } from '@/stores';
 import InvestmentCalculator from './investment-calculator';
+import { useRouter } from "expo-router"
+import { IndividualFundHeader } from "@/components/portfolio/individual-fund-header"
 
 const chartWidth = Dimensions.get('window').width - 48;
 const drawerHeight = Dimensions.get('window').height - 32;
@@ -24,11 +24,18 @@ const GRAPH_TIME_LINE = [
   { name: "1W", id: constants.MUTUAL_FUNDS_ANALYTICS_TIMELINE.ONE_WEEK },
 ]
 
-const FundDetailDrawer: React.FC = ({ }) => {
+const FundDetailDrawer: React.FC = ({ onFundClose }) => {
+  const router = useRouter()
+  const [selectedInvestmentType, setSelectedInvestmentType] = useState()
   const [selectedGraphTimeLine, setSelectedGraphTimeLine] = useState<any | null>(constants.MUTUAL_FUNDS_ANALYTICS_TIMELINE.ONE_WEEK)
 
   const handlePressTimeTime = (timeline: string) => {
     setSelectedGraphTimeLine(timeline)
+  }
+
+  const handleNavigateInvestmentDetails = () => {
+    onFundClose()
+    router.push({ pathname: "/(investment)/investment-details", params: { investmentType: selectedInvestmentType } })
   }
 
   let fund = useFundStore.getState().currentFund
@@ -40,20 +47,7 @@ const FundDetailDrawer: React.FC = ({ }) => {
     <View style={[styles.container, { maxHeight: drawerHeight }]}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
         <VStack space="xl">
-          <HStack space="md">
-            <UIImage source={fund.amcLogo} style={styles.logo} resizeMode="contain" />
-            <VStack space="sm">
-              <Text style={styles.title}>{fund.name}</Text>
-              <HStack space="md">
-                <Badge size="md" variant="solid" className="rounded border">
-                  <BadgeText>Equity</BadgeText>
-                </Badge>
-                <Badge size="md" variant="solid" className="rounded border">
-                  <BadgeText>Very High Rish</BadgeText>
-                </Badge>
-              </HStack>
-            </VStack>
-          </HStack>
+          <IndividualFundHeader fund={fund || {}} />
           <HStack space="xl">
             <VStack>
               <Text style={styles.statInfo1}>{fund.analytics.nav}</Text>
@@ -121,7 +115,10 @@ const FundDetailDrawer: React.FC = ({ }) => {
           {
             fund.sip || fund.lumpsum ?
               <VStack>
-                <InvestmentCalculator />
+                <InvestmentCalculator onInvestmentTypeChange={setSelectedInvestmentType} />
+                <Pressable style={styles.investButton} onPress={handleNavigateInvestmentDetails}>
+                  <Text style={styles.investButtonText}>Invest Now</Text>
+                </Pressable>
               </VStack>
             : null
           }
@@ -146,17 +143,6 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     borderWidth: 2
   },
-  logo: {
-    width: 52,
-    height: 52,
-    borderRadius: 24,
-    backgroundColor: '#F8F9FB',
-  },
-  title: {
-    fontSize: 14,
-    fontWeight: 700,
-    color: '#222',
-  },
   statInfo1: {
     fontSize: 14,
     fontWeight: 'bold',
@@ -168,5 +154,17 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#999da0',
     textAlign: "center"
+  },
+  investButton: {
+    marginTop: 16,
+    backgroundColor: '#222',
+    borderRadius: 8,
+    paddingVertical: 12,
+    alignItems: 'center',
+  },
+  investButtonText: {
+    color: '#fff',
+    fontWeight: '700',
+    fontSize: 16,
   },
 });

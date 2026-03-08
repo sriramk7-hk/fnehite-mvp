@@ -1,3 +1,4 @@
+import { SIP_FREQUENCY } from "@/constants/fund"
 
 const EMPLOYMENT_STATUS = {
 	EMPLOYED: "employed",
@@ -90,9 +91,16 @@ const POLITICALLY_EXPOSED_OPTIONS = [
     {name: "Not Applicable", value: POLITICALLY_EXPOSED.NOT_APPLICABLE}
 ]
 
+const SIP_FREQUENCY_OPTIONS = [
+    {name: "Daily", value: SIP_FREQUENCY.DAILY}, {name: "Weekly", value: SIP_FREQUENCY.DAY_IN_A_WEEK},
+    {name: "Four Times a Month", value: SIP_FREQUENCY.FOUR_TIMES_A_MONTH}, {name: "Once every 15 days", value: SIP_FREQUENCY.DAY_IN_A_FORTNIGHT},
+    {name: "Twice a Month", value: SIP_FREQUENCY.TWICE_A_MONTH}, {name: "Monthly", value: SIP_FREQUENCY.MONTHLY},
+    {name: "Quaterly", value: SIP_FREQUENCY.QUARTERLY}, {name: "Half Yearly", value: SIP_FREQUENCY.HALF_YEARLY},
+    {name: "Yearly", value: SIP_FREQUENCY.YEARLY}, {name: "Sporadic", value: SIP_FREQUENCY.SPORADIC}
+]
 
 export {
     EMPLOYMENT_STATUS,
-    OCCUPATION, INCOME_SLAB, WEALTH_SOURCE, POLITICALLY_EXPOSED,
+    OCCUPATION, INCOME_SLAB, WEALTH_SOURCE, POLITICALLY_EXPOSED, SIP_FREQUENCY_OPTIONS,
     EMPLOYMENT_STATUS_OPTIONS, OCCUPATION_OPTIONS, INCOME_SLAB_OPTIONS, WEALTH_SOURCE_OPTIONS, POLITICALLY_EXPOSED_OPTIONS
 }

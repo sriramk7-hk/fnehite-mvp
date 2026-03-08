@@ -13,7 +13,7 @@ import { Ionicons, FontAwesome, MaterialCommunityIcons } from '@expo/vector-icon
 import { HStack } from "@/components/ui/hstack"
 import { useRouter } from 'expo-router';
 
-export const MemberInfoBageContainer = ({ children }: { children: React.ReactNode }) => {
+export const MemberInfoBageContainer = ({ children, noEdit }: { children: React.ReactNode, noEdit: Boolean }) => {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const currentMember = useMembersStore((state) => state.currentMember);
@@ -30,7 +30,7 @@ export const MemberInfoBageContainer = ({ children }: { children: React.ReactNod
     <View className="flex-1">
       {/* --- FIXED FLOATING HEADER --- */}
       <View
-        className="absolute left-0 right-0 z-50 flex-row items-center justify-between bg-white/90 px-4 py-3 rounded-2xl shadow-xl border border-gray-100 backdrop-blur-md"
+        className={`absolute left-0 right-0 z-50 flex-row items-center ${noEdit ? "justify-start" : "justify-between"} bg-white/90 px-4 py-3 rounded-2xl shadow-xl border border-gray-100 backdrop-blur-md`}
       >
         {/* LEFT: Back Icon */}
         <TouchableOpacity className="p-2 -ml-2" onPress={() => handleNavigateBack()}>
@@ -55,9 +55,13 @@ export const MemberInfoBageContainer = ({ children }: { children: React.ReactNod
         </HStack>
 
         {/* RIGHT: Edit Icon */}
-        <TouchableOpacity className="p-2 -mr-2" onPress={() => handlNavigateEditMember()}>
-          <MaterialCommunityIcons name="pencil-outline" size={22} color="#3b82f6" />
-        </TouchableOpacity>
+        {
+          !noEdit ?
+            <TouchableOpacity className="p-2 -mr-2" onPress={() => handlNavigateEditMember()}>
+              <MaterialCommunityIcons name="pencil-outline" size={22} color="#3b82f6" />
+            </TouchableOpacity>
+          : null
+        }
       </View>
 
       {/* --- SCROLLABLE CONTENT --- */}
