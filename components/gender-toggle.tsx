@@ -5,7 +5,7 @@ import { THEME_COLORS, THEME_COLORS_2 } from '@/constants/theme';
 import constants from '@/constants/constants'
 import { Text } from '@/components/ui/text'
 
-export type Gender = "male" | "female" | "";
+export type Gender = typeof constants.MALE | typeof constants.FEMALE | "";
 
 type Props = {
   value?: Gender;

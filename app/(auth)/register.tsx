@@ -46,7 +46,7 @@ export default function Register() {
       <ScreenLayout>
           <ScrollView>
             
-            <RegistrationHome />
+            <RegistrationHome onSubmit={handleFormSubmit} />
           </ScrollView>
       </ScreenLayout>
     </ImageBackground>

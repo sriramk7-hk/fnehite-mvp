@@ -5,18 +5,75 @@ import { VStack } from "@/components/ui/vstack";
 import { HStack } from "@/components/ui/hstack";
 import { ThemedInput } from "@/components/themed-input";
 import DateScrollPicker from "@/components/date-scroll-picker";
-import GenderToggle from "@/components/gender-toggle";
+import GenderToggle, { Gender } from "@/components/gender-toggle";
 import ProgressNavigation from "@/components/progress-navigation";
 import SelectWithLink from "../select-with-link";
 import * as SELECTION from "@/constants/select";
 import RadioList from "@/components/radio-list";
 import { INVESTING_EXPERIENCE_OPTIONS, RISK_TOLERANCE_OPTIONS, INVESTING_TIME_LINE_OPTIONS } from "@/data/registration";
+import { Controller, useForm } from "react-hook-form";
+import constants from "@/constants/constants";
 
-export const RegistrationHome = (props: any) => {
+type RegistrationFormValues = {
+    firstName: string;
+    lastName: string;
+    email: string;
+    mobileNumber: string;
+    birthday: string;
+    gender: Gender;
+    employmentStatus: string;
+    occupation: string;
+    wealthSource: string;
+    annualIncome: string;
+    politicallyExposed: string;
+    investingExperience: string;
+    investingTimeline: string;
+    riskTolerance: string;
+    pan: string;
+    aadhaarLastFour: string;
+    password: string;
+};
+
+export const RegistrationHome = (props: { onSubmit: (data: RegistrationFormValues) => void }) => {
+
+    const { onSubmit } = props
     const [page, setPage] = useState(1);
     const totalPages = 6;
+    const { control, handleSubmit } = useForm<RegistrationFormValues>({
+        defaultValues: {
+            firstName: "",
+            lastName: "",
+            email: "",
+            mobileNumber: "",
+            birthday: "",
+            gender: "" as Gender,
+            employmentStatus: "",
+            occupation: "",
+            wealthSource: "",
+            annualIncome: "",
+            politicallyExposed: "",
+            investingExperience: "",
+            investingTimeline: "",
+            riskTolerance: "",
+            pan: "",
+            aadhaarLastFour: "",
+            password: "",
+        },
+    });
 
-    const handleNext = () => setPage((p) => Math.min(totalPages, p + 1));
+    const onSubmitForm = (data: RegistrationFormValues) => {
+        onSubmit(data);
+    };
+
+    const isLastPage = page === totalPages;
+    const handleNext = () => {
+        if (page < totalPages) {
+            setPage((p) => Math.min(totalPages, p + 1));
+            return;
+        } else if (isLastPage) {
+            handleSubmit(onSubmitForm)();
+        }
+    };
     const handleBack = () => setPage((p) => Math.max(1, p - 1));
 
     return (
@@ -32,20 +89,56 @@ export const RegistrationHome = (props: any) => {
                         <VStack space="4xl">
                             <VStack space="xl">
                                 <HStack space="sm">
-                                    <ThemedInput className="w-1/2" placeholder="First Name" size="xl" themed />
-                                    <ThemedInput className="w-1/2" placeholder="Last Name" size="xl" themed />    
+                                    <Controller
+                                        control={control}
+                                        name="firstName"
+                                        render={({ field: { onChange, onBlur, value } }) => (
+                                            <ThemedInput className="w-1/2" placeholder="First Name" size="xl" themed onChangeText={onChange} onBlur={onBlur} value={value} />
+                                        )}
+                                    />
+                                    <Controller
+                                        control={control}
+                                        name="lastName"
+                                        render={({ field: { onChange, onBlur, value } }) => (
+                                            <ThemedInput className="w-1/2" placeholder="Last Name" size="xl" themed onChangeText={onChange} onBlur={onBlur} value={value} />
+                                        )}
+                                    />
                                 </HStack>
-                                <ThemedInput placeholder="Email" size="xl" themed keyboardType="email-address" />
-                                <ThemedInput placeholder="Mobile Number" size="xl" themed keyboardType="number-pad" />
+                                <Controller
+                                    control={control}
+                                    name="email"
+                                    render={({ field: { onChange, onBlur, value } }) => (
+                                        <ThemedInput placeholder="Email" size="xl" themed keyboardType="email-address" onChangeText={onChange} onBlur={onBlur} value={value} autoCapitalize="none" />
+                                    )}
+                                />
+                                <Controller
+                                    control={control}
+                                    name="mobileNumber"
+                                    render={({ field: { onChange, onBlur, value } }) => (
+                                        <ThemedInput placeholder="Mobile Number" size="xl" themed keyboardType="number-pad" onChangeText={onChange} onBlur={onBlur} value={value} />
+                                    )}
+                                />
                             </VStack>
                             <VStack space="lg">
                                 <ThemedText type="subtitleThin" themed>Birthday 🎂</ThemedText>
-                                <DateScrollPicker minYear={1950} visibleItemCount={2} maxYear={new Date().getFullYear()} />
+                                <Controller
+                                    control={control}
+                                    name="birthday"
+                                    render={({ field: { onChange } }) => (
+                                        <DateScrollPicker minYear={1950} visibleItemCount={2} maxYear={new Date().getFullYear()} onDateSelected={onChange} />
+                                    )}
+                                />
                             </VStack>
 
                             <VStack space="lg">
                                 <ThemedText type="subtitleThin" themed>Gender</ThemedText>
-                                <GenderToggle size="md" />
+                                <Controller
+                                    control={control}
+                                    name="gender"
+                                    render={({ field: { onChange, value } }) => (
+                                        <GenderToggle size="md" value={value} onChange={onChange} />
+                                    )}
+                                />
                             </VStack>
                     
                         </VStack>
@@ -60,11 +153,41 @@ export const RegistrationHome = (props: any) => {
                 {page === 2 && <VStack>
                     <ThemedText className="mt-4" type="title" themed>Help us understand about your family finances.</ThemedText>
                     <VStack space="lg" className="mt-6">
-                        <SelectWithLink options={SELECTION.EMPLOYMENT_STATUS_OPTIONS} placeholder="Are you employed?" />
-                        <SelectWithLink options={SELECTION.OCCUPATION_OPTIONS} placeholder="What is your occupation?" />
-                        <SelectWithLink options={SELECTION.WEALTH_SOURCE_OPTIONS} placeholder="What is your wealth source?" />
-                        <SelectWithLink options={SELECTION.INCOME_SLAB_OPTIONS} placeholder="What is your annual income?" />
-                        <SelectWithLink options={SELECTION.POLITICALLY_EXPOSED_OPTIONS} placeholder="Are you politically exposed?" />
+                        <Controller
+                            control={control}
+                            name="employmentStatus"
+                            render={({ field: { onChange, value } }) => (
+                                <SelectWithLink options={SELECTION.EMPLOYMENT_STATUS_OPTIONS} placeholder="Are you employed?" selectedValue={value} onValueChange={onChange} />
+                            )}
+                        />
+                        <Controller
+                            control={control}
+                            name="occupation"
+                            render={({ field: { onChange, value } }) => (
+                                <SelectWithLink options={SELECTION.OCCUPATION_OPTIONS} placeholder="What is your occupation?" selectedValue={value} onValueChange={onChange} />
+                            )}
+                        />
+                        <Controller
+                            control={control}
+                            name="wealthSource"
+                            render={({ field: { onChange, value } }) => (
+                                <SelectWithLink options={SELECTION.WEALTH_SOURCE_OPTIONS} placeholder="What is your wealth source?" selectedValue={value} onValueChange={onChange} />
+                            )}
+                        />
+                        <Controller
+                            control={control}
+                            name="annualIncome"
+                            render={({ field: { onChange, value } }) => (
+                                <SelectWithLink options={SELECTION.INCOME_SLAB_OPTIONS} placeholder="What is your annual income?" selectedValue={value} onValueChange={onChange} />
+                            )}
+                        />
+                        <Controller
+                            control={control}
+                            name="politicallyExposed"
+                            render={({ field: { onChange, value } }) => (
+                                <SelectWithLink options={SELECTION.POLITICALLY_EXPOSED_OPTIONS} placeholder="Are you politically exposed?" selectedValue={value} onValueChange={onChange} />
+                            )}
+                        />
                     </VStack>
                 </VStack>}  
 
@@ -73,7 +196,13 @@ export const RegistrationHome = (props: any) => {
                 {page === 3 && <VStack>
                     <ThemedText className="mt-4" type="title" themed>What is your investing experience?</ThemedText>
                     <VStack space="lg" className="mt-6">
-                        <RadioList list={INVESTING_EXPERIENCE_OPTIONS} />
+                        <Controller
+                            control={control}
+                            name="investingExperience"
+                            render={({ field: { onChange, value } }) => (
+                                <RadioList list={INVESTING_EXPERIENCE_OPTIONS} selectedValue={value} onValueChange={onChange} />
+                            )}
+                        />
                     </VStack>
                 </VStack>}
                 
@@ -81,7 +210,13 @@ export const RegistrationHome = (props: any) => {
                 {page === 4 && <VStack>
                     <ThemedText className="mt-4" type="title" themed>How long do you plan to invest these funds?</ThemedText>
                     <VStack space="lg" className="mt-6">
-                        <RadioList list={INVESTING_TIME_LINE_OPTIONS} />
+                        <Controller
+                            control={control}
+                            name="investingTimeline"
+                            render={({ field: { onChange, value } }) => (
+                                <RadioList list={INVESTING_TIME_LINE_OPTIONS} selectedValue={value} onValueChange={onChange} />
+                            )}
+                        />
                     </VStack>
                 </VStack>}
                 
@@ -89,7 +224,13 @@ export const RegistrationHome = (props: any) => {
                 {page === 5 && <VStack>
                     <ThemedText className="mt-4" type="title" themed>Which best describes your risk tolerance regarding investments?</ThemedText>
                     <VStack space="lg" className="mt-6">
-                        <RadioList list={RISK_TOLERANCE_OPTIONS} />
+                        <Controller
+                            control={control}
+                            name="riskTolerance"
+                            render={({ field: { onChange, value } }) => (
+                                <RadioList list={RISK_TOLERANCE_OPTIONS} selectedValue={value} onValueChange={onChange} />
+                            )}
+                        />
                     </VStack>
                 </VStack>}
                 
@@ -99,17 +240,35 @@ export const RegistrationHome = (props: any) => {
                     <VStack space="lg" className="mt-6">
                         <VStack className="mt-4" space="lg">
                             <ThemedText type="subtitleThin" themed>PAN</ThemedText>
-                            <ThemedInput placeholder="PAN" size="xl" themed />
+                            <Controller
+                                control={control}
+                                name="pan"
+                                render={({ field: { onChange, onBlur, value } }) => (
+                                    <ThemedInput placeholder="PAN" size="xl" themed onChangeText={onChange} onBlur={onBlur} value={value} autoCapitalize="characters" />
+                                )}
+                            />
                         </VStack>
 
                         <VStack className="mt-4" space="lg">
                             <ThemedText type="subtitleThin" themed>Last Four Digit Of Aadhaar</ThemedText>
-                            <ThemedInput placeholder="Aadhaar" size="xl" themed />
+                            <Controller
+                                control={control}
+                                name="aadhaarLastFour"
+                                render={({ field: { onChange, onBlur, value } }) => (
+                                    <ThemedInput placeholder="Aadhaar" size="xl" themed keyboardType="number-pad" onChangeText={onChange} onBlur={onBlur} value={value} maxLength={4} />
+                                )}
+                            />
                         </VStack>
 
                         <VStack className="mt-4" space="lg">
                             <ThemedText type="subtitleThin" themed>Please Enter a strong password</ThemedText>
-                            <ThemedInput placeholder="Password" size="xl" themed secureTextEntry />
+                            <Controller
+                                control={control}
+                                name="password"
+                                render={({ field: { onChange, onBlur, value } }) => (
+                                    <ThemedInput placeholder="Password" size="xl" themed secureTextEntry onChangeText={onChange} onBlur={onBlur} value={value} />
+                                )}
+                            />
                         </VStack>
 
 
@@ -119,7 +278,7 @@ export const RegistrationHome = (props: any) => {
 
 
                 {/* Bottom navigation */}
-                <ProgressNavigation className="mt-5" step={page} total={totalPages} onNext={handleNext} onBack={handleBack} />
+                <ProgressNavigation className="mt-5" step={page} total={totalPages} onNext={handleNext} onBack={handleBack} nextLabel={isLastPage ? "Submit" : "Next"} allowNextOnLastStep />
             </VStack>
         </View>
     )

@@ -28,7 +28,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           staleTime: Infinity
       });
 
-      setUser(userDetails?.user?.userInfo || {});
+      setUser(userDetails?.user?.userInfo || null);
       return userDetails;
     } catch (error) {
       throw error;
@@ -75,8 +75,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       }
     }, authConstants.TIME_OUT_MESSAGE);
   };
-
-  console.log(isLoggingOut)
 
   return (
     <AuthContext.Provider value={{ user, login, logout, isLoading, isLoggedIn: !!user }}>
