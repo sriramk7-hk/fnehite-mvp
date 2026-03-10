@@ -26,11 +26,13 @@ export const MemberInfoBageContainer = ({ children, noEdit }: { children: React.
     router.push(`/(members)/edit/${currentMember?.id}`)
   }
 
+  let isEdit = !noEdit && currentMember?.isMember
+
   return (
     <View className="flex-1">
       {/* --- FIXED FLOATING HEADER --- */}
       <View
-        className={`absolute left-0 right-0 z-50 flex-row items-center ${noEdit ? "justify-start" : "justify-between"} bg-white/90 px-4 py-3 rounded-2xl shadow-xl border border-gray-100 backdrop-blur-md`}
+        className={`absolute left-0 right-0 z-50 flex-row items-center ${isEdit ? "justify-between" : "justify-start"} bg-white/90 px-4 py-3 rounded-2xl shadow-xl border border-gray-100 backdrop-blur-md`}
       >
         {/* LEFT: Back Icon */}
         <TouchableOpacity className="p-2 -ml-2" onPress={() => handleNavigateBack()}>
@@ -56,7 +58,7 @@ export const MemberInfoBageContainer = ({ children, noEdit }: { children: React.
 
         {/* RIGHT: Edit Icon */}
         {
-          !noEdit && !currentMember?.isMember ?
+          isEdit ?
             <TouchableOpacity className="p-2 -mr-2" onPress={() => handlNavigateEditMember()}>
               <MaterialCommunityIcons name="pencil-outline" size={22} color="#3b82f6" />
             </TouchableOpacity>
