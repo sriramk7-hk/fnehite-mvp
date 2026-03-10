@@ -4,6 +4,7 @@ import { VStack } from "@/components/ui/vstack";
 import { ScreenLayout } from "@/components/ui/screen-layout";
 import { ThemedText } from "@/components/themed-text";
 import MutualFundsList from "@/components/portfolio/mutual-funds-list"
+import PremadePortfolioCard from '@/components/portfolio/premade-portfolio-card';
 
 export default function SelectFund() {
 	
@@ -15,6 +16,7 @@ export default function SelectFund() {
 	          <ScreenLayout>
 	          	<VStack space="lg">
 	              <ThemedText type="title" themed>Select Investment</ThemedText>
+			      <PremadePortfolioCard />
 	              <MutualFundsList />
 	            </VStack>
 	          </ScreenLayout>

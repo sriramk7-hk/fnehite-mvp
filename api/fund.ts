@@ -1,4 +1,5 @@
 import axios from "@/utils/axios";
+import { AxiosError } from "axios";
 
 export const fundKeys = {
   individual: ['individual'] as const,
@@ -12,5 +13,15 @@ export const getIndividualFunds = async () => {
   } catch (error: AxiosError | any) {
     throw new Error(error.response?.data?.message || 'Countries fetch failed')
   }
-  
 }
+
+export const getBundledFunds = async () => {
+   try {
+    const response = await axios.api.get('/fetch/bundle/funds');
+    return response.data;
+  } catch (error: AxiosError | any) {
+    throw new Error(error.response?.data?.message || 'Countries fetch failed')
+  }
+}
+
+
