@@ -6,18 +6,19 @@ import { Text } from '@/components/ui/text';
 import { Badge, BadgeIcon, BadgeText } from '@/components/ui/badge';
 import { CheckIcon, CloseCircleIcon, ClockIcon } from '@/components/ui/icon';
 import { StyleSheet, View } from 'react-native';
+import { useMembersStore } from '@/stores/membersStore';
 
 type PANStatus = 'verified' | 'not_verified' | 'in_progress';
 
 export default function PANCard({
-  pan,
   status = 'not_verified',
   masked = true,
 }: {
-  pan?: string;
   status?: PANStatus;
   masked?: boolean;
 }) {
+
+  const pan = useMembersStore((s) => s.currentMember?.pan || "");
   const getMaskedPAN = (p?: string) => {
     if (!p) return 'Not provided';
     if (!masked) return p;

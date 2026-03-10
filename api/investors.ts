@@ -15,3 +15,31 @@ export const getInvestors = async () => {
   }
   
 }
+
+
+export const fetchBankDetails = async (ifsc: string) => {
+  try {
+    const response = await axios.api.get(`/fetch/bank-info/byisfc/${ifsc}`);
+    return response.data;
+  } catch (error: AxiosError | any) {
+    throw new Error(error.response?.data?.message || 'Failed to fetch bank details')
+  }
+}
+
+export const addBankAccount = async (bankObj: any) => {
+  try {
+    const response = await axios.api.post(`/create/bankaccount`, bankObj);
+    return response.data; // expect linked bank object
+  } catch (error: AxiosError | any) {
+    throw new Error(error.response?.data?.message || 'Failed to add bank account')
+  }
+}
+
+export const updateBankAccount = async (investorId: string, accountNumber: string, bankObj: { name?: string; ifsc?: string; accountNumber?: string; isVerified?: boolean }) => {
+  try {
+    const response = await axios.api.put(`/investor/${investorId}/banks/${encodeURIComponent(accountNumber)}`, bankObj);
+    return response.data;
+  } catch (error: AxiosError | any) {
+    throw new Error(error.response?.data?.message || 'Failed to update bank account')
+  }
+}

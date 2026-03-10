@@ -1,49 +1,34 @@
 import { ScreenLayout } from "@/components/ui/screen-layout";
 import MemberDetailsCard from "@/components/members/member-details-card";
 import { useLocalSearchParams } from "expo-router";
-import { Member } from "@/data/members";
-import { getMemberById } from "@/api/member";
-import { useMutation } from "@tanstack/react-query";
 import { useMessage } from "@/context/MessageContext";
 import { useEffect, useState } from "react";
-import { Spinner } from "@/components/spinner";
 import { ScrollView } from "react-native";
 import { VStack } from "@/components/ui/vstack";
 import PANCard from "@/components/members/pan-card";
-import BankAccountCard from "@/components/members/bank-account-card";
+import BankAccountsList from "@/components/bank-accounts/bank-accounts-list";
+import { FormSkeleton } from "@/components/ui/loader-skeleton";
+import { useMembersStore } from "@/stores/membersStore";
 
 export default function MemberDetailsScreen() {
   const { id } = useLocalSearchParams();
   const { showMessage } = useMessage();
-  const [member, setMember] = useState<Member>({} as Member);
-  const fetchMemberMutation = useMutation({
-    mutationFn: () => getMemberById(id as string),
-    onSuccess: (data) => {
-      const m = data.member || ({} as Member);
-      setMember(m);
-    },
-    onError: (error) => {
-      showMessage({ type: "error", message: error.message });
-    }
-  });
+  
+  const currentMember = useMembersStore((state) => state.currentMember) || {};
+
 
   useEffect(() => {
-    fetchMemberMutation.mutate();
+    
   }, []);
 
-  if (fetchMemberMutation.isPending) {
-    return (
-      <Spinner />
-    );
-  }
 
   return (
     <ScrollView>
       <ScreenLayout>
           <VStack space="lg">
-            <MemberDetailsCard member={member} />
+            <MemberDetailsCard member={currentMember} />
             <PANCard />
-            <BankAccountCard  />
+            <BankAccountsList />
           </VStack>
       </ScreenLayout>
     </ScrollView>

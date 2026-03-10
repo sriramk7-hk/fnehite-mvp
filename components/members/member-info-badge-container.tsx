@@ -26,7 +26,7 @@ export const MemberInfoBageContainer = ({ children, noEdit }: { children: React.
     router.push(`/(members)/edit/${currentMember?.id}`)
   }
 
-  let isEdit = !noEdit && currentMember?.isMember
+  let isEdit = !noEdit
 
   return (
     <View className="flex-1">
