@@ -1,6 +1,6 @@
 import { ScreenLayout } from "@/components/ui/screen-layout";
 import { ScrollView, ImageBackground } from "react-native";
-import SuccessMessage from "@/components/success-message";
+import SuccessModal from "@/components/ui/success-modal";
 import AuthAPI from "@/api/auth";
 import { HStack } from "@/components/ui/hstack";
 import { Link, LinkText } from "@/components/ui/link";
@@ -25,6 +25,8 @@ export default function Register() {
       handleLoginRedirect()
     },
     onError: (error: any) => {
+
+      console.log(error)
       showMessage({ type: 'error', message: error.message || 'Registration failed' });
     },
   });
@@ -33,21 +35,16 @@ export default function Register() {
   const handleFormSubmit = (data: any) => {
     // Map form data to registerObj
     console.log("Form Data:", data);
-    const registerObj = {
-      userName: data.name,
-      email: data.email,
-      password: data.password,
-    };
-    registerMutation.mutate(registerObj);
+    registerMutation.mutate(data);
   };
 
   return (
     <ImageBackground source={REGISTER_BACKGROUND} className="flex-1" resizeMode="cover">
       <ScreenLayout>
           <ScrollView>
-            
             <RegistrationHome onSubmit={handleFormSubmit} />
           </ScrollView>
+          <SuccessModal visible={registerMutation.isPending} loading={registerMutation.isPending} message="Loading..."  />
       </ScreenLayout>
     </ImageBackground>
     

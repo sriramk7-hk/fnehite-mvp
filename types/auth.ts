@@ -1,3 +1,5 @@
+import { Gender } from "@/components/gender-toggle";
+
 type User = { id: string; } | null;
 type LoginCredentials = { userId: string; password: string };
 
@@ -9,7 +11,25 @@ type AuthContextType = {
   isLoggedIn?: boolean;
 };
 
-type RegisterObj = { userName: string; email: string; password: string };
+type RegisterObj = {
+    firstName: string;
+    lastName: string;
+    email: string;
+    mobileNumber: string;
+    birthday: string;
+    gender: Gender;
+    employmentStatus: string;
+    occupation: string;
+    wealthSource: string;
+    annualIncome: string;
+    politicallyExposed: string;
+    investingExperience: string;
+    investingTimeline: string;
+    riskTolerance: string;
+    pan: string;
+    aadhaarLastFour: string;
+    password: string;
+}
 
 
 export type { AuthContextType, User, LoginCredentials, RegisterObj };

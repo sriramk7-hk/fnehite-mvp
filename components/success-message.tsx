@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, type ViewStyle, type TextStyle } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { Spinner } from '@/components/ui/spinner';
 
 interface SuccessMessageProps {
   message: string;
@@ -10,6 +11,8 @@ interface SuccessMessageProps {
   iconSize?: number;
   iconColor?: string;
   className?: string;
+  loading: boolean;
+  loadingText: string;
 }
 
 const SuccessMessage: React.FC<SuccessMessageProps> = ({
@@ -20,7 +23,19 @@ const SuccessMessage: React.FC<SuccessMessageProps> = ({
   iconSize = 80,
   className = "",
   iconColor = '#4CAF50', 
+  loading = false,
+  loadingText = "loading..."
 }) => {
+  if (loading) {
+    return (
+      <View className={className} style={[styles.container, containerStyle]}>
+        <Spinner size="large" color="grey" />
+        <Text style={[styles.messageText, textStyle]}>
+          {loadingText}
+        </Text>
+      </View>
+    )
+  }
   return (
     <View className={className} style={[styles.container, containerStyle]}>
       <MaterialCommunityIcons 

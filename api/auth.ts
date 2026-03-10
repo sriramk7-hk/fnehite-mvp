@@ -14,8 +14,8 @@ export const userKeys = {
 
 const Register = async (registerObj: authType.RegisterObj): Promise<any> => {
   try {
-    let { userName, email, password } = registerObj;
-    const response = await axios.api.post('/create/user', { userName, email, password });
+
+    const response = await axios.api.post('/create/user', registerObj);
     return response.data;
   } catch (error: AxiosError | any) {
     throw new Error(error.response?.data?.message || 'Registration failed')

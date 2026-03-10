@@ -15,7 +15,7 @@ export default function MemberDetailsCard({ member }: { member: any }) {
         <Surface className="p-6">
             <VStack space="lg">
                 <HStack className="justtify-start items-center gap-3">
-                    <Heading style={styles.nameStyle} size="3xl">{member?.userName}</Heading>
+                    <Heading style={styles.nameStyle} size="3xl">{member?.name}</Heading>
                     <View>
                         <Badge size="md" variant="solid" action="success" className="rounded border">
                           <BadgeText>ACTIVE</BadgeText>

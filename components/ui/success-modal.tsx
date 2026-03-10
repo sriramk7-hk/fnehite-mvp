@@ -2,21 +2,23 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Modal, View, StyleSheet, Animated, Text as RNText } from 'react-native';
 import { Entypo } from '@expo/vector-icons';
 import { ACCENT_COLORS } from '@/constants/theme';
+import { Spinner } from "@/components/ui/spinner"
 
 type SuccessModalProps = {
   visible: boolean;
   durationSeconds?: number; // how long to show before auto-dismiss; if omitted, stays until onDismiss called
   message?: string;
   onDismiss?: () => void;
+  loading?: boolean;
 };
 
-export default function SuccessModal({ visible, durationSeconds = 2, message = 'Success', onDismiss }: SuccessModalProps) {
+export default function SuccessModal({ visible, durationSeconds = 2, message = 'Success', onDismiss, loading = false }: SuccessModalProps) {
   const scale = useRef(new Animated.Value(0.6)).current;
   const opacity = useRef(new Animated.Value(0)).current;
   const [internalVisible, setInternalVisible] = useState(visible);
 
   useEffect(() => {
-    let timer: any;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     if (visible) {
       setInternalVisible(true);
       // animate in with a pop
@@ -28,7 +30,7 @@ export default function SuccessModal({ visible, durationSeconds = 2, message = '
         Animated.spring(scale, { toValue: 1, friction: 8, useNativeDriver: true }).start();
       });
 
-      if (durationSeconds && durationSeconds > 0) {
+      if (!loading && durationSeconds && durationSeconds > 0) {
         timer = setTimeout(() => {
           // animate out
           Animated.parallel([
@@ -48,8 +50,10 @@ export default function SuccessModal({ visible, durationSeconds = 2, message = '
       ]).start(() => setInternalVisible(false));
     }
 
-    return () => clearTimeout(timer);
-  }, [visible]);
+    return () => {
+      if (timer) clearTimeout(timer);
+    };
+  }, [visible, loading, durationSeconds, onDismiss]);
 
   if (!internalVisible) return null;
 
@@ -58,7 +62,7 @@ export default function SuccessModal({ visible, durationSeconds = 2, message = '
       <View style={styles.overlay} pointerEvents="auto">
         <Animated.View style={[styles.container, { opacity: opacity }]}>
           <Animated.View style={[styles.badge, { transform: [{ scale }] }]}>
-            <Entypo name="check" size={42} color="white" />
+            {loading ? <Spinner size="large" color="white" /> : <Entypo name="check" size={42} color="white" />}
           </Animated.View>
           <RNText style={styles.message}>{message}</RNText>
         </Animated.View>

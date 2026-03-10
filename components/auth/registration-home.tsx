@@ -12,34 +12,14 @@ import * as SELECTION from "@/constants/select";
 import RadioList from "@/components/radio-list";
 import { INVESTING_EXPERIENCE_OPTIONS, RISK_TOLERANCE_OPTIONS, INVESTING_TIME_LINE_OPTIONS } from "@/data/registration";
 import { Controller, useForm } from "react-hook-form";
-import constants from "@/constants/constants";
+import { RegisterObj } from "@/types/auth";
 
-type RegistrationFormValues = {
-    firstName: string;
-    lastName: string;
-    email: string;
-    mobileNumber: string;
-    birthday: string;
-    gender: Gender;
-    employmentStatus: string;
-    occupation: string;
-    wealthSource: string;
-    annualIncome: string;
-    politicallyExposed: string;
-    investingExperience: string;
-    investingTimeline: string;
-    riskTolerance: string;
-    pan: string;
-    aadhaarLastFour: string;
-    password: string;
-};
-
-export const RegistrationHome = (props: { onSubmit: (data: RegistrationFormValues) => void }) => {
+export const RegistrationHome = (props: { onSubmit: (data: RegisterObj) => void }) => {
 
     const { onSubmit } = props
     const [page, setPage] = useState(1);
     const totalPages = 6;
-    const { control, handleSubmit } = useForm<RegistrationFormValues>({
+    const { control, handleSubmit } = useForm<RegisterObj>({
         defaultValues: {
             firstName: "",
             lastName: "",
@@ -61,7 +41,7 @@ export const RegistrationHome = (props: { onSubmit: (data: RegistrationFormValue
         },
     });
 
-    const onSubmitForm = (data: RegistrationFormValues) => {
+    const onSubmitForm = (data: RegisterObj) => {
         onSubmit(data);
     };
 

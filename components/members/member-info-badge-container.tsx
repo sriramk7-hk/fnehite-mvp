@@ -23,7 +23,7 @@ export const MemberInfoBageContainer = ({ children, noEdit }: { children: React.
   }
 
   const handlNavigateEditMember = () => {
-    router.push(`/(members)/edit/${currentMember._id}`)
+    router.push(`/(members)/edit/${currentMember?.id}`)
   }
 
   return (
@@ -40,23 +40,23 @@ export const MemberInfoBageContainer = ({ children, noEdit }: { children: React.
         {/* CENTER: Avatar & Name */}
         <HStack space="sm" className="items-center">
           {
-            currentMember?.avatarUrl ?
+            currentMember?.imageUrl ?
               <Image 
-                source={{ uri: currentMember?.avatarUrl || 'https://via.placeholder.com/150' }} 
+                source={{ uri: currentMember?.imageUrl || 'https://via.placeholder.com/150' }} 
                 className="w-10 h-10 rounded-full bg-gray-200"
               />
-            : <InitialAvatar size={32} name={currentMember?.userName} />
+            : <InitialAvatar size={32} name={currentMember?.name || ""} />
           }
           <View>
             <Text className="text-2xl">
-              {currentMember?.userName || "Member"}
+              {currentMember?.name || "Investor"}
             </Text>
           </View>
         </HStack>
 
         {/* RIGHT: Edit Icon */}
         {
-          !noEdit ?
+          !noEdit && !currentMember?.isMember ?
             <TouchableOpacity className="p-2 -mr-2" onPress={() => handlNavigateEditMember()}>
               <MaterialCommunityIcons name="pencil-outline" size={22} color="#3b82f6" />
             </TouchableOpacity>

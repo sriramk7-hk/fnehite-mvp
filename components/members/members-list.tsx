@@ -5,25 +5,31 @@ import { router } from "expo-router";
 import { MemberTile } from "@/components/members/member-tile";
 import { Member } from "@/data/members";
 import { getMembers, memberKeys } from "@/api/member";
+import { getInvestors, investorKeys } from "@/api/investors"
 import { useQuery } from "@tanstack/react-query";
 import { useMessage } from "@/context/MessageContext";
 import { NoData } from "@/components/ui/no-data";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
-import { Spinner } from "@/components/spinner";
 import { ThemedText } from "../themed-text";
 import { Surface } from "../ui/surface";
 import { useMembersStore } from '@/stores';
+import { ListSkeleton } from "@/components/ui/loader-skeleton";
 
-export function MembersListComponent() {
+export function MembersListComponent({ externalQuery }: { externalQuery?: any } = {}) {
   const { showMessage } = useMessage();
 
-  const { data, isLoading, isError, error } = useQuery({
-    queryKey: memberKeys.all,
-    queryFn: getMembers
+  const internalQuery = useQuery({
+    queryKey: investorKeys.all,
+    queryFn: getInvestors,
+    enabled: !externalQuery,
   });
 
-  const members: Member[] = data?.members || [];
+  const { data, isLoading, isError, error } = externalQuery ?? internalQuery;
+
+  console.log("Members data:", data);
+
+  const members: Member[] = data?.investors || [];
 
   React.useEffect(() => {
     if (isError) {
@@ -39,7 +45,7 @@ export function MembersListComponent() {
   
 
   if (isLoading) {
-    return <Spinner />;
+    return <ListSkeleton />;
   }
 
   return (

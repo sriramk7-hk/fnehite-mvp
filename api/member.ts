@@ -25,7 +25,7 @@ export const getMemberById = async (id: string) => {
   }
 }
 
-export const addMember = async (memberObj: { name: string; email: string; phone: string; address: string }) => {
+export const addMember = async (memberObj: any) => {
   try {
     const response = await axios.api.post('/create/member', memberObj);
     return response.data;

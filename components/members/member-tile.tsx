@@ -15,17 +15,17 @@ import constants from "@/constants/constants"
 import { Ionicons } from '@expo/vector-icons';
 
 interface MemberTileProps {
-  _id: string;
-  userName: string;
-  role?: string;
+  id: string;
+  name: string;
   imageUrl?: string;
   age?: number;
   totalValue?: string | number;
+  isMember?: boolean;
   todayChange?: number; // percent e.g. 2.4 or -0.8
   onPress: () => void;
 }
 
-export const MemberTile = ({ userName, role = "member", imageUrl, age, totalValue = "0", todayChange = 0, onPress }: MemberTileProps) => {
+export const MemberTile = ({ name, imageUrl, age, totalValue = "0", todayChange = 0, onPress }: MemberTileProps) => {
   const positive = todayChange >= 0;
   const changeText = `${positive ? '+' : ''}${todayChange}%`;
 
@@ -41,12 +41,12 @@ export const MemberTile = ({ userName, role = "member", imageUrl, age, totalValu
           <HStack className="justify-between items-start">
             <HStack className="items-center gap-3">
               {imageUrl ? (
-                <Image source={{ uri: imageUrl }} size={72} className="rounded-full" alt={userName} />
+                <Image source={{ uri: imageUrl }} size={72} className="rounded-full" alt={name} />
               ) : (
-                <InitialAvatar size={42} name={userName} />
+                <InitialAvatar size={42} name={name || ""} />
               )}
               <VStack>
-                <ThemedText type="subtitle" themed>{userName}</ThemedText>
+                <ThemedText type="subtitle" themed>{name}</ThemedText>
                 {typeof age === 'number' && <Text className="text-xs text-typography-500">Age {age}</Text>}
               </VStack>
             </HStack>

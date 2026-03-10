@@ -4,7 +4,6 @@ import { HapticTab } from '@/components/haptic-tab';
 import { Octicons, FontAwesome } from '@expo/vector-icons';
 import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
-import { AddMembersTabIcon } from '@/components/members/add-members-tab-icon';
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
@@ -46,7 +45,13 @@ export default function TabLayout() {
         name="(members)"
         options={{
           title: 'Members',
-          tabBarButton: AddMembersTabIcon,
+          tabBarIcon: ({ focused }) => (
+            <FontAwesome
+              size={28}
+              name="users"
+              color={focused ? activeIcon : inactiveIcon}
+            />
+          ),
         }}
       />
       <Tabs.Screen
