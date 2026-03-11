@@ -17,7 +17,7 @@ export const getIndividualFunds = async () => {
 
 export const getBundledFunds = async () => {
    try {
-    const response = await axios.api.get('/fetch/bundle/funds');
+    const response = await axios.api.get('/fetch/bundled/funds');
     return response.data;
   } catch (error: AxiosError | any) {
     throw new Error(error.response?.data?.message || 'Countries fetch failed')

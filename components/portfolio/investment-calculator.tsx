@@ -12,10 +12,10 @@ import { INVESTMENT_MENU } from '@/data/funds';
 import { INVESTMENT_OPTIONS } from '@/constants/menu';
 
 interface InvestmentCalculatorProps {
-  onInvestmentTypeChange: () => void;
+  onInvestmentTypeChange: (id: string) => string | void;
 }
 
-const InvestmentCalculator: React.FC<InvestmentCalculatorProps> = ({ onInvestmentTypeChange }) => {
+const InvestmentCalculator = ({ onInvestmentTypeChange }: InvestmentCalculatorProps) => {
   const [mode, setMode] = useState(INVESTMENT_OPTIONS.SIP);
   const [monthlyInvestment, setMonthlyInvestment] = useState(8000);
   const [lumpSumInvestment, setLumpSumInvestment] = useState(80000);
@@ -53,13 +53,13 @@ const InvestmentCalculator: React.FC<InvestmentCalculatorProps> = ({ onInvestmen
     if (fund.sip && fund.lumpsum) {
       return INVESTMENT_MENU
     } else if (fund.sip || !fund.lumpsum) {
-      return INVESTMENT_MENU.filter((val) => val.id === INVESTMENT_OPTIONS.SIP)
+      return INVESTMENT_MENU.filter((val) => val.value === INVESTMENT_OPTIONS.SIP)
     } else if (!fund.sip || fund.lumpsum) {
-      return INVESTMENT_MENU.filter((val) => val.id !== INVESTMENT_OPTIONS.SIP)
+      return INVESTMENT_MENU.filter((val) => val.value !== INVESTMENT_OPTIONS.SIP)
     }
   }
 
-  const handleInvestmentTypeChange = (id) => {
+  const handleInvestmentTypeChange = (id: string) => {
     setMode(id)
     onInvestmentTypeChange(id)
   }

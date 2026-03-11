@@ -14,6 +14,7 @@ import { useMessage } from "@/context/MessageContext";
 import { useFundStore } from '@/stores';
 import { Actionsheet, ActionsheetBackdrop, ActionsheetContent, ActionsheetDragIndicatorWrapper, ActionsheetDragIndicator } from "@/components/ui/actionsheet"
 import { ListSkeleton } from "@/components/ui/loader-skeleton"
+import { Divider } from '@/components/ui/divider';
 
 const MutualFundsList: React.FC = () => {
 	const [selectedFund, setSelectedFund] = useState<any | null>(null);
@@ -51,45 +52,52 @@ const MutualFundsList: React.FC = () => {
 			<VStack space="md">
 				<Heading size="xl">Funds</Heading>
 				{
-					true && <ListSkeleton />
+					isLoading && <ListSkeleton />
 				}
-				<FlatList
-					data={funds}
-					keyExtractor={(item) => item.isin}
-					renderItem={({ item }) => (
-						<TouchableOpacity onPress={() => handleSelectFund(item)} activeOpacity={0.8}>
-							<View style={styles.itemRow}>
-								{item.amcLogo ? (
-									<UIImage source={item.amcLogo} style={styles.logo} resizeMode="contain" />
-								) : (
-									<InitialAvatar name={item.name} size={44} />
-								)}
-								<View style={styles.infoContainer}>
-									<Text style={styles.name}>{item.name}</Text>
-								</View>
-								<View style={styles.priceContainer}>
-									<Text style={styles.price}>{item.analytics.nav || 0}</Text>
-									<Text style={[styles.change, { color: item.analytics.changeValue >= 0 ? '#1DCB6C' : '#F75555' }]}> 
-										{item.analytics.changeValue >= 0 ? '▲' : '▼'}{item.analytics.changePercent || 0}%
-									</Text>
-								</View>
-							</View>
-						</TouchableOpacity>
-					)}
-					ItemSeparatorComponent={() => <View style={styles.separator} />}
-					showsVerticalScrollIndicator={false}
-				/>
+				<VStack>
+					{
+						funds.length && funds.map((item: any,  index: number) => {
+
+							let isLastItem = funds.length === index+1
+
+							return (
+								<>
+									<TouchableOpacity key={index} onPress={() => handleSelectFund(item)} activeOpacity={0.8}>
+										<View style={styles.itemRow}>
+											{item.amcLogo ? (
+												<UIImage source={item.amcLogo} style={styles.logo} resizeMode="contain" />
+											) : (
+												<InitialAvatar name={item.name} size={44} />
+											)}
+											<View style={styles.infoContainer}>
+												<Text style={styles.name}>{item.name}</Text>
+											</View>
+											<View style={styles.priceContainer}>
+												<Text style={styles.price}>{item.analytics.nav || 0}</Text>
+												<Text style={[styles.change, { color: item.analytics.changeValue >= 0 ? '#1DCB6C' : '#F75555' }]}> 
+													{item.analytics.changeValue >= 0 ? '▲' : '▼'}{item.analytics.changePercent || 0}%
+												</Text>
+											</View>
+										</View>
+									</TouchableOpacity>
+									{!isLastItem && <Divider />}
+								</>
+							)
+						})
+					}
+				</VStack>
+
 				<Actionsheet isOpen={drawerVisible} onClose={handleCloseDrawer}>
-	        <ActionsheetBackdrop />
-	        <ActionsheetContent>
-	          <ActionsheetDragIndicatorWrapper>
-	            <ActionsheetDragIndicator />
-	          </ActionsheetDragIndicatorWrapper>
-	          {selectedFund && (
-							<FundDetailDrawer onFundClose={handleCloseDrawer} />
-						)}
-	        </ActionsheetContent>
-	      </Actionsheet>
+					<ActionsheetBackdrop />
+					<ActionsheetContent>
+					<ActionsheetDragIndicatorWrapper>
+						<ActionsheetDragIndicator />
+					</ActionsheetDragIndicatorWrapper>
+					{selectedFund && (
+						<FundDetailDrawer onFundClose={handleCloseDrawer} />
+					)}
+					</ActionsheetContent>
+				</Actionsheet>
 			</VStack>
 		</Surface>
 	);
@@ -131,11 +139,6 @@ const styles = StyleSheet.create({
 		fontSize: 13,
 		fontWeight: '600',
 		marginTop: 2,
-	},
-	separator: {
-		height: 1,
-		backgroundColor: '#EEE',
-		marginLeft: 56,
 	},
 });
 

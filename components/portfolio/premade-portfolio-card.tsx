@@ -1,36 +1,33 @@
 import React from 'react';
 import { ImageBackground, Pressable, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
-import { GRADIENT_BACKGROUND_2 } from '@/constants/images';
+import { GRADIENT_BACKGROUND_1 } from '@/constants/images';
 import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { Text } from '@/components/ui/text';
+import { Surface } from '../ui/surface';
 
 export default function PremadePortfolioCard() {
   const router = useRouter();
 
+  const handleNavigatePremadePortfolio = () => {
+    router.push('/(investment)/select-portfolio');
+  }
+
   return (
-    <View className="w-full h-36 rounded-xl overflow-hidden">
-      <ImageBackground
-        source={GRADIENT_BACKGROUND_2}
-        resizeMode="cover"
-        className="flex-1 p-4 justify-between"
-      >
+    <Surface className='p-4'>
         <View>
-          <ThemedText type="title" themed className="text-white">Premade Portfolio</ThemedText>
-          <ThemedText type="subtitleThin" themed className="text-white/90 mt-1">
+          <ThemedText type="subtitle" className="text-white">Premade Portfolio</ThemedText>
+          <Text className="text-lg  text-gray-500 mt-1">
             Confused selecting funds, we have made a list of curated premade portfolios which can give higher valued growth
-          </ThemedText>
+          </Text>
         </View>
 
         <View className="items-end">
-          <Pressable
-            onPress={() => router.push('/(investment)/select-portfolio')}
-            className="bg-white/20 rounded-full p-3"
-          >
-            <MaterialCommunityIcons name="arrow-right" size={20} color="#ffffff" />
+          <Pressable onPress={() => handleNavigatePremadePortfolio()} className="bg-gray-200 rounded-full p-3">
+            <MaterialCommunityIcons name="arrow-right" size={20} color="#1e1e1e" />
           </Pressable>
         </View>
-      </ImageBackground>
-    </View>
+    </Surface>
   );
 }

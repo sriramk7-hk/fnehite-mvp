@@ -1,4 +1,11 @@
-import { FUND } from "@fnehite-packages/shared"
+
+const SIP = "SIP"
+const LUMPSUM = "LUMPSUM"
+const PREMADE = "PREMADE"
+
+const ORDER_TYPE = {
+    SIP: SIP, LUMPSUM: LUMPSUM, PREMADE: PREMADE
+}
 
 const SIP_FREQUENCY = {
     DAILY: "daily",
@@ -13,4 +20,4 @@ const SIP_FREQUENCY = {
     SPORADIC: "sporadic"
 }
 
-export { SIP_FREQUENCY }
+export { SIP_FREQUENCY, SIP, LUMPSUM, PREMADE, ORDER_TYPE }

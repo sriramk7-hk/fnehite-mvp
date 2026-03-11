@@ -1,5 +1,6 @@
 
 import { create } from 'zustand';
+import { Order } from '@/data/funds';
 
 type FundState = {
   currentFund: any;
@@ -26,7 +27,7 @@ export const useFundStore = create<FundState>((set) => ({
 
 type OrdersState = {
   currentOrders: any,
-  setCurrentOrders: (m: any | null) => void;
+  setCurrentOrders: (m: any) => void;
   updateCurrentOrders: (patch: any) => void;
   clear: () => void;
 }

@@ -24,7 +24,7 @@ const GRAPH_TIME_LINE = [
   { name: "1W", id: constants.MUTUAL_FUNDS_ANALYTICS_TIMELINE.ONE_WEEK },
 ]
 
-const FundDetailDrawer: React.FC = ({ onFundClose }) => {
+const FundDetailDrawer = ({ onFundClose }: { onFundClose: () => void }) => {
   const router = useRouter()
   const [selectedInvestmentType, setSelectedInvestmentType] = useState()
   const [selectedGraphTimeLine, setSelectedGraphTimeLine] = useState<any | null>(constants.MUTUAL_FUNDS_ANALYTICS_TIMELINE.ONE_WEEK)

@@ -12,7 +12,8 @@ import SuccessModal from '@/components/ui/success-modal';
 import { Entypo } from '@expo/vector-icons';
 import { useOrdersStore } from '@/stores';
 import constants from "@/constants/constants"
-import { INVESTMENT_OPTIONS } from '@/constants/menu';
+import { ORDER_TYPE } from "@/constants/fund";
+import BundleConstituents from '@/components/portfolio/bundle-constituents';
 
 type ConfirmTransactionProps = {
   onConfirm?: () => void;
@@ -73,9 +74,7 @@ function SwipeToConfirm({ onConfirm }: { onConfirm?: () => void }) {
   );
 }
 
-function SIPInfo({ data }) {
-
-  console.log(data)
+function SIPInfo({ data }: { data: any }) {
   return (
     <VStack space="sm">
       <Text style={styles.itemMeta}>Current NAV • {data.fund.analytics.nav}</Text>
@@ -84,9 +83,7 @@ function SIPInfo({ data }) {
   )
 }
 
-function LumpsumInfo({ data }) {
-
-  console.log(data)
+function LumpsumInfo({ data }: { data: any }) {
   return (
     <VStack space="md">
       <Text style={styles.itemMeta}>Current NAV • {data.fund.analytics.nav}</Text>
@@ -99,7 +96,7 @@ export function ConfirmTransaction({ onConfirm }: ConfirmTransactionProps) {
   let orders = useOrdersStore.getState().currentOrders
   const tx = {
     items: orders,
-    total: orders.reduce((accumulator, order) => {
+    total: orders.reduce((accumulator: any, order: any) => {
       return accumulator + parseInt(order.amount);
     }, 0),
     fees: 0,
@@ -115,22 +112,28 @@ export function ConfirmTransaction({ onConfirm }: ConfirmTransactionProps) {
         <VStack space="md">
           <ThemedText type="subtitle">Order summary</ThemedText>
           <VStack space="sm">
-            {tx.items?.map((it, ind) => (
-              <HStack key={ind} className="justify-between items-start">
-                <VStack className="w-[70%]">
-                  <Text style={styles.itemTitle}>{it.fund.name}</Text>
+            {tx.items?.map((it: any, ind: number) => (
+              <VStack space="sm">
+                <HStack key={ind} className="justify-between items-start">
+                  <VStack className="w-[70%]">
+                    <Text style={styles.itemTitle}>{it.fund.name}</Text>
+                  </VStack>
+                  <VStack className="w-[20%]">
+                    <Text style={styles.itemAmount}>{constants.CURRENCY_SYMBOL}{(it.amount ?? 0).toFixed(2)}</Text>
+                  </VStack>
+                </HStack>
+                <VStack>
                   {
-                    it.investmentType === INVESTMENT_OPTIONS.SIP ?
-                      <SIPInfo data={it} />
-                    : it.investmentType === INVESTMENT_OPTIONS.LUMPSUM ? 
-                      <LumpsumInfo data={it} />
-                    : null
-                  }
+                      it.investmentType === ORDER_TYPE.SIP ?
+                        <SIPInfo data={it} />
+                      : it.investmentType === ORDER_TYPE.LUMPSUM ? 
+                        <LumpsumInfo data={it} />
+                      : it.investmentType === ORDER_TYPE.PREMADE ?
+                        <BundleConstituents constituents={it.bundleConstituents || []} totalAmount={Number(it.amount) || 0} />
+                      : null
+                    }
                 </VStack>
-                <VStack className="w-[20%]">
-                  <Text style={styles.itemAmount}>{constants.CURRENCY_SYMBOL}{(it.amount ?? 0).toFixed(2)}</Text>
-                </VStack>
-              </HStack>
+              </VStack>
             ))}
 
             <View style={styles.divider} />

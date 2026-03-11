@@ -12,6 +12,7 @@ import constants from "@/constants/constants"
 import { Button, ButtonText } from "@/components/ui/button"
 import { IndividualFundHeader } from "@/components/portfolio/individual-fund-header"
 import { INVESTMENT_OPTIONS } from "@/constants/menu"
+import { ORDER_TYPE } from '@/constants/fund';
 
 export default function LumpsumInvestment({ onProceed }) {
 	const [amount, setAmount] = useState(0);
@@ -22,7 +23,7 @@ export default function LumpsumInvestment({ onProceed }) {
 
 	const handleNavigateConfirmOrder = () => {
 		useOrdersStore.getState().setCurrentOrders([{
-			investmentType: INVESTMENT_OPTIONS.LUMPSUM,
+			investmentType: ORDER_TYPE.LUMPSUM,
 			fund: fund,
 			amount: amount
 		}])
