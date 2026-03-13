@@ -9,12 +9,19 @@ import PANCard from "@/components/members/pan-card";
 import BankAccountsList from "@/components/bank-accounts/bank-accounts-list";
 import { FormSkeleton } from "@/components/ui/loader-skeleton";
 import { useMembersStore } from "@/stores/membersStore";
+import { PreVerification } from "@/components/pre-verification/pre-verification";
 
 export default function MemberDetailsScreen() {
   const { id } = useLocalSearchParams();
   const { showMessage } = useMessage();
   
-  const currentMember = useMembersStore((state) => state.currentMember) || {};
+  const currentMember = useMembersStore((state) => state.currentMember);
+
+  let isPanVerified = currentMember?.isPanVerified;
+  let bankAccounts = currentMember?.banks || [];
+
+  const unverifiedBank = bankAccounts.find((bank) => !bank.isVerified);
+  const isBankVerified = unverifiedBank ? false : true;
 
 
   useEffect(() => {
@@ -27,6 +34,16 @@ export default function MemberDetailsScreen() {
       <ScreenLayout>
           <VStack space="lg">
             <MemberDetailsCard member={currentMember} />
+            {
+              !isPanVerified || !isBankVerified ?
+                <PreVerification
+                  isPanVerified={isPanVerified}
+                  isBankVerified={isBankVerified}
+                  bankAccounts={bankAccounts}
+                  unverifiedBank={unverifiedBank}
+                />
+              : null
+            }
             <PANCard />
             <BankAccountsList />
           </VStack>

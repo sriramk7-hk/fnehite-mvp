@@ -9,7 +9,7 @@ import { ThemedText } from "@/components/themed-text";
 
 interface TouchableOpacityLinkProps {
   text: string;
-  onPress: () => void | undefined;
+  onPress: () => void;
   className?: string;
   value?: string;
   selectable?: boolean;

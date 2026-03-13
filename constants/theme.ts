@@ -23,6 +23,7 @@ export const WHITE = "#ffffff"
 export const ACCENT_COLORS = {
   finhite_blue: '#1f8fff',
   finhite_green: '#4ade80',
+  finhite_red: '#EF4444'
 }
 
 // gradient pairing for accents (used by BackgroundGradient component)

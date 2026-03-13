@@ -2,8 +2,10 @@ export interface Member {
   id: string;
   name: string;
   pan: string;
+  dateOfBirth: string;
   isMember: boolean;
   imageUrl: string;
+  isPanVerified: boolean;
   banks?: Array<{
     primaryAccountHolderName: string;
     bankName: string;

@@ -22,3 +22,19 @@ export function formatDateWithTime(date: string | Date | undefined) {
   if (diff === 1) return `Yesterday • ${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
   return `${d.toLocaleDateString([], { month: 'short', day: 'numeric' })} • ${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
 }
+
+export const getMaskedPAN = (p?: string, masked?: boolean) => {
+  if (!p) return 'Not provided';
+  if (!masked) return p;
+  if (p.length <= 4) return '****';
+  const start = p.slice(0, 3);
+  const end = p.slice(-2);
+  return `${start}*****${end}`;
+};
+
+export const getMaskedAccount = (acct?: string, masked?: boolean) => {
+    if (!acct) return 'Not provided';
+    if (!masked) return acct;
+    const last = acct.slice(-4);
+    return `**** **** ${last}`;
+  };
