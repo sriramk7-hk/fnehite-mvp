@@ -81,16 +81,15 @@ export default function MemberFundAllocation() {
 
 
       </VStack>
-      {/* Risk and Diversification */}
-      <HStack style={{ marginTop: 16, alignItems: 'center' }}>
+
+      {/* <HStack style={{ marginTop: 16, alignItems: 'center' }}>
         <Text style={styles.riskLabel}>Risk Level: <Text style={{ fontWeight: 'bold' }}>{RISK_LEVEL}</Text></Text>
         <View style={{ flex: 1 }} />
         <Text style={styles.divLabel}>Diversification Score: <Text style={{ fontWeight: 'bold' }}>{DIVERSIFICATION_SCORE}%</Text></Text>
       </HStack>
-      {/* Diversification Bar */}
       <View style={styles.divBarBg}>
         <View style={[styles.divBarFill, { width: `${DIVERSIFICATION_SCORE}%` }]} />
-      </View>
+      </View> */}
     </Surface>
   );
 }

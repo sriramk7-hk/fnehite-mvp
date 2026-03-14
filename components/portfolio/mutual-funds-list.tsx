@@ -23,17 +23,17 @@ const MutualFundsList: React.FC = () => {
 
 
 	const { data, isLoading, isError, error } = useQuery({
-    queryKey: fundKeys.individual,
-    queryFn: getIndividualFunds
-  });
+		queryKey: fundKeys.individual,
+		queryFn: getIndividualFunds
+	});
 
-  const funds = data?.funds || [];
+	const funds = data?.funds || [];
 
-  React.useEffect(() => {
-    if (isError) {
-      showMessage({ type: 'error', message: (error as any)?.message || 'Failed to load funds' });
-    }
-  }, [isError, error]);
+	React.useEffect(() => {
+		if (isError) {
+		showMessage({ type: 'error', message: (error as any)?.message || 'Failed to load funds' });
+		}
+	}, [isError, error]);
 
 
 	const handleSelectFund = (fund: any) => {
@@ -61,8 +61,8 @@ const MutualFundsList: React.FC = () => {
 							let isLastItem = funds.length === index+1
 
 							return (
-								<>
-									<TouchableOpacity key={index} onPress={() => handleSelectFund(item)} activeOpacity={0.8}>
+								<React.Fragment key={index}>
+									<TouchableOpacity onPress={() => handleSelectFund(item)} activeOpacity={0.8}>
 										<View style={styles.itemRow}>
 											{item.amcLogo ? (
 												<UIImage source={item.amcLogo} style={styles.logo} resizeMode="contain" />
@@ -81,7 +81,7 @@ const MutualFundsList: React.FC = () => {
 										</View>
 									</TouchableOpacity>
 									{!isLastItem && <Divider />}
-								</>
+								</React.Fragment>
 							)
 						})
 					}

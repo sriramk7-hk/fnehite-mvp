@@ -10,20 +10,29 @@ import { THEME_COLORS } from "@/constants/theme";
 import BackgroundGradient from '@/components/ui/background-gradient';
 import SuccessModal from '@/components/ui/success-modal';
 import { Entypo } from '@expo/vector-icons';
-import { useOrdersStore } from '@/stores';
+import { useMembersStore, useOrdersStore } from '@/stores';
 import constants from "@/constants/constants"
 import { ORDER_TYPE } from "@/constants/fund";
 import BundleConstituents from '@/components/portfolio/bundle-constituents';
+import { useMutation } from '@tanstack/react-query';
+import { createMFLumpsumOrder } from '@/api/purchase';
+import { useMessage } from "@/context/MessageContext";
 
 type ConfirmTransactionProps = {
   onConfirm?: () => void;
 };
 
-function SwipeToConfirm({ onConfirm }: { onConfirm?: () => void }) {
-  const [confirmed, setConfirmed] = useState(false);
+function SwipeToConfirm({ onConfirm, confirmed, loading }: { onConfirm?: () => void, confirmed: boolean, loading: boolean }) {
   const translateX = useRef(new Animated.Value(0)).current;
   const trackWidth = useRef(0);
   const thumbWidth = 56;
+
+  // Reset slider if confirmed becomes false
+  React.useEffect(() => {
+    if (!confirmed) {
+      translateX.setValue(0);
+    }
+  }, [confirmed]);
 
   const maxTranslate = () => Math.max(0, trackWidth.current - thumbWidth - 8);
 
@@ -45,7 +54,6 @@ function SwipeToConfirm({ onConfirm }: { onConfirm?: () => void }) {
             } catch (e) {
               /* ignore haptic errors on unsupported devices */
             }
-            setConfirmed(true);
             onConfirm && onConfirm();
           });
         } else {
@@ -60,17 +68,17 @@ function SwipeToConfirm({ onConfirm }: { onConfirm?: () => void }) {
   };
 
   return (
-      <View style={styles.swipeContainer} onLayout={onLayout}>
-        <BackgroundGradient style={styles.swipeTrack}>
-            <Text size="2xl" style={styles.swipeText}>{confirmed ? 'Confirmed' : 'Slide to confirm'}</Text>
-            <Animated.View
-              style={[styles.thumb, { transform: [{ translateX }] }]}
-              {...panResponder.panHandlers}
-            >
-            <Entypo name="rocket" size={34} color="white" />
-            </Animated.View>
-        </BackgroundGradient>
-      </View>
+    <View style={styles.swipeContainer} onLayout={onLayout}>
+      <BackgroundGradient style={styles.swipeTrack}>
+        <Text size="2xl" style={styles.swipeText}>{!loading ? confirmed ? 'Confirmed' : 'Slide to confirm' : "Processing"}</Text>
+        <Animated.View
+          style={[styles.thumb, { transform: [{ translateX }] }]}
+          {...panResponder.panHandlers}
+        >
+          <Entypo name="rocket" size={34} color="white" />
+        </Animated.View>
+      </BackgroundGradient>
+    </View>
   );
 }
 
@@ -104,7 +112,38 @@ export function ConfirmTransaction({ onConfirm }: ConfirmTransactionProps) {
     note: '',
   };
 
+  let currentMember = useMembersStore.getState().currentMember
+
   const [showSuccess, setShowSuccess] = useState(false);
+  const { showMessage } = useMessage()
+
+  // Mutation for creating MF Lumpsum Order
+  const lumpsumMutation = useMutation({
+    mutationFn: createMFLumpsumOrder,
+    onSuccess: () => {
+      setShowSuccess(true);
+      onConfirm && onConfirm();
+    },
+    onError: (error: any) => {
+      // Optionally handle error, e.g., show a toast
+      showMessage({ message: "Order failed", type: "error" });
+    },
+  });
+ 
+  const handleConfirmOrder = () => {
+      // For demo, only handle LUMPSUM type. Extend as needed for SIP, etc.
+      const lumpsumOrder = tx.items.find((it: any) => it.investmentType === ORDER_TYPE.LUMPSUM);
+      if (lumpsumOrder) {
+        lumpsumMutation.mutate({
+          investorId: currentMember?.id,
+          isin: lumpsumOrder.fund.isin,
+          amount: lumpsumOrder.amount,
+        });
+      } else {
+        setShowSuccess(true);
+        onConfirm && onConfirm();
+      }
+  }
 
   return (
     <VStack space="lg">
@@ -113,7 +152,7 @@ export function ConfirmTransaction({ onConfirm }: ConfirmTransactionProps) {
           <ThemedText type="subtitle">Order summary</ThemedText>
           <VStack space="sm">
             {tx.items?.map((it: any, ind: number) => (
-              <VStack space="sm">
+              <VStack space="sm" key={ind}>
                 <HStack key={ind} className="justify-between items-start">
                   <VStack className="w-[70%]">
                     <Text style={styles.itemTitle}>{it.fund.name}</Text>
@@ -158,12 +197,10 @@ export function ConfirmTransaction({ onConfirm }: ConfirmTransactionProps) {
         </VStack>
       </Surface>
 
-      <SwipeToConfirm onConfirm={() => {
-        setShowSuccess(true);
-        onConfirm && onConfirm();
-      }} />
+      {/* Use key to force remount and reset slider state */}
+      <SwipeToConfirm loading={lumpsumMutation.isPending} confirmed={lumpsumMutation.isPending ? lumpsumMutation.isPending : showSuccess} onConfirm={handleConfirmOrder} />
 
-      <SuccessModal visible={showSuccess} durationSeconds={2} message="Transaction confirmed" onDismiss={() => setShowSuccess(false)} />
+      <SuccessModal loading={lumpsumMutation.isPending} visible={showSuccess} durationSeconds={2} message="Transaction confirmed" onDismiss={() => setShowSuccess(false)} />
     </VStack>
   );
 }

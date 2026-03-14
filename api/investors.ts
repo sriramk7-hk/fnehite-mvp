@@ -3,8 +3,19 @@ import { AxiosError } from "axios";
 
 export const investorKeys = {
   all: ['investors'] as const,
+  stats: () => [...investorKeys.all, 'stats'] as const,
   details: () => [...investorKeys.all, 'details'] as const,
 };  
+
+export const fetchStats = async () => {
+  try {
+    const response = await axios.api.get('/get/stats');
+    return response.data;
+  } catch (error: AxiosError | any) {
+    throw new Error(error.response?.data?.message || 'Stats fetch failed')
+  }
+}
+
 
 export const getInvestors = async () => {
   try {

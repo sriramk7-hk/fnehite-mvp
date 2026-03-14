@@ -19,15 +19,15 @@ interface MemberTileProps {
   name: string;
   imageUrl?: string;
   age?: number;
-  totalValue?: string | number;
+  investedAmount?: string | number;
   isMember?: boolean;
-  todayChange?: number; // percent e.g. 2.4 or -0.8
+  change?: number; // percent e.g. 2.4 or -0.8
   onPress: () => void;
 }
 
-export const MemberTile = ({ name, imageUrl, age, totalValue = "0", todayChange = 0, onPress }: MemberTileProps) => {
-  const positive = todayChange >= 0;
-  const changeText = `${positive ? '+' : ''}${todayChange}%`;
+export const MemberTile = ({ name, imageUrl, age, investedAmount = 0, change = 0, onPress }: MemberTileProps) => {
+  const positive = change >= 0;
+  const changeText = `${positive ? '+' : ''}${change}%`;
 
   return (
     <Pressable onPress={onPress} className="flex-1">
@@ -52,7 +52,7 @@ export const MemberTile = ({ name, imageUrl, age, totalValue = "0", todayChange 
             </HStack>
 
             <VStack className="items-end">
-              <Text className="text-2xl font-semibold">{constants.CURRENCY_SYMBOL} {totalValue}</Text>
+              <Text className="text-2xl font-semibold">{constants.CURRENCY_SYMBOL} {investedAmount}</Text>
             </VStack>
           </HStack>
 
@@ -68,10 +68,6 @@ export const MemberTile = ({ name, imageUrl, age, totalValue = "0", todayChange 
               <Button variant="outline" size="sm" className="rounded-2xl" onPress={onPress}>
                 <ButtonText>View Details</ButtonText>
                 <Ionicons name="chevron-forward" size={18} color="#374151" />
-              </Button>
-              <Button variant="themed" size="sm" className="rounded-2xl">
-                <ButtonText>Gift Stock</ButtonText>
-                <Ionicons name="chevron-forward" size={18} color="#fff" />
               </Button>
             </HStack>
           </VStack>

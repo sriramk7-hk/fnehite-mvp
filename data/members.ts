@@ -6,6 +6,9 @@ export interface Member {
   isMember: boolean;
   imageUrl: string;
   isPanVerified: boolean;
+  investedAmount: number;
+  change: number;
+  percentChange: number;
   banks?: Array<{
     primaryAccountHolderName: string;
     bankName: string;

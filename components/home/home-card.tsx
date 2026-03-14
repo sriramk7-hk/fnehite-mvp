@@ -7,18 +7,19 @@ import { formatWithCommas } from "@/utils/util"
 import BackgroundGradient from '@/components/ui/background-gradient';
 import { StyleSheet } from "react-native"
 
-const FUND_CHNAGES = "+45.3"
-const PERCENTAGE = "12"
-
 export default function HomeCard({
-  totalAssets = "1200000",
-  totalMembers = 4,
+  totalAssets = 0,
+  totalMembers = 0,
+  fundChanges = 0,
+  percentage = 0
 }: {
-  totalAssets?: string;
+  totalAssets?: number;
   totalMembers?: number;
+  fundChanges?: number;
+  percentage?: number;
 }) {
 
-  let is_fund_positive = FUND_CHNAGES.startsWith("+") ? true : false
+  let is_fund_positive = fundChanges >= 0 ? true : false
 
   return (
     <BackgroundGradient style={styles.containerStyle}>
@@ -27,7 +28,7 @@ export default function HomeCard({
           <Text className="text-lg text-white">Assets</Text>
           <Text className="text-5xl font-bold text-white">{constants.CURRENCY_SYMBOL} {formatWithCommas(totalAssets)}</Text>
           <Text className={`text-xl font-medium ${is_fund_positive ? "text-green-500" : "text-red-500"}`}>
-            {FUND_CHNAGES} ({PERCENTAGE}%)
+            {fundChanges} ({percentage}%)
           </Text>
         </VStack>
         <VStack className="items-end">

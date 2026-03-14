@@ -12,7 +12,7 @@ import { INVESTMENT_MENU } from '@/data/funds';
 import { INVESTMENT_OPTIONS } from '@/constants/menu';
 
 interface InvestmentCalculatorProps {
-  onInvestmentTypeChange: (id: string) => string | void;
+  onInvestmentTypeChange: (id: string) => void;
 }
 
 const InvestmentCalculator = ({ onInvestmentTypeChange }: InvestmentCalculatorProps) => {
