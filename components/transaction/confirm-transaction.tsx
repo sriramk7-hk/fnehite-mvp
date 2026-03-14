@@ -17,6 +17,7 @@ import BundleConstituents from '@/components/portfolio/bundle-constituents';
 import { useMutation } from '@tanstack/react-query';
 import { createMFLumpsumOrder } from '@/api/purchase';
 import { useMessage } from "@/context/MessageContext";
+import { router } from "expo-router";
 
 type ConfirmTransactionProps = {
   onConfirm?: () => void;
@@ -120,8 +121,9 @@ export function ConfirmTransaction({ onConfirm }: ConfirmTransactionProps) {
   // Mutation for creating MF Lumpsum Order
   const lumpsumMutation = useMutation({
     mutationFn: createMFLumpsumOrder,
-    onSuccess: () => {
+    onSuccess: (data: any) => {
       setShowSuccess(true);
+      handleNavigatePayment(data.orderId, data.transactionId, ORDER_TYPE.LUMPSUM);
       onConfirm && onConfirm();
     },
     onError: (error: any) => {
@@ -143,6 +145,10 @@ export function ConfirmTransaction({ onConfirm }: ConfirmTransactionProps) {
         setShowSuccess(true);
         onConfirm && onConfirm();
       }
+  }
+
+  const handleNavigatePayment = (orderId: string, transactionId: string, investmentType: string) => {
+    router.push({ pathname: "/(payments)/confirm-payment", params: { orderId, transactionId, investmentType } })
   }
 
   return (

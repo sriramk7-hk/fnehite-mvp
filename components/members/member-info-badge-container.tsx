@@ -13,7 +13,7 @@ import { Ionicons, FontAwesome, MaterialCommunityIcons } from '@expo/vector-icon
 import { HStack } from "@/components/ui/hstack"
 import { useRouter } from 'expo-router';
 
-export const MemberInfoBageContainer = ({ children, noEdit }: { children: React.ReactNode, noEdit: Boolean }) => {
+export const MemberInfoBageContainer = ({ children, noEdit }: { children: React.ReactNode, noEdit?: Boolean }) => {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const currentMember = useMembersStore((state) => state.currentMember);

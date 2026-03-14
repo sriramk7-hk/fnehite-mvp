@@ -2,6 +2,8 @@ const CURRENCY_SYMBOL = "₹"
 const MALE = "male"
 const FEMALE = "female"
 
+const ALL = "all"
+
 const MEMBER_ACTIONS = {
 	ACTION_A: "add",
 	ACTION_B: "gift",
@@ -17,4 +19,4 @@ const MUTUAL_FUNDS_ANALYTICS_TIMELINE = {
     ONE_WEEK: "1_week",
 } as const;
 
-export default { CURRENCY_SYMBOL, MALE, FEMALE, MEMBER_ACTIONS, MUTUAL_FUNDS_ANALYTICS_TIMELINE }
+export default { CURRENCY_SYMBOL, MALE, FEMALE, ALL, MEMBER_ACTIONS, MUTUAL_FUNDS_ANALYTICS_TIMELINE }

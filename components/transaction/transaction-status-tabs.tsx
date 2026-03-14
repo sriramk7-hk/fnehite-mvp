@@ -4,6 +4,8 @@ import TransactionStatusList, { TransactionRow, TransactionStatus } from './tran
 import { HStack } from '@/components/ui/hstack';
 import { Text } from '@/components/ui/text';
 import { ACCENT_COLORS } from '@/constants/theme';
+import { PAYMENT_STATUS } from '@/constants/transaction';
+import constants from '@/constants/constants';
 
 type Props = {
   items?: TransactionRow[];
@@ -11,27 +13,27 @@ type Props = {
 };
 
 const TABS: { key: 'all' | TransactionStatus; label: string }[] = [
-  { key: 'all', label: 'All' },
-  { key: 'completed', label: 'Completed' },
-  { key: 'pending', label: 'Pending' },
-  { key: 'failed', label: 'Failed' },
+  { key: constants.ALL, label: 'All' },
+  { key: PAYMENT_STATUS.SUCCESS, label: 'Completed' },
+  { key: PAYMENT_STATUS.PROCESSING, label: 'Pending' },
+  { key: PAYMENT_STATUS.FAILED, label: 'Failed' },
 ];
 
 export default function TransactionStatusTabs({ items = [], onPress }: Props) {
-  const [active, setActive] = useState<'all' | TransactionStatus>('all');
+  const [active, setActive] = useState<'all' | TransactionStatus>(constants.ALL);
 
   const counts = useMemo(() => {
-    const c = { completed: 0, failed: 0, pending: 0 } as Record<string, number>;
+    const c = { [PAYMENT_STATUS.SUCCESS]: 0, [PAYMENT_STATUS.FAILED]: 0, [PAYMENT_STATUS.PROCESSING]: 0 } as Record<string, number>;
     items.forEach((it) => {
-      const s = it.status ?? 'pending';
+      const s = it.status ?? PAYMENT_STATUS.PROCESSING;
       c[s] = (c[s] || 0) + 1;
     });
     return c;
   }, [items]);
 
   const filtered = useMemo(() => {
-    if (active === 'all') return items;
-    return items.filter((it) => (it.status ?? 'pending') === active);
+    if (active === constants.ALL) return items;
+    return items.filter((it) => (it.status ?? PAYMENT_STATUS.PROCESSING) === active);
   }, [active, items]);
 
   return (
@@ -40,7 +42,7 @@ export default function TransactionStatusTabs({ items = [], onPress }: Props) {
         {TABS.map((t) => (
           <Pressable key={t.key} onPress={() => setActive(t.key as any)} style={[styles.tab, active === t.key ? { backgroundColor: ACCENT_COLORS.finhite_blue + '14' } : undefined]}>
             <Text style={[styles.tabLabel, active === t.key ? { color: ACCENT_COLORS.finhite_blue } : undefined]}>{t.label}</Text>
-            {t.key !== 'all' ? <Text style={styles.count}>{counts[t.key as string] || 0}</Text> : null}
+            {t.key !== constants.ALL ? <Text style={styles.count}>{counts[t.key as string] || 0}</Text> : null}
           </Pressable>
         ))}
       </HStack>

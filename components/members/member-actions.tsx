@@ -10,9 +10,9 @@ import constants from '@/constants/constants'
 
 const ACTIONS = [
   { key: constants.MEMBER_ACTIONS.ACTION_A, label: 'Add Investment', icon: Plus },
+  { key: constants.MEMBER_ACTIONS.ACTION_D, label: 'Add Goals', icon: Goal },
   { key: constants.MEMBER_ACTIONS.ACTION_B, label: 'Gift Funds to member', icon: Gift },
   { key: constants.MEMBER_ACTIONS.ACTION_C, label: 'Add Memories', icon: ImageIcon },
-  { key: constants.MEMBER_ACTIONS.ACTION_D, label: 'Add Goals', icon: Goal },
 ] as const;
 
 export default function MemberActions({ onAction }: { onAction?: (key: string) => void }) {

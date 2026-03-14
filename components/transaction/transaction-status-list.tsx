@@ -11,8 +11,9 @@ import TouchableOpacityLink from "@/components/ui/touchableopacitylink";
 import { formatDateWithTime } from '@/utils/util';
 import constants from '@/constants/constants';
 import { NoData } from "@/components/ui/no-data";
+import { PAYMENT_STATUS } from '@/constants/transaction';
 
-export type TransactionStatus = 'completed' | 'failed' | 'pending';
+export type TransactionStatus = typeof PAYMENT_STATUS[keyof typeof PAYMENT_STATUS];
 
 export type TransactionRow = {
   id: string | number;
@@ -23,6 +24,7 @@ export type TransactionRow = {
   currency?: string;
   date?: string | Date;
   status?: TransactionStatus;
+  isBuy?: boolean; // true for buy, false for sell, undefined for others
 };
 
 type Props = {
@@ -33,11 +35,11 @@ type Props = {
 
 const statusIcon = (status?: TransactionStatus) => {
   switch (status) {
-    case 'completed':
+    case PAYMENT_STATUS.SUCCESS:
       return { name: 'check-circle', color: ACCENT_COLORS.finhite_green, lib: 'MaterialIcons' };
-    case 'failed':
-      return { name: 'close-circle', color: '#F43F5E', lib: 'MaterialCommunityIcons' };
-    case 'pending':
+    case PAYMENT_STATUS.FAILED:
+      return { name: 'close-circle', color: ACCENT_COLORS.finhite_red, lib: 'MaterialCommunityIcons' };
+    case PAYMENT_STATUS.PROCESSING:
     default:
       return { name: 'timer-sand', color: '#F59E0B', lib: 'MaterialCommunityIcons' };
   }
@@ -67,11 +69,11 @@ export default function TransactionStatusList({ items = [], onPress, empty }: Pr
             <VStack style={{ flex: 1 }}>
               <ThemedText type="subtitle">{item.title}</ThemedText>
               {item.subtitle ? <Text style={styles.subtitle}>{item.subtitle}</Text> : null}
+              <Text style={styles.date}>{formatDateWithTime(item.date)}</Text>
             </VStack>
 
             <VStack style={{ alignItems: 'flex-end' }}>
               <Text style={styles.amount}>{item.currency ?? constants.CURRENCY_SYMBOL}{(item.amount ?? 0).toFixed(2)}</Text>
-              <Text style={styles.date}>{formatDateWithTime(item.date)}</Text>
             </VStack>
           </HStack>
         </Surface>
@@ -109,11 +111,11 @@ export function RecentTransactions({  last7Days = [], onViewAll }: { last7Days?:
             {
               last7Days.map((item, index) => {
                 const icon = statusIcon(item.status);
-                const isAmountPositive = (item.amount ?? 0) >= 0;
+                const isBuy = item.isBuy || false
                 return (
                   <Surface key={index} style={styles.recentTransactionRow}>
-                    <HStack className="justify-between items-center">
-                      <HStack space="md" className="w-3/4">
+                    <HStack className="justify-between items-center w-full">
+                      <HStack space="md" className="w-[65%] items-center">
                         <View style={[styles.badge, { backgroundColor: icon.color + '22' }]}>
                           {icon.lib === 'MaterialIcons' ? (
                             <MaterialIcons name={icon.name as any} size={20} color={icon.color} />
@@ -126,9 +128,9 @@ export function RecentTransactions({  last7Days = [], onViewAll }: { last7Days?:
                           <Text className="text-sm">{formatDateWithTime(item.date)}</Text>
                         </VStack>
                       </HStack>
-                      <VStack className="w-1/4 items-end">
-                        <Text className="font-bold text-lg" style={{ color: isAmountPositive ? "#4ade80" : "#f87171" }}>
-                          {isAmountPositive ? "+" : "-"}${Math.abs(item.amount ?? 0).toLocaleString()}
+                      <VStack className="w-[20%] items-end">
+                        <Text className="font-bold text-lg" style={{ color: isBuy ? ACCENT_COLORS.finhite_green : ACCENT_COLORS.finhite_red }}>
+                          {isBuy ? "+" : "-"}${Math.abs(item.amount ?? 0).toLocaleString()}
                         </Text>
                       </VStack>
                     </HStack>

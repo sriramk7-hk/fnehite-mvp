@@ -4,29 +4,25 @@ import { Surface } from '@/components/ui/surface';
 import { VStack } from '../ui/vstack';
 import { HStack } from '../ui/hstack';
 import { PieChart } from 'react-native-chart-kit';
-import { ACCENT_GRADIENT } from '@/constants/theme';
+import { ACCENT_COLORS, ACCENT_GRADIENT } from '@/constants/theme';
 import { Table, TableBody, TableHeader, TableRow, TableHead, TableData } from '@/components/ui/table';
 import constants from "@/constants/constants"
 
-const ALLOCATIONS = [
-  { label: 'Apple', color: '#7dd3fc', shares: 5, value: 900, percent: 45, change: 12 },
-  { label: 'VTI ETF', color: '#38bdf8', shares: null, value: 4200, percent: 15, change: 9 },
-  { label: 'Other', color: '#a5b4fc', shares: null, value: 4000, percent: 40, change: 0 },
-];
+const ALLOCATION_GRAPH_COLORS = ["#7dd3fc", "#7dd3fc", "#a5b4fc"]
 
 const RISK_LEVEL = 'Moderate';
 const DIVERSIFICATION_SCORE = 82;
 
-const table_header = "min-w-16 border-0 border-r border-solid border-outline-200"
+const table_header = "min-w-[50%] border-0 border-r border-solid border-outline-200"
 
-export default function MemberFundAllocation() {
+export default function MemberFundAllocation({ allocations = [], isLoading = false }: { allocations?: any, isLoading?: boolean }) {
   const ScreenWidth = Dimensions.get("window").width
   const pieWidth = Math.round(ScreenWidth);
   // Prepare data for PieChart
-  const pieData = ALLOCATIONS.map((item) => ({
-    name: item.label,
-    population: item.percent,
-    color: item.color,
+  const pieData = allocations.map((item: any, ind: number) => ({
+    name: item.isin,
+    population: item.allocationPercentage,
+    color: ALLOCATION_GRAPH_COLORS[ind % ALLOCATION_GRAPH_COLORS.length],
     legendFontColor: '#222',
     legendFontSize: 12,
   }));
@@ -49,7 +45,7 @@ export default function MemberFundAllocation() {
           }}
           accessor="population"
           backgroundColor="transparent"
-          paddingLeft={"15"}
+          paddingLeft={"0"}
           center={[10, 0]}
           absolute
           
@@ -59,22 +55,24 @@ export default function MemberFundAllocation() {
         <Table className="w-full">
           <TableHeader>
             <TableRow>
-              <TableHead className={table_header} style={styles.tableHeaderText}>ETRs</TableHead>
-              <TableHead style={styles.tableHeaderText}>Shares</TableHead>
-              <TableHead style={styles.tableHeaderText}>Value</TableHead>
+              <TableHead className={table_header} style={styles.tableHeaderText}>Fund</TableHead>
+              <TableHead style={styles.tableHeaderText}>Invt.</TableHead>
               <TableHead style={styles.tableHeaderText}>%</TableHead>
             </TableRow>
             <TableBody>
-              {ALLOCATIONS.map((item, idx) => (
-                  <TableRow key={item.label}>
-                    <TableData className={"text-md " + table_header} style={[{color: item.color, fontWeight: 'bold' }]}>
-                      {item.label}
+              {allocations.map((item: any, idx: number) => {
+                let isChangePositive = item.percentageChange >= 0
+
+                return (
+                  <TableRow key={idx}>
+                    <TableData className={"text-md " + table_header} style={[{color: ALLOCATION_GRAPH_COLORS[idx % ALLOCATION_GRAPH_COLORS.length], fontWeight: 'bold' }]}>
+                      {item.fund}
                     </TableData>
-                    <TableData style={styles.assetCell}>{item.shares ?? '-'}</TableData>
-                    <TableData style={styles.assetCell}>{constants.CURRENCY_SYMBOL}{item.value.toLocaleString()}</TableData>
-                    <TableData style={[styles.assetCell, { color: '#22c55e', fontWeight: 'bold' }]}>+{item.change}%</TableData>
+                    <TableData style={styles.assetCell}>{item.invested ?? '-'}</TableData>
+                    <TableData style={[styles.assetCell, { color: isChangePositive ? ACCENT_COLORS.finhite_green : ACCENT_COLORS.finhite_red, fontWeight: 'bold' }]}>{item.percentageChange}%</TableData>
                   </TableRow>
-                ))}
+                )
+              })}
             </TableBody>
           </TableHeader>
         </Table>
