@@ -1,7 +1,6 @@
 import { ScrollView, ImageBackground } from "react-native";
 import { VStack } from "@/components/ui/vstack";
 import { ScreenLayout } from "@/components/ui/screen-layout";
-import { ThemedText } from "@/components/themed-text";
 import { GRADIENT_BACKGROUND_2 } from "@/constants/images";
 import MemberInfoBadgeContainer from "@/components/members/member-info-badge-container"
 import MemberFundAllocation from "@/components/members/member-funds-allocation";
@@ -16,11 +15,21 @@ import { getHoldingsOfInvestor, holdingsKey } from "@/api/holdings"
 import { useMembersStore } from "@/stores/membersStore"
 import { transactionsKey, getTransactionsOfInvestor } from "@/api/transactions"
 import { useTransactionsStore } from "@/stores/transactions";
+import MenuSwitch from "@/components/ui/menu-switch";
+import { MEMBER_PORTFOLIO_MENU_ITEMS, MEMBER_PORTFOLIO_PAGE_MENU } from "@/data/members";
+import { useState } from "react";
+import RecentOrders from "@/components/order/recent-orders";
+import type { Order } from '@/components/order/order-card';
+import { useHoldingsStore } from "@/stores/transactions";
+import { TransformHoldingsDataForOrders } from "@/utils/transactions/holdings";
 
 export default function SelectPortfolio() {
+  const [selectedMenu, setSelectedMenu] = useState(MEMBER_PORTFOLIO_MENU_ITEMS.ORDERS);
 
   const currentMember = useMembersStore((state: any) => state.currentMember);
   const setTransactions = useTransactionsStore((state: any) => state.setTransactionsList);
+  const setHoldings = useHoldingsStore((state: any) => state.setHoldingsList);
+  const holdings = useHoldingsStore((state: any) => state.holdingsList);
 
   const { data: holdingsData, isLoading: isHoldingsLoading, isError: isHoldingsError, error: holdingsError } = useQuery({
 		queryKey: holdingsKey.holdings,
@@ -33,12 +42,7 @@ export default function SelectPortfolio() {
   });
 
 
-  [
-    { id: 1, title: "Mutual Fund A", status: "completed", date: new Date().toISOString(), amount: 16.0 },
-    { id: 2, title: "Goal", status: "failed", date: new Date(Date.now() - 86400000).toISOString(), amount: -32.0 },
-    { id: 3, title: "SIP", status: "pending", date: new Date(Date.now() - 4 * 86400000).toISOString(), amount: -1200.0 },
-  ]
-  if (transactionsData && transactionsData?.transactions) {
+  if (transactionsData && transactionsData?.transactions && setTransactions) {
     setTransactions(transactionsData.transactions.map((tx: any, idx: number) => ({
       id: idx + 1,
       title: tx.fund || "Unknown Fund",
@@ -50,12 +54,16 @@ export default function SelectPortfolio() {
     })));
   }
 
+  if (holdingsData && holdingsData?.holdings) {
+    setHoldings(holdingsData.holdings)
+  }
+
   const handleNavigateInvestment = () => {
     router.push("/(investment)/select-fund")
   }
 
   const handleNavigateAddGoal = () => {
-    router.push("/(goals)/add-member-goals")
+    router.push("/(goals)/member-goals-list")
   }
 
   const handleAction = (actionType: string) => {
@@ -78,6 +86,10 @@ export default function SelectPortfolio() {
     }
   }
 
+  const handleSelectMenu = (data: string) => {
+    setSelectedMenu(data)
+  }
+
   return (
     <ImageBackground source={GRADIENT_BACKGROUND_2} className="flex-1" resizeMode="cover">
       <ScreenLayout className="flex-1">
@@ -91,7 +103,14 @@ export default function SelectPortfolio() {
               }
             </VStack>
             <MemberGoalsList />
-            <MemberTransaction />
+            <MenuSwitch
+              options={MEMBER_PORTFOLIO_PAGE_MENU || []}
+              selectedValue={selectedMenu}
+              onSelect={handleSelectMenu}
+            />
+            { selectedMenu === MEMBER_PORTFOLIO_MENU_ITEMS.ORDERS && <RecentOrders orders={TransformHoldingsDataForOrders(holdings || [])} /> }
+            { selectedMenu === MEMBER_PORTFOLIO_MENU_ITEMS.ACTIVE_SIP && <></> }
+            { selectedMenu === MEMBER_PORTFOLIO_MENU_ITEMS.TRANSACTIONS && <MemberTransaction /> }
           </VStack>
         </MemberInfoBadgeContainer>
       </ScreenLayout>

@@ -67,12 +67,12 @@ export default function TransactionStatusList({ items = [], onPress, empty }: Pr
             </View>
 
             <VStack style={{ flex: 1 }}>
-              <ThemedText type="subtitle">{item.title}</ThemedText>
+              <Text className='text-md font-bold'>{item.title}</Text>
               {item.subtitle ? <Text style={styles.subtitle}>{item.subtitle}</Text> : null}
               <Text style={styles.date}>{formatDateWithTime(item.date)}</Text>
             </VStack>
 
-            <VStack style={{ alignItems: 'flex-end' }}>
+            <VStack className='items-end'>
               <Text style={styles.amount}>{item.currency ?? constants.CURRENCY_SYMBOL}{(item.amount ?? 0).toFixed(2)}</Text>
             </VStack>
           </HStack>
@@ -124,12 +124,12 @@ export function RecentTransactions({  last7Days = [], onViewAll }: { last7Days?:
                           )}
                         </View>
                         <VStack>
-                          <Text className="font-bold text-lg" style={{ fontWeight: "bold", fontSize: 16 }}>{item.title}</Text>
+                          <Text className="font-bold text-md">{item.title}</Text>
                           <Text className="text-sm">{formatDateWithTime(item.date)}</Text>
                         </VStack>
                       </HStack>
                       <VStack className="w-[20%] items-end">
-                        <Text className="font-bold text-lg" style={{ color: isBuy ? ACCENT_COLORS.finhite_green : ACCENT_COLORS.finhite_red }}>
+                        <Text className="font-bold text-md" style={{ color: isBuy ? ACCENT_COLORS.finhite_green : ACCENT_COLORS.finhite_red }}>
                           {isBuy ? "+" : "-"}${Math.abs(item.amount ?? 0).toLocaleString()}
                         </Text>
                       </VStack>
@@ -170,15 +170,13 @@ const styles = StyleSheet.create({
   subtitle: {
     fontSize: 13,
     color: '#6B7280',
-    marginTop: 2,
   },
   amount: {
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '700',
   },
   date: {
     fontSize: 12,
     color: '#9CA3AF',
-    marginTop: 4,
   },
 });

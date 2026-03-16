@@ -7,6 +7,7 @@ export interface Member {
   imageUrl: string;
   isPanVerified: boolean;
   investedAmount: number;
+  currentValue: number;
   change: number;
   percentChange: number;
   banks?: Array<{
@@ -18,3 +19,19 @@ export interface Member {
     isVerified: boolean;
   }>;
 }
+
+const MEMBER_PORTFOLIO_MENU_ITEMS = {
+  ORDERS: "orders",
+  ACTIVE_SIP: "activeSip",
+  TRANSACTIONS: "transactions"
+}
+
+const MEMBER_PORTFOLIO_PAGE_MENU = [{
+  name: "Orders", value: MEMBER_PORTFOLIO_MENU_ITEMS.ORDERS,
+},{
+  name: "Active SIPs", value: MEMBER_PORTFOLIO_MENU_ITEMS.ACTIVE_SIP,
+},{
+  name: "Transactions", value: MEMBER_PORTFOLIO_MENU_ITEMS.TRANSACTIONS,
+}]
+
+export { MEMBER_PORTFOLIO_MENU_ITEMS, MEMBER_PORTFOLIO_PAGE_MENU }

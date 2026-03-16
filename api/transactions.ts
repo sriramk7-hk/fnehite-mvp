@@ -8,7 +8,6 @@ export const transactionsKey = {
 export const getTransactionsOfInvestor = async (investorId: string) => {
   try {
     const response = await axios.api.get(`/get/transactions/investor/${investorId}`);
-    console.log("Transactions response:", response.data);
     return response.data;
   } catch (error: AxiosError | any) {
     throw new Error(error.response?.data?.message || 'Transactions failed')

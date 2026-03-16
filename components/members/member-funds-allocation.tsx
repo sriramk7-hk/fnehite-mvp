@@ -65,7 +65,7 @@ export default function MemberFundAllocation({ allocations = [], isLoading = fal
 
                 return (
                   <TableRow key={idx}>
-                    <TableData className={"text-md " + table_header} style={[{color: ALLOCATION_GRAPH_COLORS[idx % ALLOCATION_GRAPH_COLORS.length], fontWeight: 'bold' }]}>
+                    <TableData className={"text-sm " + table_header} style={[{color: ALLOCATION_GRAPH_COLORS[idx % ALLOCATION_GRAPH_COLORS.length], fontWeight: 'bold' }]}>
                       {item.fund}
                     </TableData>
                     <TableData style={styles.assetCell}>{item.invested ?? '-'}</TableData>
