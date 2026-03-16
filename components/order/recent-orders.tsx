@@ -7,6 +7,7 @@ import { HStack } from '@/components/ui/hstack';
 import TouchableOpacityLink from "@/components/ui/touchableopacitylink";
 import { Surface } from '@/components/ui/surface';
 import { useRouter } from 'expo-router';
+import { NoData } from '@/components/ui/no-data';
 
 type Props = {
   orders: Order[];
@@ -27,10 +28,6 @@ function RecentOrders({ orders, onPress }: Props) {
     }).sort((a, b) => +new Date(b.date) - +new Date(a.date));
   }, [orders]);
 
-  if (!recent.length) {
-    return <ThemedText type="small">No recent orders in the last 7 days.</ThemedText>;
-  }
-
   const onViewAll = () => {
     router.push("/(orders)/orders-list")
   }
@@ -43,6 +40,7 @@ function RecentOrders({ orders, onPress }: Props) {
                 <TouchableOpacityLink badge text="View All" onPress={onViewAll} />
             </HStack>
             <VStack space="md">
+                {recent.length === 0 && <NoData message="No Orders found for the last 7 days." />}
                 {
                     recent.length > 0 && recent.map(order => (
                         <OrderCard key={order.id} order={order} onPress={onPress} />

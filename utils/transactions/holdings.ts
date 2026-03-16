@@ -4,6 +4,7 @@ const TransformHoldingsDataForOrders = (holdingsData: any) => {
   return holdingsData.map((holding: any, idx: number) => ({
     id: idx + 1,
     fundName: holding.fund || "Unknown Fund",
+    isin: holding.isin || "Unknown ISIN",
     investedAmount: holding.invested || 0,
     currentValue: holding.currentValue || 0,
     gainPercent: holding.percentageChange || 0,

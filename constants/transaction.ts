@@ -15,4 +15,10 @@ const PAYMENT_STATUS = {
     PROCESSING: 'processing'
 }
 
-export { PAYMENT_METHODS, PAYMENT_STATUS }
+const TRANSACTION_STATUS = {
+    PENDING: "pending",
+    SUCCESS: "success",
+    FAILED: "failed"
+}
+
+export { PAYMENT_METHODS, PAYMENT_STATUS, TRANSACTION_STATUS }

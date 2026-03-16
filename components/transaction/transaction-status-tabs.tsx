@@ -4,7 +4,7 @@ import TransactionStatusList, { TransactionRow, TransactionStatus } from './tran
 import { HStack } from '@/components/ui/hstack';
 import { Text } from '@/components/ui/text';
 import { ACCENT_COLORS } from '@/constants/theme';
-import { PAYMENT_STATUS } from '@/constants/transaction';
+import { TRANSACTION_STATUS } from '@/constants/transaction';
 import constants from '@/constants/constants';
 
 type Props = {
@@ -14,18 +14,18 @@ type Props = {
 
 const TABS: { key: 'all' | TransactionStatus; label: string }[] = [
   { key: constants.ALL, label: 'All' },
-  { key: PAYMENT_STATUS.SUCCESS, label: 'Completed' },
-  { key: PAYMENT_STATUS.PROCESSING, label: 'Pending' },
-  { key: PAYMENT_STATUS.FAILED, label: 'Failed' },
+  { key: TRANSACTION_STATUS.SUCCESS, label: 'Completed' },
+  { key: TRANSACTION_STATUS.PENDING, label: 'Pending' },
+  { key: TRANSACTION_STATUS.FAILED, label: 'Failed' },
 ];
 
 export default function TransactionStatusTabs({ items = [], onPress }: Props) {
   const [active, setActive] = useState<'all' | TransactionStatus>(constants.ALL);
 
   const counts = useMemo(() => {
-    const c = { [PAYMENT_STATUS.SUCCESS]: 0, [PAYMENT_STATUS.FAILED]: 0, [PAYMENT_STATUS.PROCESSING]: 0 } as Record<string, number>;
+    const c = { [TRANSACTION_STATUS.SUCCESS]: 0, [TRANSACTION_STATUS.FAILED]: 0, [TRANSACTION_STATUS.PENDING]: 0 } as Record<string, number>;
     items.forEach((it) => {
-      const s = it.status ?? PAYMENT_STATUS.PROCESSING;
+      const s = it.status ?? TRANSACTION_STATUS.PENDING;
       c[s] = (c[s] || 0) + 1;
     });
     return c;
@@ -33,7 +33,7 @@ export default function TransactionStatusTabs({ items = [], onPress }: Props) {
 
   const filtered = useMemo(() => {
     if (active === constants.ALL) return items;
-    return items.filter((it) => (it.status ?? PAYMENT_STATUS.PROCESSING) === active);
+    return items.filter((it) => (it.status ?? TRANSACTION_STATUS.PENDING) === active);
   }, [active, items]);
 
   return (

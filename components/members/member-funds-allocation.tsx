@@ -8,7 +8,7 @@ import { ACCENT_COLORS, ACCENT_GRADIENT } from '@/constants/theme';
 import { Table, TableBody, TableHeader, TableRow, TableHead, TableData } from '@/components/ui/table';
 import constants from "@/constants/constants"
 
-const ALLOCATION_GRAPH_COLORS = ["#7dd3fc", "#7dd3fc", "#a5b4fc"]
+const ALLOCATION_GRAPH_COLORS = ["#7dd3fc", "#7df3fc", "#a5b4fc"]
 
 const RISK_LEVEL = 'Moderate';
 const DIVERSIFICATION_SCORE = 82;
@@ -18,11 +18,15 @@ const table_header = "min-w-[50%] border-0 border-r border-solid border-outline-
 export default function MemberFundAllocation({ allocations = [], isLoading = false }: { allocations?: any, isLoading?: boolean }) {
   const ScreenWidth = Dimensions.get("window").width
   const pieWidth = Math.round(ScreenWidth);
+
+  function getColorsBasedIndex(index: number) {
+    return ALLOCATION_GRAPH_COLORS[index] || ACCENT_COLORS.finhite_blue;
+  }
   // Prepare data for PieChart
   const pieData = allocations.map((item: any, ind: number) => ({
     name: item.isin,
     population: item.allocationPercentage,
-    color: ALLOCATION_GRAPH_COLORS[ind % ALLOCATION_GRAPH_COLORS.length],
+    color: getColorsBasedIndex(ind),
     legendFontColor: '#222',
     legendFontSize: 12,
   }));
@@ -65,7 +69,7 @@ export default function MemberFundAllocation({ allocations = [], isLoading = fal
 
                 return (
                   <TableRow key={idx}>
-                    <TableData className={"text-sm " + table_header} style={[{color: ALLOCATION_GRAPH_COLORS[idx % ALLOCATION_GRAPH_COLORS.length], fontWeight: 'bold' }]}>
+                    <TableData className={"text-sm " + table_header} style={[{color: getColorsBasedIndex(idx), fontWeight: 'bold' }]}>
                       {item.fund}
                     </TableData>
                     <TableData style={styles.assetCell}>{item.invested ?? '-'}</TableData>

@@ -41,6 +41,7 @@ export default function SelectPortfolio() {
     queryFn: () => getTransactionsOfInvestor(currentMember?.id)
   });
 
+  console.log("Holdings Data:", holdingsData, "Transactions Data:", transactionsData); // debug log
 
   if (transactionsData && transactionsData?.transactions && setTransactions) {
     setTransactions(transactionsData.transactions.map((tx: any, idx: number) => ({

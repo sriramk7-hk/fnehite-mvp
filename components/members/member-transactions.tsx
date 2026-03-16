@@ -16,6 +16,8 @@ export function MemberTransactions() {
     router.push("/(transaction)/list");
   };
 
+  console.log("Member Transactions - last 7 days:", last7Days); // debug log
+
   return (
     <View>
       <RecentTransactions last7Days={last7Days} onViewAll={handleViewAll} />

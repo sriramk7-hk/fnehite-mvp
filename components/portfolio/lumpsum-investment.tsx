@@ -14,7 +14,7 @@ import { IndividualFundHeader } from "@/components/portfolio/individual-fund-hea
 import { INVESTMENT_OPTIONS } from "@/constants/menu"
 import { ORDER_TYPE } from '@/constants/fund';
 
-export default function LumpsumInvestment({ onProceed }) {
+export default function LumpsumInvestment({ onProceed }: { onProceed: () => void }) {
 	const [amount, setAmount] = useState(0);
 
 	let fund = useFundStore.getState().currentFund
@@ -41,7 +41,7 @@ export default function LumpsumInvestment({ onProceed }) {
 				<SectionBox title={"Amount"}>
 					<HStack space="md" style={styles.inputTextStyle}>
 						<Input className="w-3/4">
-					        <InputField keyboardType="numeric" style={styles.amountValue} placeholder={"Enter Amount" || ""} value={`${constants.CURRENCY_SYMBOL}${amount ? amount : ""}`} onChangeText={(data) => setAmount(data.replace(/₹/g, ""))} />
+					        <InputField keyboardType="numeric" style={styles.amountValue} placeholder={"Enter Amount"} value={`${constants.CURRENCY_SYMBOL}${amount ? amount : ""}`} onChangeText={(data) => setAmount(Number(data.replace(/₹/g, "")))} />
 					    </Input>
 
 						<Pressable onPress={() => setAmount(amount + 500)}><Text style={styles.amountAdd}>+ 500</Text></Pressable>

@@ -7,7 +7,6 @@ import { useLocalSearchParams } from "expo-router";
 
 export default function ConfirmPage() {
   const params = useLocalSearchParams();
-  console.log("Confirm Payment Params:", params);
 
   return (
     <ImageBackground source={GRADIENT_BACKGROUND_2} className="flex-1" resizeMode="cover">

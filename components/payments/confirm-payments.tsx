@@ -23,15 +23,15 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
   const amountNumber = parseFloat(amount || '0')
   const disabled = !amount || isNaN(amountNumber) || amountNumber <= 0
 
-  const handleMemberInvestment = () => {
-    router.push("/(investment)/select-fund")
+  const handleHome = () => {
+    router.dismissAll();
   }
 
   const registerMutation = useMutation({
     mutationFn: completeMFOrder,
     onSuccess: (data) => {
       showMessage({ type: 'success', message: 'Payment successful!' });
-      handleMemberInvestment();
+      handleHome();
     },
     onError: (error: any) => {
       showMessage({ type: 'error', message: error.message || 'Payment failed' });

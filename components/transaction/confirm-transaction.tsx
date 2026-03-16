@@ -8,6 +8,7 @@ import { ThemedText } from "@/components/themed-text";
 import { Text } from "@/components/ui/text";
 import { THEME_COLORS } from "@/constants/theme";
 import BackgroundGradient from '@/components/ui/background-gradient';
+import SwipeToConfirm from '@/components/ui/swipe-to-confirm';
 import SuccessModal from '@/components/ui/success-modal';
 import { Entypo } from '@expo/vector-icons';
 import { useMembersStore, useOrdersStore } from '@/stores';
@@ -23,65 +24,7 @@ type ConfirmTransactionProps = {
   onConfirm?: () => void;
 };
 
-function SwipeToConfirm({ onConfirm, confirmed, loading }: { onConfirm?: () => void, confirmed: boolean, loading: boolean }) {
-  const translateX = useRef(new Animated.Value(0)).current;
-  const trackWidth = useRef(0);
-  const thumbWidth = 56;
 
-  // Reset slider if confirmed becomes false
-  React.useEffect(() => {
-    if (!confirmed) {
-      translateX.setValue(0);
-    }
-  }, [confirmed]);
-
-  const maxTranslate = () => Math.max(0, trackWidth.current - thumbWidth - 8);
-
-  const panResponder = useRef(
-    PanResponder.create({
-      onStartShouldSetPanResponder: () => !confirmed,
-      onMoveShouldSetPanResponder: () => !confirmed,
-      onPanResponderMove: (e, gestureState) => {
-        const x = Math.min(Math.max(0, gestureState.dx), maxTranslate());
-        translateX.setValue(x);
-      },
-      onPanResponderRelease: (e, gestureState) => {
-        const reached = gestureState.dx >= maxTranslate() * 0.85;
-        if (reached) {
-          Animated.timing(translateX, { toValue: maxTranslate(), duration: 180, useNativeDriver: false }).start(async () => {
-            // success haptic
-            try {
-              await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-            } catch (e) {
-              /* ignore haptic errors on unsupported devices */
-            }
-            onConfirm && onConfirm();
-          });
-        } else {
-          Animated.timing(translateX, { toValue: 0, duration: 180, useNativeDriver: false }).start();
-        }
-      },
-    })
-  ).current;
-
-  const onLayout = (e: LayoutChangeEvent) => {
-    trackWidth.current = e.nativeEvent.layout.width;
-  };
-
-  return (
-    <View style={styles.swipeContainer} onLayout={onLayout}>
-      <BackgroundGradient style={styles.swipeTrack}>
-        <Text size="2xl" style={styles.swipeText}>{!loading ? confirmed ? 'Confirmed' : 'Slide to confirm' : "Processing"}</Text>
-        <Animated.View
-          style={[styles.thumb, { transform: [{ translateX }] }]}
-          {...panResponder.panHandlers}
-        >
-          <Entypo name="rocket" size={34} color="white" />
-        </Animated.View>
-      </BackgroundGradient>
-    </View>
-  );
-}
 
 function SIPInfo({ data }: { data: any }) {
   return (
