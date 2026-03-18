@@ -31,6 +31,7 @@ function SIPInfo({ data }: { data: any }) {
     <VStack space="sm">
       <Text style={styles.itemMeta}>Current NAV • {data.fund.analytics.nav}</Text>
       <Text style={styles.itemMeta}>Orders will be executed {data.selectedSIPScheme.frequencyText} for {data.installments} installments starting from today.</Text>
+      <Text style={styles.itemMeta}>Selected bank Account for Mandate • {data.selectedSIPScheme.mandateName} - {data.selectedSIPScheme.bankAccountName} - {data.selectedSIPScheme.bankAccountNumber}</Text>
     </VStack>
   )
 }

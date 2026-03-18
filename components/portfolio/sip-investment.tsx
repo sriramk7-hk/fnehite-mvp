@@ -16,14 +16,19 @@ import { Button, ButtonText } from "@/components/ui/button"
 import { IndividualFundHeader } from "@/components/portfolio/individual-fund-header"
 import { INVESTMENT_OPTIONS } from "@/constants/menu"
 import { ORDER_TYPE } from '@/constants/fund';
+import { useRouter } from 'expo-router';
+import { useMembersStore } from '@/stores';
 
-export default function SIPInvestment({ onProceed }) {
+export default function SIPInvestment({ onProceed }: { onProceed: () => void }) {
+	const router = useRouter();
 	const [numberOfInstallments, setNumberOfInstallments] = useState(0);
 	const [installmentAmount, setInstallmentAmount] = useState(0);
 	const [frequency, setFrequency] = useState('');
-	const [selectedSIPScheme, setSelectedSIPScheme] = useState(null)
+	const [selectedMandate, setSelectedMandate] = useState(null);
+	const [selectedSIPScheme, setSelectedSIPScheme] = useState<any>({})
 
 	let fund = useFundStore.getState().currentFund
+	let member = useMembersStore.getState().currentMember
 
 	const sip = fund.sip || []
 
@@ -35,7 +40,24 @@ export default function SIPInvestment({ onProceed }) {
 		setFrequency(data)
 		let selectedSIP = sip.find((value: any) => value.frequency === data) || {}
 		let frequencyText = SIP_FREQUENCY_OPTIONS.find((val) => val.value === data)
-		setSelectedSIPScheme({ ...selectedSIP, frequencyText: frequencyText?.name || "" })
+		setInstallmentAmount(selectedSIP.amountMin || 0)
+		console.log(selectedSIP.installmentsMin)
+		setNumberOfInstallments(selectedSIP.installmentsMin || 0)
+		setSelectedSIPScheme({ ...selectedSIPScheme, ...selectedSIP, frequencyText: frequencyText?.name || "" })
+	}
+
+	const handleMandateChange = (data: any) => {
+		setSelectedSIPScheme(() => {
+			let selectedMandate: any = member?.mandates?.find((mandate: any) => mandate.id === data)
+			setSelectedMandate(selectedMandate)
+			console.log(selectedMandate)
+			return { ...selectedSIPScheme, 
+				mandateId: selectedMandate?.id,
+				mandateName: selectedMandate?.mandateName,
+				bankAccountName: selectedMandate?.bankAccountName,
+				bankAccountNumber: selectedMandate?.bankAccountNumber,
+			}
+		})
 	}
 
 	const handleNavigateConfirmOrder = () => {
@@ -56,6 +78,23 @@ export default function SIPInvestment({ onProceed }) {
 				<IndividualFundHeader fund={fund || {}} />
 				<Divider />
 
+				<SectionBox title={"Mandate"}>
+					<VStack>
+						<Select selectedValue={selectedSIPScheme?.mandateId} onValueChange={handleMandateChange}>
+							<SelectTrigger className={`border rounded px-3 py-2 text-base`}>
+								<SelectInput placeholder="Select Mandate" />
+							</SelectTrigger>
+							<SelectPortal>
+								<SelectBackdrop />
+								<SelectContent>
+									{member?.mandates?.map((opt: any) => (
+										<SelectItem key={opt.id} value={opt.id} label={`${opt.mandateName} - ${opt.bankAccountName}`} />
+									))}
+								</SelectContent>
+							</SelectPortal>
+						</Select>
+					</VStack>
+				</SectionBox>
 				<SectionBox title={"Frequency"}>
 					<Select selectedValue={frequency} onValueChange={handleFrequencyChange}>
 	                    <SelectTrigger className={`border rounded px-3 py-2 text-base`}>
@@ -64,7 +103,7 @@ export default function SIPInvestment({ onProceed }) {
 	                    <SelectPortal>
 	                        <SelectBackdrop />
 	                        <SelectContent>
-	                            {sipFrequenciesForFund.map(opt => (
+	                            {sipFrequenciesForFund.map((opt: any) => (
 	                                <SelectItem key={opt.value} value={opt.value} label={opt.name} />
 	                            ))}
 	                        </SelectContent>
@@ -75,20 +114,20 @@ export default function SIPInvestment({ onProceed }) {
 				<SectionBox title={"Installment Amount"}>
 					<HStack space="md" style={styles.inputTextStyle}>
 						<Input className="w-3/4">
-					        <InputField keyboardType="numeric" style={styles.amountValue} placeholder={"Enter Installment Amount"} value={`${constants.CURRENCY_SYMBOL}${installmentAmount ? installmentAmount : ""}`} onChangeText={(data) => setInstallmentAmount(data.replace(/₹/g, ""))} />
+					        <InputField keyboardType="numeric" style={styles.amountValue} placeholder={"Enter Installment Amount"} value={`${constants.CURRENCY_SYMBOL}${installmentAmount ? installmentAmount : ""}`} onChangeText={(data) => setInstallmentAmount(Number(data.replace(/₹/g, "")))} />
 					    </Input>
 
 						<Pressable onPress={() => setInstallmentAmount(installmentAmount + 500)}><Text style={styles.amountAdd}>+ 500</Text></Pressable>
 					</HStack>
 					{
-						selectedSIPScheme && <Text style={styles.amountDesc}>Min. {constants.CURRENCY_SYMBOL}{selectedSIPScheme?.amountMin} (multiple of {constants.CURRENCY_SYMBOL}{selectedSIPScheme.amountMultiples}) (Min. {selectedSIPScheme.installmentsMin} installments)</Text>
+						selectedSIPScheme && <Text style={styles.amountDesc}>Min. {constants.CURRENCY_SYMBOL}{selectedSIPScheme?.amountMin} (multiple of {constants.CURRENCY_SYMBOL}{selectedSIPScheme?.amountMultiples}) (Min. {selectedSIPScheme.installmentsMin} installments)</Text>
 					}
 				</SectionBox>
 
 				<SectionBox title={"Installments"}>
 					<HStack space="md" style={styles.inputTextStyle}>
 						<Input className="w-3/4">
-					        <InputField keyboardType="numeric" style={numberOfInstallments ? styles.amountValue : ""} placeholder={"Enter Installments"} value={numberOfInstallments || ""} onChangeText={setNumberOfInstallments} />
+					        <InputField keyboardType="numeric" style={numberOfInstallments ? styles.amountValue : ""} placeholder={"Enter Installments"} value={numberOfInstallments ? `${numberOfInstallments}` : ""} onChangeText={(data) => setNumberOfInstallments(Number(data))} />
 					    </Input>
 					</HStack>
 				</SectionBox>

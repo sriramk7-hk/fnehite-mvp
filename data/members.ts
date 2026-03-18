@@ -18,6 +18,18 @@ export interface Member {
     accountNumber: string;
     isVerified: boolean;
   }>;
+  mandates?: Array<{
+    id: string;
+    mandateType: string;
+    mandateName: string;
+    bankAccountName: string;
+    bankAccountNumber: string;
+    bankAccountId: string;
+    isActive: boolean;
+    maxAmount: number;
+    startDate: string;
+    endDate: string;
+  }>;
 }
 
 const MEMBER_PORTFOLIO_MENU_ITEMS = {

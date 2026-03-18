@@ -10,6 +10,7 @@ import BankAccountsList from "@/components/bank-accounts/bank-accounts-list";
 import { FormSkeleton } from "@/components/ui/loader-skeleton";
 import { useMembersStore } from "@/stores/membersStore";
 import { PreVerification } from "@/components/pre-verification/pre-verification";
+import MandatesList from "@/components/mandates/list-mandates";
 
 export default function MemberDetailsScreen() {
   const { id } = useLocalSearchParams();
@@ -46,6 +47,8 @@ export default function MemberDetailsScreen() {
             }
             <PANCard />
             <BankAccountsList />
+            <MandatesList />
+
           </VStack>
       </ScreenLayout>
     </ScrollView>
