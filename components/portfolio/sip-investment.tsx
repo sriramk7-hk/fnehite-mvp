@@ -41,16 +41,14 @@ export default function SIPInvestment({ onProceed }: { onProceed: () => void }) 
 		let selectedSIP = sip.find((value: any) => value.frequency === data) || {}
 		let frequencyText = SIP_FREQUENCY_OPTIONS.find((val) => val.value === data)
 		setInstallmentAmount(selectedSIP.amountMin || 0)
-		console.log(selectedSIP.installmentsMin)
 		setNumberOfInstallments(selectedSIP.installmentsMin || 0)
-		setSelectedSIPScheme({ ...selectedSIPScheme, ...selectedSIP, frequencyText: frequencyText?.name || "" })
+		setSelectedSIPScheme({ ...selectedSIPScheme, numberOfInstallments: selectedSIP.installmentsMin || 0, ...selectedSIP, frequencyText: frequencyText?.name || "" })
 	}
 
 	const handleMandateChange = (data: any) => {
 		setSelectedSIPScheme(() => {
 			let selectedMandate: any = member?.mandates?.find((mandate: any) => mandate.id === data)
 			setSelectedMandate(selectedMandate)
-			console.log(selectedMandate)
 			return { ...selectedSIPScheme, 
 				mandateId: selectedMandate?.id,
 				mandateName: selectedMandate?.mandateName,
@@ -69,6 +67,11 @@ export default function SIPInvestment({ onProceed }: { onProceed: () => void }) 
 			installments: numberOfInstallments
 		}])
 		onProceed()
+	}
+
+	const handleNumberOfInstallmentsChange = (data: any) => {
+		setNumberOfInstallments(data)
+		setSelectedSIPScheme({ ...selectedSIPScheme, numberOfInstallments: data })
 	}
 
 	return (
@@ -127,7 +130,7 @@ export default function SIPInvestment({ onProceed }: { onProceed: () => void }) 
 				<SectionBox title={"Installments"}>
 					<HStack space="md" style={styles.inputTextStyle}>
 						<Input className="w-3/4">
-					        <InputField keyboardType="numeric" style={numberOfInstallments ? styles.amountValue : ""} placeholder={"Enter Installments"} value={numberOfInstallments ? `${numberOfInstallments}` : ""} onChangeText={(data) => setNumberOfInstallments(Number(data))} />
+					        <InputField keyboardType="numeric" style={numberOfInstallments ? styles.amountValue : ""} placeholder={"Enter Installments"} value={numberOfInstallments ? `${numberOfInstallments}` : ""} onChangeText={(data) => handleNumberOfInstallmentsChange(Number(data))} />
 					    </Input>
 					</HStack>
 				</SectionBox>

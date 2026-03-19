@@ -24,4 +24,11 @@ export const getBundledFunds = async () => {
   }
 }
 
-
+export const getSIPsForInnvestors = async () => {
+   try {
+    const response = await axios.api.get('/fetch/sips');
+    return response.data;
+  } catch (error: AxiosError | any) {
+    throw new Error(error.response?.data?.message || 'Countries fetch failed')
+  }
+}

@@ -16,7 +16,7 @@ import constants from "@/constants/constants"
 import { ORDER_TYPE } from "@/constants/fund";
 import BundleConstituents from '@/components/portfolio/bundle-constituents';
 import { useMutation } from '@tanstack/react-query';
-import { createMFLumpsumOrder } from '@/api/purchase';
+import { createMFLumpsumOrder, createMFSIP } from '@/api/purchase';
 import { useMessage } from "@/context/MessageContext";
 import { router } from "expo-router";
 
@@ -60,6 +60,8 @@ export function ConfirmTransaction({ onConfirm }: ConfirmTransactionProps) {
   let currentMember = useMembersStore.getState().currentMember
 
   const [showSuccess, setShowSuccess] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const { showMessage } = useMessage()
 
   // Mutation for creating MF Lumpsum Order
@@ -67,28 +69,66 @@ export function ConfirmTransaction({ onConfirm }: ConfirmTransactionProps) {
     mutationFn: createMFLumpsumOrder,
     onSuccess: (data: any) => {
       setShowSuccess(true);
+      setLoading(false);
       handleNavigatePayment(data.orderId, data.transactionId, ORDER_TYPE.LUMPSUM);
       onConfirm && onConfirm();
     },
     onError: (error: any) => {
-      // Optionally handle error, e.g., show a toast
+      setLoading(false);
       showMessage({ message: "Order failed", type: "error" });
+    },
+  });
+
+  // Mutation for creating MF SIP Order
+  const sipMutation = useMutation({
+    mutationFn: createMFSIP,
+    onSuccess: (data: any) => {
+      setShowSuccess(true);
+      setLoading(false);
+      handleNavigateHome();
+      onConfirm && onConfirm();
+    },
+    onError: (error: any) => {
+      setLoading(false);
+      showMessage({ message: "SIP Order failed", type: "error" });
+      handleNavigateHome()
     },
   });
  
   const handleConfirmOrder = () => {
-      // For demo, only handle LUMPSUM type. Extend as needed for SIP, etc.
-      const lumpsumOrder = tx.items.find((it: any) => it.investmentType === ORDER_TYPE.LUMPSUM);
-      if (lumpsumOrder) {
-        lumpsumMutation.mutate({
-          investorId: currentMember?.id,
-          isin: lumpsumOrder.fund.isin,
-          amount: lumpsumOrder.amount,
-        });
-      } else {
-        setShowSuccess(true);
-        onConfirm && onConfirm();
-      }
+    setLoading(true);
+    setError(null);
+    // Handle both LUMPSUM and SIP orders
+    const lumpsumOrder = tx.items.find((it: any) => it.investmentType === ORDER_TYPE.LUMPSUM);
+    const sipOrder = tx.items.find((it: any) => it.investmentType === ORDER_TYPE.SIP);
+
+    console.log("Processing order with details:", { lumpsumOrder, sipOrder });
+
+    if (lumpsumOrder) {
+      lumpsumMutation.mutate({
+        investorId: currentMember?.id,
+        isin: lumpsumOrder.fund.isin,
+        amount: lumpsumOrder.amount,
+      });
+    } else if (sipOrder) {
+      sipMutation.mutate({
+        investorId: currentMember?.id,
+        isin: sipOrder.fund.isin,
+        amount: sipOrder.amount,
+        mandateId: sipOrder?.selectedSIPScheme?.mandateId,
+        frequency: sipOrder?.selectedSIPScheme?.frequency,
+        startDate: new Date(), // Assuming start date is today, format as YYYY-MM-DD
+        totalInstallments: sipOrder?.selectedSIPScheme?.numberOfInstallments,
+      });
+    } else {
+      setLoading(false);
+      setShowSuccess(true);
+      onConfirm && onConfirm();
+    }
+  }
+
+  const handleNavigateHome = () => {
+    router.dismissAll();
   }
 
   const handleNavigatePayment = (orderId: string, transactionId: string, investmentType: string) => {
@@ -148,9 +188,9 @@ export function ConfirmTransaction({ onConfirm }: ConfirmTransactionProps) {
       </Surface>
 
       {/* Use key to force remount and reset slider state */}
-      <SwipeToConfirm loading={lumpsumMutation.isPending} confirmed={lumpsumMutation.isPending ? lumpsumMutation.isPending : showSuccess} onConfirm={handleConfirmOrder} />
+      <SwipeToConfirm loading={loading} confirmed={loading ? loading : showSuccess} onConfirm={handleConfirmOrder} />
 
-      <SuccessModal loading={lumpsumMutation.isPending} visible={showSuccess} durationSeconds={2} message="Transaction confirmed" onDismiss={() => setShowSuccess(false)} />
+      <SuccessModal loading={loading} visible={showSuccess} durationSeconds={2} message="Transaction confirmed" onDismiss={() => setShowSuccess(false)} />
     </VStack>
   );
 }
