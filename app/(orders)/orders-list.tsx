@@ -7,7 +7,7 @@ import { useHoldingsStore } from "@/stores/transactions";
 import { TransformHoldingsDataForOrders } from "@/utils/transactions/holdings";
 import { ThemedText } from "@/components/themed-text";
 
-export default function ConfirmPage() {
+export default function OrdersList() {
 
   const holdings = useHoldingsStore((state: any) => state.holdingsList);
 

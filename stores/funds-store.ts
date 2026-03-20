@@ -44,3 +44,23 @@ export const useOrdersStore = create<OrdersState>((set) => ({
     })),
   clear: () => set({ currentOrders: null }),
 }));
+
+type SIPOrderState = {
+  currentOrders: any,
+  setCurrentOrders: (m: any) => void;
+  updateCurrentOrders: (patch: any) => void;
+  clear: () => void;
+}
+
+export const useSIPOrdersStore = create<SIPOrderState>((set) => ({
+  currentOrders: null,
+  
+  setCurrentOrders: (m) => set({ currentOrders: m }),
+  updateCurrentOrders: (patch) =>
+    set((state) => ({
+      currentOrders: state.currentOrders 
+        ? { ...state.currentOrders, ...patch } 
+        : null,
+    })),
+  clear: () => set({ currentOrders: null }),
+}));

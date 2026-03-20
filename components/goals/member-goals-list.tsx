@@ -8,6 +8,7 @@ import TouchableOpacityLink from '@/components/ui/touchableopacitylink';
 import constants from "@/constants/constants"
 import { useRouter } from "expo-router"
 import { CircularProgress } from '../ui/CircularProgress';
+import { ProgressBar } from '../ui/progress-bar';
 
 const GOALS = [
 	{
@@ -62,9 +63,7 @@ export function MemberGoalsList() {
 							</HStack>
 							<VStack className="items-end" space="md">
 								<Text style={styles.targetLabel}>Target: <Text style={styles.targetValue}>{constants.CURRENCY_SYMBOL}{goal.target.toLocaleString()}</Text></Text>
-								<View style={styles.progressBarBg}>
-									<View style={[styles.progressBarFill, { width: `${percent}%` }]} />
-								</View>
+								<ProgressBar percent={percent} />
 								<Text style={styles.achievedLabel}>Achieved: <Text style={styles.achievedValue}>{constants.CURRENCY_SYMBOL}{goal.achieved.toLocaleString()}</Text> ({percent}%)</Text>
 							</VStack>
 						</HStack>

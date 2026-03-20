@@ -22,6 +22,9 @@ import RecentOrders from "@/components/order/recent-orders";
 import type { Order } from '@/components/order/order-card';
 import { useHoldingsStore } from "@/stores/transactions";
 import { TransformHoldingsDataForOrders } from "@/utils/transactions/holdings";
+import SIPRecentOrders from "@/components/sip/sip-recent-orders";
+import { getSIPsForInvestor, fundKeys } from "@/api/fund";
+import { useSIPOrdersStore } from "@/stores/funds-store";
 
 export default function SelectPortfolio() {
   const [selectedMenu, setSelectedMenu] = useState(MEMBER_PORTFOLIO_MENU_ITEMS.ORDERS);
@@ -29,6 +32,7 @@ export default function SelectPortfolio() {
   const currentMember = useMembersStore((state: any) => state.currentMember);
   const setTransactions = useTransactionsStore((state: any) => state.setTransactionsList);
   const setHoldings = useHoldingsStore((state: any) => state.setHoldingsList);
+  const setSIPOrders = useSIPOrdersStore((state: any) => state.setCurrentOrders);
   const holdings = useHoldingsStore((state: any) => state.holdingsList);
 
   const { data: holdingsData, isLoading: isHoldingsLoading, isError: isHoldingsError, error: holdingsError } = useQuery({
@@ -40,6 +44,12 @@ export default function SelectPortfolio() {
     queryKey: transactionsKey.transactions,
     queryFn: () => getTransactionsOfInvestor(currentMember?.id)
   });
+
+  const { data: sipData, isLoading: isSIPLoading, error: sipError } = useQuery({
+      queryKey: fundKeys.sipLists,
+      queryFn: () => getSIPsForInvestor(currentMember?.id)
+  })
+
 
   if (transactionsData && transactionsData?.transactions && setTransactions) {
     setTransactions(transactionsData.transactions.map((tx: any, idx: number) => ({
@@ -55,6 +65,11 @@ export default function SelectPortfolio() {
 
   if (holdingsData && holdingsData?.holdings) {
     setHoldings(holdingsData.holdings)
+  }
+
+  if (sipData && sipData?.sipOrders) {
+    console.log("Fetched SIP Orders in Component", sipData.sipOrders);
+    setSIPOrders(sipData.sipOrders);
   }
 
   const handleNavigateInvestment = () => {
@@ -108,7 +123,7 @@ export default function SelectPortfolio() {
               onSelect={handleSelectMenu}
             />
             { selectedMenu === MEMBER_PORTFOLIO_MENU_ITEMS.ORDERS && <RecentOrders orders={TransformHoldingsDataForOrders(holdings || [])} /> }
-            { selectedMenu === MEMBER_PORTFOLIO_MENU_ITEMS.ACTIVE_SIP && <></> }
+            { selectedMenu === MEMBER_PORTFOLIO_MENU_ITEMS.ACTIVE_SIP && <SIPRecentOrders sipOrders={sipData?.sipOrders || []} /> }
             { selectedMenu === MEMBER_PORTFOLIO_MENU_ITEMS.TRANSACTIONS && <MemberTransaction /> }
           </VStack>
         </MemberInfoBadgeContainer>
