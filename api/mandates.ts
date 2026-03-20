@@ -33,9 +33,10 @@ export const getMandateById = async (mandateId: string) => {
 	}
 }
 
-export const authorizeMandate = async (mandateId: string, payload?: any) => {
+export const authorizeMandate = async (mandateId: string) => {
 	try {
-		const response = await axios.api.post(`/mandate/authorize`, { mandateId, ...payload });
+		console.log("Authorizing mandate with ID:", mandateId);
+		const response = await axios.api.post(`/mandate/authorize`, { mandateId });
 		return response.data;
 	} catch (error: AxiosError | any) {
 		throw new Error(error.response?.data?.message || 'Failed to authorize mandate');

@@ -11,6 +11,7 @@ import { FormSkeleton } from "@/components/ui/loader-skeleton";
 import { useMembersStore } from "@/stores/membersStore";
 import { PreVerification } from "@/components/pre-verification/pre-verification";
 import MandatesList from "@/components/mandates/list-mandates";
+import { AddressForm } from "@/components/members/add-address";
 
 export default function MemberDetailsScreen() {
   const { id } = useLocalSearchParams();
@@ -35,6 +36,7 @@ export default function MemberDetailsScreen() {
       <ScreenLayout>
           <VStack space="lg">
             <MemberDetailsCard member={currentMember} />
+            <AddressForm isExist={!!currentMember?.address} address={currentMember?.address} investorProfileId={currentMember?.id || ""} />
             {
               !isPanVerified || !isBankVerified ?
                 <PreVerification

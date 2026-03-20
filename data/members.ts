@@ -10,6 +10,15 @@ export interface Member {
   currentValue: number;
   change: number;
   percentChange: number;
+  address: {
+    addressLine1: string;
+    addressLine2?: string;
+    city: string;
+    state: string;
+    country: string;
+    postalCode: string;
+    natureOfAddress?: string;
+  } | null;
   banks?: Array<{
     primaryAccountHolderName: string;
     bankName: string;

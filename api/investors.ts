@@ -54,3 +54,12 @@ export const updateBankAccount = async (investorId: string, accountNumber: strin
     throw new Error(error.response?.data?.message || 'Failed to update bank account')
   }
 }
+
+export const addAddress = async (investorprofileId: string, addressObj: any) => {
+  try {
+    const response = await axios.api.post(`/create/address`, { investorprofileId, addressObj });
+    return response.data;
+  } catch (error: AxiosError | any) {
+    throw new Error(error.response?.data?.message || 'Failed to add address')
+  }
+}

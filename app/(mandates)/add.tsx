@@ -8,6 +8,7 @@ import { useMembersStore } from '@/stores/membersStore';
 import { useRouter } from 'expo-router';
 import { MANDATE_DEFAULT_MAX_AMOUNT } from '@/constants/constants';
 import { ScreenLayout } from '@/components/ui/screen-layout';
+import * as WebBrowser from 'expo-web-browser';
 
 export default function AddMandateScreen() {
 	const { showMessage } = useMessage();
@@ -26,18 +27,31 @@ export default function AddMandateScreen() {
 			const mandate = await createMandate(payload);
 			return mandate;
 		},
-		onSuccess: (mandate) => {
+		onSuccess: async (data) => {
 			if (!selectedBankAccount) return;
 			// Add mandate to the member's mandates array
+			const mandate = data?.mandate || {}
 			const updatedMandates = [...(currentMember?.mandates || []), mandate];
 			updateCurrentMember({ mandates: updatedMandates });
 			showMessage({ type: 'success', message: 'Mandate created and authorized' });
+			await handleAuthorizeMandate(mandate.id);
 			router.canGoBack() && router.back();
 		},
 		onError: (error: any) => {
 			showMessage({ type: 'error', message: error.message || 'Failed to create mandate' });
 		},
 	});
+
+	const handleAuthorizeMandate = async (mandateId: string) => {
+		const resp = await authorizeMandate(mandateId);
+
+		console.log(resp)
+		if (resp && resp.authorizationUrl) {
+			// Open the authorization URL in a webview or browser
+			WebBrowser.openBrowserAsync(resp.authorizationUrl);
+		}
+	}
+		
 
 	const onCreatePress = () => {
 		if (!selectedBankAccount) {

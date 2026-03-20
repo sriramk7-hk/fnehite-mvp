@@ -20,4 +20,10 @@ const SIP_FREQUENCY = {
     SPORADIC: "sporadic"
 }
 
-export { SIP_FREQUENCY, SIP, LUMPSUM, PREMADE, ORDER_TYPE }
+const NATURE_OF_ADDRESS = {
+    RESIDENTIAL: "residential",
+    BUSINESS: "business_location",
+    REGISTERED_OFFICE: "registered_office",
+} as const;
+
+export { SIP_FREQUENCY, SIP, LUMPSUM, PREMADE, ORDER_TYPE, NATURE_OF_ADDRESS }
