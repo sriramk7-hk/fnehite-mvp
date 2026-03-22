@@ -11,8 +11,9 @@ const PAYMENT_STATUS = {
     INITIATED: 'initiated',
     SUCCESS: 'success',
     FAILED: 'failed',
-    REFUNDED: 'refunded',
-    PROCESSING: 'processing'
+    PENDING: 'pending',
+    APPROVED: 'approved',
+    SUBMITTED: 'submitted'
 }
 
 const TRANSACTION_STATUS = {
