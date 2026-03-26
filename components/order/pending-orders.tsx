@@ -23,8 +23,10 @@ export function PendingOrders({ orders, onPress }: PendingOrderProps) {
     sevenDaysAgo.setDate(now.getDate() - 7);
 
     return orders.filter(o => {
-      const d = new Date(o.date);
-      return d >= sevenDaysAgo && d <= now;
+      if (o.date) {
+        const d = new Date(o.date);
+        return d >= sevenDaysAgo && d <= now;
+      }
     }).sort((a, b) => +new Date(b.date) - +new Date(a.date));
   }, [orders]);
 

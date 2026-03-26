@@ -1,4 +1,4 @@
-const LOCAL = "192.168.1.114"
+const LOCAL = "192.168.1.130"
 const PROD = "finhite.com"
 const TARGET = "LOCAL" // LOCAL || PROD
 const PORT = TARGET === "LOCAL" ? "3000" : ""
