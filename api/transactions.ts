@@ -13,3 +13,4 @@ export const getTransactionsOfInvestor = async (investorId: string) => {
     throw new Error(error.response?.data?.message || 'Transactions failed')
   }
 }
+

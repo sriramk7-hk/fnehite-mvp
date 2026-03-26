@@ -19,7 +19,8 @@ const PAYMENT_STATUS = {
 const TRANSACTION_STATUS = {
     PENDING: "pending",
     SUCCESS: "success",
-    FAILED: "failed"
+    FAILED: "failed",
+    CANCELLED: "cancelled"
 }
 
 export { PAYMENT_METHODS, PAYMENT_STATUS, TRANSACTION_STATUS }

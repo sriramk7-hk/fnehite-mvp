@@ -128,7 +128,7 @@ export function RecentTransactions({  last7Days = [], onViewAll }: { last7Days?:
                           )}
                         </View>
                         <VStack>
-                          <Text className="font-bold text-md">{item.title}</Text>
+                          <Text className="font-bold text-sm">{item.title}</Text>
                           <Text className="text-sm">{formatDateWithTime(item.date)}</Text>
                         </VStack>
                       </HStack>

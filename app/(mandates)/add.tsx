@@ -44,8 +44,6 @@ export default function AddMandateScreen() {
 
 	const handleAuthorizeMandate = async (mandateId: string) => {
 		const resp = await authorizeMandate(mandateId);
-
-		console.log(resp)
 		if (resp && resp.authorizationUrl) {
 			// Open the authorization URL in a webview or browser
 			WebBrowser.openBrowserAsync(resp.authorizationUrl);

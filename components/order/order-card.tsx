@@ -4,12 +4,12 @@ import React, { useState } from 'react';
 import { Actionsheet, ActionsheetBackdrop, ActionsheetContent, ActionsheetDragIndicatorWrapper, ActionsheetDragIndicator } from '@/components/ui/actionsheet'
 import { SellFundDrawer } from '@/components/order/sell-fund-drawer'
 import { useMutation } from '@tanstack/react-query';
-import { createMFRedemption } from '@/api/purchase';
+import { completeMFOrder, createMFRedemption } from '@/api/purchase';
 import { useMessage } from '@/context/MessageContext';
 import { useRedemptionStore } from '@/stores/redemption-store';
 import { useMembersStore } from '@/stores/membersStore';
 import { useRouter } from 'expo-router';
-
+import { OrderCardDetails } from '@/components/order/order-details-drawer';
 import { ThemedText } from '@/components/themed-text';
 import { VStack } from '@/components/ui/vstack';
 import { Divider } from '@/components/ui/divider';
@@ -107,6 +107,99 @@ export default function OrderCard({ order, onPress }: Props) {
             <ActionsheetDragIndicator />
           </ActionsheetDragIndicatorWrapper>
           <SellFundDrawer order={order} onClose={handleClose} onSell={handleSell} />
+        </ActionsheetContent>
+      </Actionsheet>
+    </>
+  );
+}
+
+export type PendingOrder = {
+  id: string;
+  fundName: string;
+  fundId: string;
+  amount: number;
+  date: string;
+  statusText: number;
+  isPending: boolean;
+  isPaymentCompleted: boolean;
+  investmentType: string;
+};
+
+type PendingProps = {
+  order: PendingOrder;
+  onPress?: (order: PendingOrder) => void;
+};
+
+export function PendingOrderCard({ order, onPress }: PendingProps) {
+  const [drawerVisible, setDrawerVisible] = useState(false)
+  const [loading, setLoading] = useState(false);
+
+  const handlePress = () => {
+    setDrawerVisible(true)
+    onPress?.(order)
+  }
+
+  const handleClose = () => {
+    setDrawerVisible(false)
+  }
+
+  const { showMessage } = useMessage();
+  const router = useRouter();
+
+  const handleFinalizeOrder = async (ord: any) => {
+    setLoading(true);
+    try {
+      const completeResp = await completeMFOrder({ orderId: ord?.orderId, transactionId: ord?.transactionId });
+      if (completeResp?.isOrderComplete) {
+        router.replace('/(payments)/payment-success');
+      } else {
+        throw new Error('Order completion failed');
+      }
+    } catch (err: any) {
+      showMessage({ type: 'error', message: err.message || 'Order completion failed' });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCompleteOrder = (ord: any) => {
+    if (ord?.isPaymentCompleted) {
+      handleFinalizeOrder(ord);
+    } else {
+      setDrawerVisible(false);
+      router.push({ pathname: "/(payments)/confirm-payment", params: { orderId: ord?.orderId, transactionId: ord?.transactionId, investmentType: ord?.investmentType } })
+    }
+  }
+  
+
+  return (
+    <>
+      <TouchableOpacity onPress={handlePress} activeOpacity={0.8}>
+        <VStack space="md" style={styles.card}>
+          <ThemedText type="defaultSemiBold" style={styles.title}>{order.fundName}</ThemedText>
+          <Divider />
+          <View style={styles.row}>
+
+            <View style={[styles.col]}>
+              <ThemedText type="small" style={styles.label}>Amount</ThemedText>
+              <ThemedText type="defaultSemiBold" style={styles.value}>{constants.CURRENCY_SYMBOL}{order.amount.toLocaleString()}</ThemedText>
+            </View>
+
+            <View style={[styles.col]}>
+              <ThemedText type="small" style={styles.label}>Status</ThemedText>
+              <ThemedText type="defaultSemiBold" style={styles.value}>{order.statusText}</ThemedText>
+            </View>
+          </View>
+        </VStack>
+      </TouchableOpacity>
+
+      <Actionsheet isOpen={drawerVisible} onClose={handleClose}>
+        <ActionsheetBackdrop />
+        <ActionsheetContent>
+          <ActionsheetDragIndicatorWrapper>
+            <ActionsheetDragIndicator />
+          </ActionsheetDragIndicatorWrapper>
+          <OrderCardDetails loading={loading} order={order} onCompleteOrder={handleCompleteOrder} onClose={handleClose} />
         </ActionsheetContent>
       </Actionsheet>
     </>

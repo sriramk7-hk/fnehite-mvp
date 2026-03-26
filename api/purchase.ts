@@ -21,6 +21,36 @@ export async function completeMFOrder(obj: any) {
   }
 }
 
+export async function getMFOrderReviewStatus(orderId: string) {
+  try {
+    const response = await axios.api.get(`/purchase/review/${orderId}`);
+    console.log("MF Order Review Status:", response.data);
+    return response.data;
+  } catch (error: AxiosError | any) {
+    throw new Error(error.response?.data?.message || 'Complete Order Failed')
+  }
+}
+
+export async function OrderConsentUpdation(obj: any) {
+  try {
+    const response = await axios.api.patch('/purchase/consent', obj);
+    console.log("Order Consent Updation:", response.data);
+    return response.data;
+  } catch (error: AxiosError | any) {
+    throw new Error(error.response?.data?.message || 'Order Consent Updation Failed')
+  }
+}
+
+export async function CreatePayment(obj: any) {
+  try {
+    const response = await axios.api.post('/purchase/payment', obj);
+    console.log("Create Payment:", response.data);
+    return response.data;
+  } catch (error: AxiosError | any) {
+    throw new Error(error.response?.data?.message || 'Create Payment Failed')
+  }
+}
+
 export async function retryMFPurchase(obj: any) {
   try {
     const response = await axios.api.post('/purchase/retry', obj);

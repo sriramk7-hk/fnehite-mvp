@@ -15,25 +15,26 @@ import { getHoldingsOfInvestor, holdingsKey } from "@/api/holdings"
 import { useMembersStore } from "@/stores/membersStore"
 import { transactionsKey, getTransactionsOfInvestor } from "@/api/transactions"
 import { useTransactionsStore } from "@/stores/transactions";
-import MenuSwitch from "@/components/ui/menu-switch";
 import { MEMBER_PORTFOLIO_MENU_ITEMS, MEMBER_PORTFOLIO_PAGE_MENU } from "@/data/members";
 import { useState } from "react";
 import RecentOrders from "@/components/order/recent-orders";
-import type { Order } from '@/components/order/order-card';
 import { useHoldingsStore } from "@/stores/transactions";
 import { TransformHoldingsDataForOrders } from "@/utils/transactions/holdings";
 import SIPRecentOrders from "@/components/sip/sip-recent-orders";
-import { getSIPsForInvestor, fundKeys } from "@/api/fund";
-import { useSIPOrdersStore } from "@/stores/funds-store";
+import { getSIPsForInvestor, fundKeys, getPendngOrdersForInvestor } from "@/api/fund";
+import { useSIPOrdersStore, usePendingOrdersStore } from "@/stores/funds-store";
+import ScrollButtonMenu from "@/components/ui/scroll-button-menu";
+import { PendingOrders } from "@/components/order/pending-orders";
 
 export default function SelectPortfolio() {
-  const [selectedMenu, setSelectedMenu] = useState(MEMBER_PORTFOLIO_MENU_ITEMS.ORDERS);
+  const [selectedMenu, setSelectedMenu] = useState(MEMBER_PORTFOLIO_MENU_ITEMS.HOLDINGS);
 
   const currentMember = useMembersStore((state: any) => state.currentMember);
   const setTransactions = useTransactionsStore((state: any) => state.setTransactionsList);
   const setHoldings = useHoldingsStore((state: any) => state.setHoldingsList);
   const setSIPOrders = useSIPOrdersStore((state: any) => state.setCurrentOrders);
   const holdings = useHoldingsStore((state: any) => state.holdingsList);
+  const setPendingOrders = usePendingOrdersStore((state: any) => state.setCurrentOrders)
 
   const { data: holdingsData, isLoading: isHoldingsLoading, isError: isHoldingsError, error: holdingsError } = useQuery({
 		queryKey: holdingsKey.holdings,
@@ -49,6 +50,15 @@ export default function SelectPortfolio() {
       queryKey: fundKeys.sipLists,
       queryFn: () => getSIPsForInvestor(currentMember?.id)
   })
+
+  const { data: pendingOrders, isLoading: isPOrderLoading, error: pendingOrderError } = useQuery({
+      queryKey: fundKeys.pendingOrders,
+      queryFn: () => getPendngOrdersForInvestor(currentMember?.id)
+  })
+
+  if (pendingOrders && pendingOrders?.orders && setPendingOrders) {
+    setPendingOrders(pendingOrders?.orders || [])
+  }
 
 
   if (transactionsData && transactionsData?.transactions && setTransactions) {
@@ -117,12 +127,13 @@ export default function SelectPortfolio() {
               }
             </VStack>
             <MemberGoalsList />
-            <MenuSwitch
+            <ScrollButtonMenu
               options={MEMBER_PORTFOLIO_PAGE_MENU || []}
               selectedValue={selectedMenu}
               onSelect={handleSelectMenu}
             />
-            { selectedMenu === MEMBER_PORTFOLIO_MENU_ITEMS.ORDERS && <RecentOrders orders={TransformHoldingsDataForOrders(holdings || [])} /> }
+            { selectedMenu === MEMBER_PORTFOLIO_MENU_ITEMS.ORDERS && <PendingOrders orders={pendingOrders?.orders || []} /> }
+            { selectedMenu === MEMBER_PORTFOLIO_MENU_ITEMS.HOLDINGS && <RecentOrders orders={TransformHoldingsDataForOrders(holdings || [])} /> }
             { selectedMenu === MEMBER_PORTFOLIO_MENU_ITEMS.ACTIVE_SIP && <SIPRecentOrders sipOrders={sipData?.sipOrders || []} /> }
             { selectedMenu === MEMBER_PORTFOLIO_MENU_ITEMS.TRANSACTIONS && <MemberTransaction /> }
           </VStack>
