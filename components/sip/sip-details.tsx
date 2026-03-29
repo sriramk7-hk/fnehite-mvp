@@ -6,13 +6,15 @@ import { Divider } from '@/components/ui/divider';
 import { ProgressBar } from '@/components/ui/progress-bar';
 
 import type { SIPOrder } from './sip-card';
+import { Button, ButtonText } from '../ui/button';
 
 type Props = {
   sipOrder: SIPOrder;
   onClose: () => void;
+  onOrderComplete: () => void;
 };
 
-const SIPDetails: React.FC<Props> = ({ sipOrder, onClose }) => {
+const SIPDetails: React.FC<Props> = ({ sipOrder, onClose, onOrderComplete }) => {
   const progress = sipOrder.numberOfInstallments > 0 ? (sipOrder.completedInstallments / sipOrder.numberOfInstallments) : 0;
 
   return (
@@ -28,14 +30,22 @@ const SIPDetails: React.FC<Props> = ({ sipOrder, onClose }) => {
           <ThemedText style={styles.label}>Status</ThemedText>
           <ThemedText>{sipOrder.statusText}</ThemedText>
         </VStack>
-        <VStack>
+        <VStack space={"lg"}>
           <ThemedText style={styles.label}>Transactions</ThemedText>
           {sipOrder.transactions.length === 0 && <ThemedText>No transactions yet.</ThemedText>}
           {sipOrder.transactions.length > 0 && sipOrder.transactions.map(tx => (
             <VStack key={tx.id} style={styles.txRow}>
-              <ThemedText>{tx.date} - {tx.amount} ({tx.fundId})</ThemedText>
+              <ThemedText>{tx.date} - {tx.amount} ({tx.statusText})</ThemedText>
+              <ThemedText>Payment Status: ({tx.paymentStatus || "-"})</ThemedText>
             </VStack>
           ))}
+          {
+            sipOrder.isReviewCompleted ?
+              <Button onPress={onOrderComplete}>
+                <ButtonText>Complete Order</ButtonText>
+              </Button>
+            : null
+          }
         </VStack>
       </VStack>
     </View>

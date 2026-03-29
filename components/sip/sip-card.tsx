@@ -4,8 +4,12 @@ import { ThemedText } from '@/components/themed-text';
 import { VStack } from '@/components/ui/vstack';
 import { Actionsheet, ActionsheetBackdrop, ActionsheetContent, ActionsheetDragIndicatorWrapper, ActionsheetDragIndicator } from '@/components/ui/actionsheet';
 import { SIPDetails } from './sip-details';
+import { updateSIPOrderConsent, fundKeys } from '@/api/fund'; 
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMessage } from '@/context/MessageContext';
 
 export type SIPOrder = {
+  id: string,
   isActive: boolean;
   funds: { id: string; name: string; amount: number }[];
   statusText: string;
@@ -13,8 +17,9 @@ export type SIPOrder = {
   nextInstallmentDate?: string;
   numberOfInstallments: number;
   completedInstallments: number;
+  isReviewCompleted: boolean;
   placedAt?: string;
-  transactions: { id: string; fundId: string; amount: number; date: string }[];
+  transactions: { id: string; fundId: string; amount: number; date: string, paymentStatus: string, statusText: string }[];
 };
 
 type Props = {
@@ -24,6 +29,7 @@ type Props = {
 
 export default function SIPCard({ sipOrder, onPress }: Props) {
   const [drawerVisible, setDrawerVisible] = useState(false);
+  const { showMessage } = useMessage()
 
   const handlePress = () => {
     setDrawerVisible(true);
@@ -34,7 +40,22 @@ export default function SIPCard({ sipOrder, onPress }: Props) {
     setDrawerVisible(false);
   };
 
-  console.log("Rendering SIPCard for order with funds:", sipOrder.funds, sipOrder.funds.map(f => f.name).join(', '), "Placed At:", sipOrder.placedAt);
+  const SIPOrderConsentMutation = useMutation({
+    mutationKey: fundKeys.sipUpdateConsent,
+    mutationFn: updateSIPOrderConsent,
+    onSuccess(data) {
+      showMessage({ type: "info", message: "Successfully updated consent" })
+      handleClose()
+    },
+    onError(data) {
+      showMessage({ type: "error", message: data.name })
+      handleClose()
+    }
+  })
+
+  const handleSIPOrderConsentUpdate = () => {
+    SIPOrderConsentMutation.mutate(sipOrder?.id)
+  }
 
   return (
     <>
@@ -60,7 +81,7 @@ export default function SIPCard({ sipOrder, onPress }: Props) {
           <ActionsheetDragIndicatorWrapper>
             <ActionsheetDragIndicator />
           </ActionsheetDragIndicatorWrapper>
-          <SIPDetails sipOrder={sipOrder} onClose={handleClose} />
+          <SIPDetails sipOrder={sipOrder} onClose={handleClose} onOrderComplete={handleSIPOrderConsentUpdate} />
         </ActionsheetContent>
       </Actionsheet>
     </>

@@ -5,7 +5,8 @@ export const fundKeys = {
   individual: ['individual'] as const,
   bundle: ['bundle'] as const,
   sipLists: ['sipLists'] as const,
-  pendingOrders: ['pendingOrders'] as const
+  pendingOrders: ['pendingOrders'] as const,
+  sipUpdateConsent: ['sipUpdateConsent'] as const
 };  
 
 export const getIndividualFunds = async () => {
@@ -48,6 +49,15 @@ export const getPendngOrdersForInvestor = async (investorId: string) => {
 export const getOrderStatus = async (orderId: string) => {
   try {
     const response = await axios.api.get(`/fetch/order/status/${orderId}`);
+    return response.data;
+  } catch (error: AxiosError | any) {
+    throw new Error(error.response?.data?.message || 'Transactions failed')
+  }
+}
+
+export const updateSIPOrderConsent = async (orderId: string) => {
+  try {
+    const response = await axios.api.patch('/sip/consent', { orderId });
     return response.data;
   } catch (error: AxiosError | any) {
     throw new Error(error.response?.data?.message || 'Transactions failed')
