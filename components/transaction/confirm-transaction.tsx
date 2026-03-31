@@ -16,7 +16,7 @@ import constants from "@/constants/constants"
 import { ORDER_TYPE } from "@/constants/fund";
 import BundleConstituents from '@/components/portfolio/bundle-constituents';
 import { useMutation } from '@tanstack/react-query';
-import { createMFLumpsumOrder, createMFSIP } from '@/api/purchase';
+import { createMFLumpsumOrder, createMFSIP, createMFBatchLumpsumOrder } from '@/api/purchase';
 import { useMessage } from "@/context/MessageContext";
 import { router } from "expo-router";
 
@@ -70,7 +70,22 @@ export function ConfirmTransaction({ onConfirm }: ConfirmTransactionProps) {
     onSuccess: (data: any) => {
       setShowSuccess(true);
       setLoading(false);
-      handleNavigatePayment(data.orderId, data.transactionId, ORDER_TYPE.LUMPSUM);
+      handleNavigatePayment({ orderId: data.orderId, transactionId: data.transactionId, investmentType: ORDER_TYPE.LUMPSUM });
+      onConfirm && onConfirm();
+    },
+    onError: (error: any) => {
+      setLoading(false);
+      showMessage({ message: "Order failed", type: "error" });
+    },
+  });
+
+  // Mutation for creating MF Batch Lumpsum Order
+  const lumpsumBatchMutation = useMutation({
+    mutationFn: createMFBatchLumpsumOrder,
+    onSuccess: (data: any) => {
+      setShowSuccess(true);
+      setLoading(false);
+      handleNavigatePayment({ orderId: data.uniqueBundleOrderId, bundleId: data.bundleId, investmentType: ORDER_TYPE.PREMADE });
       onConfirm && onConfirm();
     },
     onError: (error: any) => {
@@ -86,6 +101,7 @@ export function ConfirmTransaction({ onConfirm }: ConfirmTransactionProps) {
       setShowSuccess(true);
       setLoading(false);
       handleNavigateHome();
+      showMessage({ message: "SIP Order Created successfully", type: "success" });
       onConfirm && onConfirm();
     },
     onError: (error: any) => {
@@ -101,8 +117,9 @@ export function ConfirmTransaction({ onConfirm }: ConfirmTransactionProps) {
     // Handle both LUMPSUM and SIP orders
     const lumpsumOrder = tx.items.find((it: any) => it.investmentType === ORDER_TYPE.LUMPSUM);
     const sipOrder = tx.items.find((it: any) => it.investmentType === ORDER_TYPE.SIP);
+    const premadeOrder = tx.items.find((it: any) => it.investmentType === ORDER_TYPE.PREMADE);
 
-    console.log("Processing order with details:", { lumpsumOrder, sipOrder });
+    console.log("Processing order with details:", { premadeOrder });
 
     if (lumpsumOrder) {
       lumpsumMutation.mutate({
@@ -120,6 +137,12 @@ export function ConfirmTransaction({ onConfirm }: ConfirmTransactionProps) {
         startDate: new Date(), // Assuming start date is today, format as YYYY-MM-DD
         totalInstallments: sipOrder?.selectedSIPScheme?.numberOfInstallments,
       });
+    } else if (premadeOrder) {
+      lumpsumBatchMutation.mutate({
+        investorId: currentMember?.id,
+        totalAmount: premadeOrder?.amount,
+        bundleId: premadeOrder?.premadeId
+      })
     } else {
       setLoading(false);
       setShowSuccess(true);
@@ -131,8 +154,11 @@ export function ConfirmTransaction({ onConfirm }: ConfirmTransactionProps) {
     router.dismissAll();
   }
 
-  const handleNavigatePayment = (orderId: string, transactionId: string, investmentType: string) => {
-    router.push({ pathname: "/(payments)/confirm-payment", params: { orderId, transactionId, investmentType } })
+  const handleNavigatePayment = (data: { orderId: string, transactionId?: string, bundleId?: string, investmentType: string }) => {
+    let paramsObj =  { orderId: data.orderId, investmentType: data.investmentType } as any
+    if (data?.transactionId) paramsObj.transactionId = data.transactionId
+    if (data?.bundleId) paramsObj.bundleId = data.bundleId
+    router.push({ pathname: "/(payments)/confirm-payment", params: paramsObj })
   }
 
   return (
@@ -153,14 +179,14 @@ export function ConfirmTransaction({ onConfirm }: ConfirmTransactionProps) {
                 </HStack>
                 <VStack>
                   {
-                      it.investmentType === ORDER_TYPE.SIP ?
-                        <SIPInfo data={it} />
-                      : it.investmentType === ORDER_TYPE.LUMPSUM ? 
-                        <LumpsumInfo data={it} />
-                      : it.investmentType === ORDER_TYPE.PREMADE ?
-                        <BundleConstituents constituents={it.bundleConstituents || []} totalAmount={Number(it.amount) || 0} />
-                      : null
-                    }
+                    it.investmentType === ORDER_TYPE.SIP ?
+                      <SIPInfo data={it} />
+                    : it.investmentType === ORDER_TYPE.LUMPSUM ? 
+                      <LumpsumInfo data={it} />
+                    : it.investmentType === ORDER_TYPE.PREMADE ?
+                      <BundleConstituents constituents={it.bundleConstituents || []} totalAmount={Number(it.amount) || 0} />
+                    : null
+                  }
                 </VStack>
               </VStack>
             ))}

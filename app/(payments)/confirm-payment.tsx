@@ -16,6 +16,7 @@ export default function ConfirmPage() {
                 investmentType={params.investmentType as string}
                 orderId={params.orderId as string}
                 transactionId={params.transactionId as string}
+                bundleId={params.bundleId as string ?? null}
             />
           </VStack>
       </ScreenLayout>

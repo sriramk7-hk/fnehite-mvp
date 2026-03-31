@@ -33,7 +33,7 @@ const POLLING_M_SEC = 3000
 
 let pollInterval: any;
 
-export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string, transactionId: string }> = ({ investmentType, orderId, transactionId }) => {
+export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string, transactionId: string, bundleId?: string | null }> = ({ investmentType, orderId, transactionId, bundleId = null }) => {
   const { showMessage } = useMessage();
   const router = useRouter();
   const [flowOrderId, setFlowOrderId] = useState<string>(orderId)

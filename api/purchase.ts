@@ -3,8 +3,28 @@ import { AxiosError } from "axios";
 
 export async function createMFLumpsumOrder(obj: any) {
     try {
-        const response = await axios.api.post('/purchase/lumpsum', obj);
-        console.log("Create MF Lumpsum Order:", response.data);
+      const response = await axios.api.post('/purchase/lumpsum', obj);
+      console.log("Create MF Lumpsum Order:", response.data);
+      return response.data;
+    } catch (error: AxiosError | any) {
+      throw new Error(error.response?.data?.message || 'Create zLumpsum Failed')
+    }
+}
+
+export async function createMFBatchLumpsumOrder(obj: any) {
+    try {
+      const response = await axios.api.post('/batch/purchase/lumpsum', obj);
+      console.log("Create Batch MF Lumpsum Order:", response.data);
+      return response.data;
+    } catch (error: AxiosError | any) {
+      throw new Error(error.response?.data?.message || 'Create zLumpsum Failed')
+    }
+}
+
+export async function createMFBatchSIPOrder(obj: any) {
+    try {
+        const response = await axios.api.post('/batch/purchase/sip', obj);
+        console.log("Create Batch MF SIP Order:", response.data);
         return response.data;
       } catch (error: AxiosError | any) {
         throw new Error(error.response?.data?.message || 'Create zLumpsum Failed')
