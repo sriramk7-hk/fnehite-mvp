@@ -115,6 +115,7 @@ export default function OrderCard({ order, onPress }: Props) {
 
 export type PendingOrder = {
   id: string;
+  isBundleOrder: boolean;
   fundName: string;
   fundId: string;
   amount: number;
@@ -123,6 +124,7 @@ export type PendingOrder = {
   isPending: boolean;
   isPaymentCompleted: boolean;
   investmentType: string;
+  orders?: any[];
 };
 
 type PendingProps = {
@@ -149,7 +151,7 @@ export function PendingOrderCard({ order, onPress }: PendingProps) {
   const handleFinalizeOrder = async (ord: any) => {
     setLoading(true);
     try {
-      const completeResp = await completeMFOrder({ orderId: ord?.orderId, transactionId: ord?.transactionId });
+      const completeResp = await completeMFOrder({ orderId: ord?.orderId });
       if (completeResp?.isOrderComplete) {
         router.replace('/(payments)/payment-success');
       } else {
@@ -170,7 +172,7 @@ export function PendingOrderCard({ order, onPress }: PendingProps) {
       router.push({ pathname: "/(payments)/confirm-payment", params: { orderId: ord?.orderId, transactionId: ord?.transactionId, investmentType: ord?.investmentType } })
     }
   }
-  
+
 
   return (
     <>

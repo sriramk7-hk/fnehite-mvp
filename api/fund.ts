@@ -7,7 +7,7 @@ export const fundKeys = {
   sipLists: ['sipLists'] as const,
   pendingOrders: ['pendingOrders'] as const,
   sipUpdateConsent: ['sipUpdateConsent'] as const
-};  
+};
 
 export const getIndividualFunds = async () => {
   try {
@@ -19,7 +19,7 @@ export const getIndividualFunds = async () => {
 }
 
 export const getBundledFunds = async () => {
-   try {
+  try {
     const response = await axios.api.get('/fetch/bundled/funds');
     return response.data;
   } catch (error: AxiosError | any) {
@@ -28,7 +28,7 @@ export const getBundledFunds = async () => {
 }
 
 export const getSIPsForInvestor = async (investorId: string) => {
-   try {
+  try {
     const response = await axios.api.get(`/fetch/sips/${investorId}`);
     return response.data;
   } catch (error: AxiosError | any) {
@@ -37,8 +37,7 @@ export const getSIPsForInvestor = async (investorId: string) => {
 }
 
 export const getPendngOrdersForInvestor = async (investorId: string) => {
-   try {
-    console.log(investorId)
+  try {
     const response = await axios.api.get(`/fetch/pending/orders/${investorId}`);
     return response.data;
   } catch (error: AxiosError | any) {

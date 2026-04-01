@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
-import { View, StyleSheet, Pressable, Dimensions } from 'react-native';
+import React from 'react';
+import { View, StyleSheet, Dimensions, ScrollView } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { VStack } from '@/components/ui/vstack';
 import { Divider } from '@/components/ui/divider';
-import constants from '@/constants/constants';
-import { Input, InputField } from '@/components/ui/input';
 import { Button, ButtonText } from '@/components/ui/button';
+import { THEME_COLORS, borderColor, backgroundActiveColorTouchableOpacity } from '@/constants/theme';
+import { HStack } from '@/components/ui/hstack';
 
 type Props = {
   order: any;
@@ -18,23 +18,59 @@ const drawerHeight = Dimensions.get('window').height - 300;
 
 const OrderCardDetails: React.FC<Props> = ({ order, onClose, onCompleteOrder, loading }) => {
 
-  const handleCompleteOrder = () => {
+  const isBundleOrder = order?.isBundleOrder;
 
-    // Delegate actual API/mutation to parent via onCompleteOrder
+  const handleCompleteOrder = () => {
     onCompleteOrder?.(order);
-    // parent will handle closing/navigating; keep this drawer simple
   };
 
   return (
     <View style={[styles.container, { height: drawerHeight }]}>
-      <VStack space="md">
-        <Text style={styles.title}>{order?.fundName || 'Sell Fund'}</Text>
-        <Divider />
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+      >
+        <VStack space="lg" style={styles.contentWrapper}>
+          <VStack space="xs">
+            <Text style={styles.title}>{order?.fundName || 'Order Details'}</Text>
+            {/* <Text style={styles.subtitle}>{ }</Text> */}
+          </VStack>
 
-        <Button onPress={handleCompleteOrder} disabled={loading}>
-          <ButtonText>{loading ? 'Processing...' : 'Complete Order'}</ButtonText>
-        </Button>
-      </VStack>
+          <Divider />
+
+          <VStack space="sm">
+            <HStack style={styles.amountContainer}>
+              <Text style={styles.totalLabel}>Total Amount</Text>
+              <Text style={styles.totalAmount}>₹{order?.amount?.toLocaleString()}</Text>
+            </HStack>
+
+            {isBundleOrder && (
+              <VStack space="xs" style={{ marginTop: 10 }}>
+                <Text style={styles.sectionTitle}>Bundle Composition</Text>
+                {order?.orders?.map((fund: any, index: number) => (
+                  <View key={index} style={styles.fundItem}>
+                    <VStack style={{ flex: 1 }}>
+                      <Text numberOfLines={1} style={styles.fundName}>{fund.fundName}</Text>
+                      <Text style={styles.fundStatus}>{fund.status}</Text>
+                    </VStack>
+                    <Text style={styles.fundAmount}>₹{fund.amount?.toLocaleString()}</Text>
+                  </View>
+                ))}
+              </VStack>
+            )}
+          </VStack>
+
+          <Button
+            onPress={handleCompleteOrder}
+            disabled={loading}
+            style={styles.completeButton}
+          >
+            <ButtonText style={styles.buttonText}>
+              {loading ? 'Processing...' : 'Complete Order'}
+            </ButtonText>
+          </Button>
+        </VStack>
+      </ScrollView>
     </View>
   );
 };
@@ -44,30 +80,96 @@ export { OrderCardDetails };
 const styles = StyleSheet.create({
   container: {
     paddingTop: 18,
-    paddingBottom: 40,
     width: '100%',
-    paddingHorizontal: 16,
+    backgroundColor: '#fff',
+  },
+  scrollContent: {
+    flexGrow: 1,
+    paddingHorizontal: 20,
+    paddingBottom: 40,
+  },
+  contentWrapper: {
+    flex: 1,
   },
   title: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#222',
+    fontSize: 18,
+    fontWeight: '800',
+    color: '#1a1a1a',
   },
-  label: {
-    fontSize: 13,
-    color: '#666',
-    marginBottom: 6,
+  subtitle: {
+    fontSize: 12,
+    color: '#888',
+    fontFamily: 'monospace',
   },
-  sellButton: {
-    marginTop: 16,
-    backgroundColor: '#1DCB6C',
-    borderRadius: 8,
-    paddingVertical: 12,
+  amountContainer: {
+    justifyContent: 'space-between',
     alignItems: 'center',
+    backgroundColor: '#f9fafb',
+    padding: 16,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#f3f4f6',
   },
-  sellButtonText: {
-    color: '#fff',
+  totalLabel: {
+    fontSize: 14,
+    color: '#6b7280',
+    fontWeight: '600',
+  },
+  totalAmount: {
+    fontSize: 20,
+    fontWeight: '800',
+    color: THEME_COLORS[500],
+  },
+  sectionTitle: {
+    fontSize: 13,
     fontWeight: '700',
-    fontSize: 16,
+    color: '#9ca3af',
+    textTransform: 'uppercase',
+    letterSpacing: 1,
+    marginBottom: 8,
+    marginLeft: 4,
   },
+  fundItem: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: 14,
+    backgroundColor: backgroundActiveColorTouchableOpacity,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: borderColor,
+    marginBottom: 10,
+  },
+  fundName: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#1f2937',
+    marginBottom: 2,
+  },
+  fundStatus: {
+    fontSize: 11,
+    color: '#6b7280',
+    fontWeight: '600',
+  },
+  fundAmount: {
+    fontSize: 15,
+    fontWeight: '800',
+    color: '#111827',
+  },
+  completeButton: {
+    backgroundColor: THEME_COLORS[500],
+    height: 56,
+    borderRadius: 18,
+    shadowColor: THEME_COLORS[500],
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+    elevation: 4,
+    marginTop: 20,
+  },
+  buttonText: {
+    fontSize: 16,
+    fontWeight: '800',
+    color: '#fff',
+  }
 });

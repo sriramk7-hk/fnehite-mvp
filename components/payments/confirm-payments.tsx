@@ -93,7 +93,7 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
 
   const finalizeMutation = useMutation({
     mutationFn: async () => {
-      if (!effectiveOrderId || !effectiveTransactionId) {
+      if (!effectiveOrderId) {
         throw new Error('Missing order context for finalization')
       }
       showLoadingModal('Finalizing your order...')
@@ -122,7 +122,7 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
 
   const initiatePaymentMutation = useMutation({
     mutationFn: async () => {
-      if (!effectiveOrderId || !effectiveTransactionId) {
+      if (!effectiveOrderId) {
         throw new Error('Missing order context for payment')
       }
       showLoadingModal('Updating order consent...')
@@ -182,8 +182,6 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
           setIsHydrated(true)
           return
         }
-
-        console.log("PCV", paymentCompletedValue)
 
         // If returning from payment gateway, skip review-status fetch and move to finalize path.
         if (paymentCompletedValue) {
@@ -250,14 +248,14 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
       if (paymentCompletedValue || step === 'gateway') {
         setIsPolling(true);
         showLoadingModal("Fetching Payment Status..")
-        
+
         pollInterval = setInterval(async () => {
           try {
             // Poll the review status or a specific payment status API
             const status = await getOrderStatus(effectiveOrderId);
 
             console.log("ORDER STATUS", status)
-            
+
             // Logic: If backend says payment is verified/captured
             if (status && !status?.isPaymentPending && !hasAutoFinalizeTriggered.current) {
               hasAutoFinalizeTriggered.current = true;
