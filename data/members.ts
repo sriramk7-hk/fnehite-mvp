@@ -10,6 +10,7 @@ export interface Member {
   currentValue: number;
   change: number;
   percentChange: number;
+  xirr: number;
   address: {
     addressLine1: string;
     addressLine2?: string;
@@ -49,15 +50,15 @@ const MEMBER_PORTFOLIO_MENU_ITEMS = {
 }
 
 const MEMBER_PORTFOLIO_PAGE_MENU = [
-{
-  name: "Pending Orders", value: MEMBER_PORTFOLIO_MENU_ITEMS.ORDERS
-},
-{
-  name: "Holdings", value: MEMBER_PORTFOLIO_MENU_ITEMS.HOLDINGS,
-},{
-  name: "SIPs", value: MEMBER_PORTFOLIO_MENU_ITEMS.ACTIVE_SIP,
-},{
-  name: "Transactions", value: MEMBER_PORTFOLIO_MENU_ITEMS.TRANSACTIONS,
-}]
+  {
+    name: "Pending Orders", value: MEMBER_PORTFOLIO_MENU_ITEMS.ORDERS
+  },
+  {
+    name: "Holdings", value: MEMBER_PORTFOLIO_MENU_ITEMS.HOLDINGS,
+  }, {
+    name: "SIPs", value: MEMBER_PORTFOLIO_MENU_ITEMS.ACTIVE_SIP,
+  }, {
+    name: "Transactions", value: MEMBER_PORTFOLIO_MENU_ITEMS.TRANSACTIONS,
+  }]
 
 export { MEMBER_PORTFOLIO_MENU_ITEMS, MEMBER_PORTFOLIO_PAGE_MENU }

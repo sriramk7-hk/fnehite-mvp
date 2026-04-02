@@ -25,11 +25,13 @@ import { getSIPsForInvestor, fundKeys, getPendngOrdersForInvestor } from "@/api/
 import { useSIPOrdersStore, usePendingOrdersStore } from "@/stores/funds-store";
 import ScrollButtonMenu from "@/components/ui/scroll-button-menu";
 import { PendingOrders } from "@/components/order/pending-orders";
+import { fetchInvestmentAccountReturns, reportKeys } from "@/api/reports";
 
 export default function SelectPortfolio() {
   const [selectedMenu, setSelectedMenu] = useState(MEMBER_PORTFOLIO_MENU_ITEMS.HOLDINGS);
 
   const currentMember = useMembersStore((state: any) => state.currentMember);
+  const updateCurrentMember = useMembersStore((state) => state.updateCurrentMember);
   const setTransactions = useTransactionsStore((state: any) => state.setTransactionsList);
   const setHoldings = useHoldingsStore((state: any) => state.setHoldingsList);
   const setSIPOrders = useSIPOrdersStore((state: any) => state.setCurrentOrders);
@@ -37,9 +39,9 @@ export default function SelectPortfolio() {
   const setPendingOrders = usePendingOrdersStore((state: any) => state.setCurrentOrders)
 
   const { data: holdingsData, isLoading: isHoldingsLoading, isError: isHoldingsError, error: holdingsError } = useQuery({
-		queryKey: holdingsKey.holdings,
-		queryFn: () => getHoldingsOfInvestor(currentMember?.id)
-	});
+    queryKey: holdingsKey.holdings,
+    queryFn: () => getHoldingsOfInvestor(currentMember?.id)
+  });
 
   const { data: transactionsData, isLoading: isTransactionsLoading, isError: isTransactionsError, error: transactionsError } = useQuery({
     queryKey: transactionsKey.transactions,
@@ -47,19 +49,33 @@ export default function SelectPortfolio() {
   });
 
   const { data: sipData, isLoading: isSIPLoading, error: sipError } = useQuery({
-      queryKey: fundKeys.sipLists,
-      queryFn: () => getSIPsForInvestor(currentMember?.id)
+    queryKey: fundKeys.sipLists,
+    queryFn: () => getSIPsForInvestor(currentMember?.id)
   })
 
   const { data: pendingOrders, isLoading: isPOrderLoading, error: pendingOrderError } = useQuery({
-      queryKey: fundKeys.pendingOrders,
-      queryFn: () => getPendngOrdersForInvestor(currentMember?.id)
+    queryKey: fundKeys.pendingOrders,
+    queryFn: () => getPendngOrdersForInvestor(currentMember?.id)
   })
+
+  const { data: investmentReturns, isLoading: isInvestmentReturnsLoading, error: investmentReturnsError } = useQuery({
+    queryKey: reportKeys.investmentReturns(currentMember?.id),
+    queryFn: () => fetchInvestmentAccountReturns(currentMember?.id)
+  })
+
+  // if (investmentReturns && investmentReturns.data && updateCurrentMember) {
+  //   updateCurrentMember({
+  //     currentValue: investmentReturns.data.currentValue,
+  //     investedAmount: investmentReturns.data.investedAmount,
+  //     change: investmentReturns.data.unrealizedGain,
+  //     percentChange: investmentReturns.data.absoluteReturn,
+  //     xirr: investmentReturns.data.xirr
+  //   })
+  // }
 
   if (pendingOrders && pendingOrders?.orders && setPendingOrders) {
     setPendingOrders(pendingOrders?.orders || [])
   }
-
 
   if (transactionsData && transactionsData?.transactions && setTransactions) {
     setTransactions(transactionsData.transactions.map((tx: any, idx: number) => ({
@@ -78,7 +94,6 @@ export default function SelectPortfolio() {
   }
 
   if (sipData && sipData?.sipOrders) {
-    console.log("Fetched SIP Orders in Component", sipData.sipOrders);
     setSIPOrders(sipData.sipOrders);
   }
 
@@ -97,7 +112,7 @@ export default function SelectPortfolio() {
         handleNavigateInvestment();
         break;
       case constants.MEMBER_ACTIONS.ACTION_B:
-        
+
         break;
       case constants.MEMBER_ACTIONS.ACTION_C:
 
@@ -132,10 +147,10 @@ export default function SelectPortfolio() {
               selectedValue={selectedMenu}
               onSelect={handleSelectMenu}
             />
-            { selectedMenu === MEMBER_PORTFOLIO_MENU_ITEMS.ORDERS && <PendingOrders orders={pendingOrders?.orders || []} /> }
-            { selectedMenu === MEMBER_PORTFOLIO_MENU_ITEMS.HOLDINGS && <RecentOrders orders={TransformHoldingsDataForOrders(holdings || [])} /> }
-            { selectedMenu === MEMBER_PORTFOLIO_MENU_ITEMS.ACTIVE_SIP && <SIPRecentOrders sipOrders={sipData?.sipOrders || []} /> }
-            { selectedMenu === MEMBER_PORTFOLIO_MENU_ITEMS.TRANSACTIONS && <MemberTransaction /> }
+            {selectedMenu === MEMBER_PORTFOLIO_MENU_ITEMS.ORDERS && <PendingOrders orders={pendingOrders?.orders || []} />}
+            {selectedMenu === MEMBER_PORTFOLIO_MENU_ITEMS.HOLDINGS && <RecentOrders orders={TransformHoldingsDataForOrders(holdings || [])} />}
+            {selectedMenu === MEMBER_PORTFOLIO_MENU_ITEMS.ACTIVE_SIP && <SIPRecentOrders sipOrders={sipData?.sipOrders || []} />}
+            {selectedMenu === MEMBER_PORTFOLIO_MENU_ITEMS.TRANSACTIONS && <MemberTransaction />}
           </VStack>
         </MemberInfoBadgeContainer>
       </ScreenLayout>

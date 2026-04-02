@@ -11,6 +11,7 @@ import { useFundStore } from '@/stores';
 import InvestmentCalculator from './investment-calculator';
 import { useRouter } from "expo-router"
 import { IndividualFundHeader } from "@/components/portfolio/individual-fund-header"
+import { formatWithCommas } from '@/utils/util';
 
 const chartWidth = Dimensions.get('window').width - 48;
 const drawerHeight = Dimensions.get('window').height - 32;
@@ -18,7 +19,7 @@ const chartHeight = 180;
 
 const GRAPH_TIME_LINE = [
   { name: "5Y", id: constants.MUTUAL_FUNDS_ANALYTICS_TIMELINE.FIVE_YEAR },
-  { name: "1Y", id: constants.MUTUAL_FUNDS_ANALYTICS_TIMELINE.ONE_YEAR }, 
+  { name: "1Y", id: constants.MUTUAL_FUNDS_ANALYTICS_TIMELINE.ONE_YEAR },
   { name: "6M", id: constants.MUTUAL_FUNDS_ANALYTICS_TIMELINE.SIX_MONTH },
   { name: "1M", id: constants.MUTUAL_FUNDS_ANALYTICS_TIMELINE.ONE_MONTH },
   { name: "1W", id: constants.MUTUAL_FUNDS_ANALYTICS_TIMELINE.ONE_WEEK },
@@ -51,7 +52,7 @@ const FundDetailDrawer = ({ onFundClose }: { onFundClose: () => void }) => {
           <HStack space="xl">
             <VStack>
               <Text style={styles.statInfo1}>{fund.analytics.nav}</Text>
-              <Text style={[styles.statInfo2, { color: fund.analytics.changeValue >= 0 ? '#1DCB6C' : '#F75555' }]}> 
+              <Text style={[styles.statInfo2, { color: fund.analytics.changeValue >= 0 ? '#1DCB6C' : '#F75555' }]}>
                 {fund.analytics.changeValue >= 0 ? '▲' : '▼'}{fund.analytics.changePercent}%
               </Text>
             </VStack>
@@ -60,15 +61,15 @@ const FundDetailDrawer = ({ onFundClose }: { onFundClose: () => void }) => {
                 <>
                   <Divider orientation="vertical" />
                   <VStack>
-                    <Text style={styles.statInfo1}>{fund.sip && fund.sip[0] ? fund.sip[0].amountMin : 0}</Text>
+                    <Text style={styles.statInfo1}>{constants.CURRENCY_SYMBOL}{fund.sip && fund.sip[0] ? formatWithCommas(fund.sip[0].amountMin) : 0}</Text>
                     <Text style={[styles.statInfo2]}>Min. SIP</Text>
                   </VStack>
                 </>
-              : null
+                : null
             }
             <Divider orientation="vertical" />
             <VStack>
-              <Text style={styles.statInfo1}>{constants.CURRENCY_SYMBOL}4046</Text>
+              <Text style={styles.statInfo1}>{constants.CURRENCY_SYMBOL}{formatWithCommas(fund.aum)}</Text>
               <Text style={[styles.statInfo2]}>Fund Size</Text>
             </VStack>
           </HStack>
@@ -76,7 +77,7 @@ const FundDetailDrawer = ({ onFundClose }: { onFundClose: () => void }) => {
             <LineChart
               data={{
                 labels: chartLabel,
-                datasets: [{data: chartData, color: () => (fund.analytics.changeValue >= 0 ? '#1DCB6C' : '#F75555'), strokeWidth: 2,}],
+                datasets: [{ data: chartData, color: () => (fund.analytics.changeValue >= 0 ? '#1DCB6C' : '#F75555'), strokeWidth: 2, }],
                 legend: ["Net Asset Value"],
               }}
               width={chartWidth}
@@ -120,7 +121,7 @@ const FundDetailDrawer = ({ onFundClose }: { onFundClose: () => void }) => {
                   <Text style={styles.investButtonText}>Invest Now</Text>
                 </Pressable>
               </VStack>
-            : null
+              : null
           }
         </VStack>
       </ScrollView>

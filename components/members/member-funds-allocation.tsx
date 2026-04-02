@@ -4,152 +4,175 @@ import { Surface } from '@/components/ui/surface';
 import { VStack } from '../ui/vstack';
 import { HStack } from '../ui/hstack';
 import { PieChart } from 'react-native-chart-kit';
-import { ACCENT_COLORS, ACCENT_GRADIENT } from '@/constants/theme';
-import { Table, TableBody, TableHeader, TableRow, TableHead, TableData } from '@/components/ui/table';
+import { ACCENT_COLORS } from '@/constants/theme';
 import constants from "@/constants/constants"
+import { formatWithCommas } from '@/utils/util';
 
-const ALLOCATION_GRAPH_COLORS = ["#7dd3fc", "#7df3fc", "#a5b4fc"]
-
-const RISK_LEVEL = 'Moderate';
-const DIVERSIFICATION_SCORE = 82;
-
-const table_header = "min-w-[50%] border-0 border-r border-solid border-outline-200"
+const ALLOCATION_GRAPH_COLORS = ["#003B5C", "#006766", "#8B4513", "#B22222", "#004D40", "#AD1457"];
 
 export default function MemberFundAllocation({ allocations = [], isLoading = false }: { allocations?: any, isLoading?: boolean }) {
-  const ScreenWidth = Dimensions.get("window").width
-  const pieWidth = Math.round(ScreenWidth);
+  const ScreenWidth = Dimensions.get("window").width;
+  const pieWidth = Math.round(ScreenWidth - 32);
+  const chartHeight = 220;
 
+  // Vibrant colors for the chart
   function getColorsBasedIndex(index: number) {
     return ALLOCATION_GRAPH_COLORS[index] || ACCENT_COLORS.finhite_blue;
   }
+
+  // Calculate Total Assets and Total Change %
+  const totalAssetsValue = allocations.reduce((acc: number, item: any) => acc + (item.invested || 0), 0);
+
+  // Aggregate change percentage (weighted average or simple aggregate from data)
+  // For now, calculating a simple change based on the provided individual percentages
+  const avgChangePercent = allocations.length > 0
+    ? (allocations.reduce((acc: number, item: any) => acc + (item.percentageChange || 0), 0) / allocations.length).toFixed(1)
+    : "0.0";
+
   // Prepare data for PieChart
   const pieData = allocations.map((item: any, ind: number) => ({
     name: item.isin,
-    population: item.allocationPercentage,
+    population: item.allocationPercentage || 1, // Ensure non-zero for rendering
     color: getColorsBasedIndex(ind),
     legendFontColor: '#222',
     legendFontSize: 12,
   }));
 
+  if (isLoading) {
+    return (
+      <View style={styles.loadingContainer}>
+        <Text>Loading Allocation...</Text>
+      </View>
+    )
+  }
 
   return (
-    <Surface style={styles.card}>
-      <Text style={styles.header}>Allocation</Text>
-      <VStack className="items-center">
-        {/* Pie Chart */}
-        <PieChart
-          data={pieData}
-          width={pieWidth}
-          height={150}
-          chartConfig={{
-            color: () => '#222',
-            backgroundColor: '#fff',
-            backgroundGradientFrom: '#fff',
-            backgroundGradientTo: '#fff',
-          }}
-          accessor="population"
-          backgroundColor="transparent"
-          paddingLeft={"0"}
-          center={[10, 0]}
-          absolute
-          
-        />
-        {/* Allocation Table */}
+    <VStack space="lg" style={styles.container}>
 
-        <Table className="w-full">
-          <TableHeader>
-            <TableRow>
-              <TableHead className={table_header} style={styles.tableHeaderText}>Fund</TableHead>
-              <TableHead style={styles.tableHeaderText}>Invt.</TableHead>
-              <TableHead style={styles.tableHeaderText}>%</TableHead>
-            </TableRow>
-            <TableBody>
-              {allocations.map((item: any, idx: number) => {
-                let isChangePositive = item.percentageChange >= 0
+      {/* Chart Section */}
+      <Surface style={styles.chartCard}>
+        <VStack space="lg">
+          <VStack space="xs">
+            <Text style={styles.headerTitle}>Portfolio Allocation</Text>
+            <Text style={styles.headerSubtitle}>
+              A strategic overview of your Retirement Goal assets across diversified equity and debt instruments.
+            </Text>
+          </VStack>
+          <View style={styles.chartWrapper}>
+            <PieChart
+              data={pieData}
+              width={pieWidth}
+              height={chartHeight}
+              chartConfig={{
+                color: (opacity = 1) => `rgba(0, 0, 0, ${opacity})`,
+              }}
+              accessor="population"
+              backgroundColor="transparent"
+              paddingLeft="0"
+              center={[pieWidth / 4, 0]} // Center horizontally
+              hasLegend={false}
+              absolute={false}
+            />
+          </View>
+          <VStack space="md">
+            {allocations.map((item: any, idx: number) => {
+              const accentColor = getColorsBasedIndex(idx);
+              return (
+                <Surface key={idx} style={styles.fundCard}>
+                  <HStack space="md" className="items-center">
+                    {/* Accent Marker */}
+                    <View style={[styles.accentBar, { backgroundColor: accentColor }]} />
 
-                return (
-                  <TableRow key={idx}>
-                    <TableData className={"text-sm " + table_header} style={[{color: getColorsBasedIndex(idx), fontWeight: 'bold' }]}>
-                      {item.fund}
-                    </TableData>
-                    <TableData style={styles.assetCell}>{item.invested ?? '-'}</TableData>
-                    <TableData style={[styles.assetCell, { color: isChangePositive ? ACCENT_COLORS.finhite_green : ACCENT_COLORS.finhite_red, fontWeight: 'bold' }]}>{item.percentageChange}%</TableData>
-                  </TableRow>
-                )
-              })}
-            </TableBody>
-          </TableHeader>
-        </Table>
+                    {/* Fund Content */}
+                    <VStack style={{ flex: 1 }} space="xs">
+                      <Text style={styles.fundName}>{item.fund}</Text>
+                      <Text style={styles.fundCategory}>
+                        {item.category && item.subCategory ? `${item.category} · ${item.subCategory}` : "MUTUAL FUND"}
+                      </Text>
+                    </VStack>
 
+                    {/* Fund Values */}
+                    <VStack className="items-end" space="xs">
+                      <Text style={styles.fundValue}>
+                        {constants.CURRENCY_SYMBOL}{formatWithCommas(item.invested)}
+                      </Text>
+                      <Text style={[styles.fundAllocation, { color: accentColor }]}>
+                        {item.allocationPercentage}% Allocation
+                      </Text>
+                      <Text style={[styles.fundAllocation, { color: item.percentageChange > 0 ? ACCENT_COLORS.finhite_green : ACCENT_COLORS.finhite_red }]}>
+                        {item.percentageChange}%
+                      </Text>
+                    </VStack>
+                  </HStack>
+                </Surface>
+              );
+            })}
+          </VStack>
+        </VStack>
+      </Surface>
 
-      </VStack>
-
-      {/* <HStack style={{ marginTop: 16, alignItems: 'center' }}>
-        <Text style={styles.riskLabel}>Risk Level: <Text style={{ fontWeight: 'bold' }}>{RISK_LEVEL}</Text></Text>
-        <View style={{ flex: 1 }} />
-        <Text style={styles.divLabel}>Diversification Score: <Text style={{ fontWeight: 'bold' }}>{DIVERSIFICATION_SCORE}%</Text></Text>
-      </HStack>
-      <View style={styles.divBarBg}>
-        <View style={[styles.divBarFill, { width: `${DIVERSIFICATION_SCORE}%` }]} />
-      </View> */}
-    </Surface>
+    </VStack>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    borderRadius: 18,
+  container: {
+    paddingBottom: 24,
+  },
+  headerTitle: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#00263E', // Deep blueish
+    letterSpacing: -0.5,
+  },
+  headerSubtitle: {
+    fontSize: 14,
+    color: '#666',
+    lineHeight: 20,
+  },
+  chartCard: {
     padding: 14,
   },
-  header: {
-    fontWeight: 'bold',
-    fontSize: 18,
-    color: '#222',
-    marginBottom: 2,
+  chartWrapper: {
+    position: 'relative',
+    height: 220,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
-  tableHeaderText: {
-    flex: 1,
-    fontWeight: '600',
+  fundCard: {
+    borderRadius: 16,
+    padding: 16,
+    backgroundColor: '#F8FAFC', // Very light gray/blue
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+  },
+  accentBar: {
+    width: 4,
+    height: '100%',
+    borderRadius: 2,
+  },
+  fundName: {
     fontSize: 12,
-    color: '#888',
-    textAlign: 'center',
-  },
-  dot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    marginRight: 6,
-  },
-  assetLabel: {
     fontWeight: '600',
-    fontSize: 14,
-    color: '#222',
-    flex: 1,
+    color: '#1E293B',
   },
-  assetCell: {
-    flex: 1,
-    fontSize: 13,
-    color: '#222',
-    textAlign: 'center',
+  fundCategory: {
+    fontSize: 11,
+    color: '#64748B',
+    fontWeight: '500',
+    letterSpacing: 0.3,
   },
-  riskLabel: {
-    fontSize: 13,
-    color: '#666',
+  fundValue: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#1E293B',
   },
-  divLabel: {
-    fontSize: 13,
-    color: '#666',
+  fundAllocation: {
+    fontSize: 12,
+    fontWeight: '600',
   },
-  divBarBg: {
-    height: 8,
-    backgroundColor: '#e0f2fe',
-    borderRadius: 6,
-    marginTop: 8,
-    overflow: 'hidden',
-  },
-  divBarFill: {
-    height: 8,
-    backgroundColor: '#4ade80',
-    borderRadius: 6,
-  },
+  loadingContainer: {
+    padding: 20,
+    alignItems: 'center',
+  }
 });
