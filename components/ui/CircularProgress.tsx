@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
+import { THEME_COLORS } from '@/constants/theme';
 
 interface CircularProgressProps {
   percent: number; // 0-100
@@ -14,12 +15,12 @@ interface CircularProgressProps {
 
 export function CircularProgress({
   percent,
-  text="Complete",
+  text = "Complete",
   size,
   strokeWidth = 6,
-  color = '#fff',
-  bgColor = 'rgba(255,255,255,0.3)',
-  textColor = '#fff',
+  color = THEME_COLORS[500],
+  bgColor = THEME_COLORS[50],
+  textColor = '#1e293b',
 }: CircularProgressProps) {
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
@@ -51,7 +52,7 @@ export function CircularProgress({
           origin={`${size / 2},${size / 2}`}
         />
       </Svg>
-      <View style={[StyleSheet.absoluteFillObject, { justifyContent: "center", alignItems: "center", padding: 16}]}>
+      <View style={[StyleSheet.absoluteFillObject, { justifyContent: "center", alignItems: "center", padding: 16 }]}>
         <Text style={{ color: textColor, fontWeight: 'bold', fontSize: size * 0.22, textAlign: 'center' }}>{percent}%</Text>
         <Text style={{ color: textColor, fontSize: size * 0.12, textAlign: 'center' }}>{text}</Text>
       </View>

@@ -1,335 +1,419 @@
 
 
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, Pressable, TextInput } from 'react-native';
+import { View, Text, StyleSheet, Pressable, TextInput, ScrollView, Platform } from 'react-native';
 import { Surface } from '@/components/ui/surface';
-import { Slider, SliderTrack, SliderFilledTrack, SliderThumb } from '@/components/ui/slider';
 import { VStack } from '@/components/ui/vstack';
 import { HStack } from '@/components/ui/hstack';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { createGoal, fetchLinkableOrders, goalKeys } from '@/api/goals';
+import { useMembersStore } from '@/stores/membersStore';
+import { useMessage } from '@/context/MessageContext';
+import { useRouter } from 'expo-router';
+import DateTimePicker from '@react-native-community/datetimepicker';
+import { FormSkeleton } from '@/components/ui/loader-skeleton';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { Button, ButtonText } from '@/components/ui/button';
+import constants from '@/constants/constants';
+import { Input, InputField } from '@/components/ui/input';
 
 const GOAL_CATEGORIES = [
-	{ key: 'education', label: 'Education', icon: '🎓' },
-	{ key: 'custom1', label: 'Vehicle', icon: '🚗' },
-	{ key: 'gadgets', label: 'Gadgets', icon: '🎮' },
-	{ key: 'custom2', label: 'Custom', icon: '⭐' },
-];
-
-const PERIOD_OPTIONS = [
-	{ key: 'weekly', label: 'Weekly', max: 4, unit: 'Weeks' },
-	{ key: 'monthly', label: 'Monthly', max: 24, unit: 'Months' },
-	{ key: 'quarterly', label: 'Quarterly', max: 4, unit: 'Quarters' },
-	{ key: 'yearly', label: 'Yearly', max: 5, unit: 'Years' },
-];
-
-const INVESTMENT_TYPES = [
-	{ key: 'sip', label: 'SIP Investment' },
-	{ key: 'mf', label: 'Mutual Fund' },
-];
-
-const RISK_OPTIONS = [
-	{ key: 'growth', label: 'Growth' },
-	{ key: 'balanced', label: 'Balanced' },
-	{ key: 'conservative', label: 'Conservative' },
+    { key: 'education', label: 'Education', icon: '🎓' },
+    { key: 'vehicle', label: 'Vehicle', icon: '🚗' },
+    { key: 'home', label: 'Home', icon: '🏠' },
+    { key: 'gadgets', label: 'Gadgets', icon: '🎮' },
+    { key: 'vacation', label: 'Vacation', icon: '🏖️' },
+    { key: 'other', label: 'Other', icon: '⭐' },
 ];
 
 export function AddMemberGoal() {
-	const [step, setStep] = useState(1);
-	const [category, setCategory] = useState('education');
-	const [goalName, setGoalName] = useState('');
-	const [periodType, setPeriodType] = useState('yearly');
-	const [periodValue, setPeriodValue] = useState(2);
-	const [investmentType, setInvestmentType] = useState('sip');
-	const [risk, setRisk] = useState('growth');
+    const [step, setStep] = useState(1);
+    const [category, setCategory] = useState('education');
+    const [goalName, setGoalName] = useState('');
+    const [targetAmount, setTargetAmount] = useState('');
+    const [targetDate, setTargetDate] = useState<Date>(new Date());
+    const [showDatePicker, setShowDatePicker] = useState(false);
+    const [selectedOrderIds, setSelectedOrderIds] = useState<string[]>([]);
 
-	const periodOption = PERIOD_OPTIONS.find(p => p.key === periodType);
-	const periodMax = periodOption ? periodOption.max : 5;
-	const periodUnit = periodOption ? periodOption.unit : 'Years';
+    const currentMember = useMembersStore(s => s.currentMember);
+    const { showMessage } = useMessage();
+    const router = useRouter();
 
-	// Step 1: Select goal category, name, period
-	const Step1 = () => (
-		<Surface style={styles.card}>
-			<VStack space="sm">
-				<Text style={styles.stepLabel}>STEP 1/3</Text>
-				<Text style={styles.title}>Let's Build a Dream!</Text>
-			</VStack>
-			<VStack space="xl" className="pt-2">
-				<Text style={styles.subtitle}>What are you saving for?</Text>
-				<View style={styles.categoryGrid}>
-					{GOAL_CATEGORIES.map(cat => (
-						<Pressable
-							key={cat.key}
-							style={[styles.categoryBtn, category === cat.key && styles.categoryBtnActive]}
-							onPress={() => setCategory(cat.key)}
-						>
-							<Text style={styles.categoryIcon}>{cat.icon}</Text>
-							<Text style={styles.categoryLabel}>{cat.label}</Text>
-						</Pressable>
-					))}
-				</View>
-			</VStack>
-			<VStack space="xl">
-				<TextInput
-					style={styles.input}
-					placeholder="Goal Name"
-					value={goalName}
-					onChangeText={setGoalName}
-				/>
-				<Text style={styles.sectionLabel}>When to neal?</Text>
-				<VStack space="lg">
-					<View style={styles.segmentedMenu}>
-						{PERIOD_OPTIONS.map(opt => (
-							<Pressable
-								key={opt.key}
-								style={[styles.segmentedBtn, periodType === opt.key && styles.segmentedBtnActive]}
-								onPress={() => {
-									setPeriodType(opt.key);
-									setPeriodValue(1);
-								}}
-							>
-								<Text style={[styles.segmentedBtnText, periodType === opt.key && styles.segmentedBtnTextActive]}>{opt.label}</Text>
-							</Pressable>
-						))}
-					</View>
-					<View style={styles.sliderRow}>
-						<Text style={styles.sliderLabel}>{periodValue} {periodUnit}</Text>
-						<View style={{ flex: 1, marginHorizontal: 12 }}>
-							<Slider
-						        minValue={1}
-								maxValue={periodMax}
-								step={1}
-								value={periodValue}
-								onChange={setPeriodValue}
-								size="md"
-						      >
-						        <SliderTrack>
-						          <SliderFilledTrack />
-						        </SliderTrack>
-						        <SliderThumb />
-						    </Slider>
-						</View>
-						<Text style={styles.sliderLabel}>{periodMax} {periodUnit}</Text>
-					</View>
-				</VStack>
-				<Pressable style={styles.nextBtn} onPress={() => setStep(2)}>
-					<Text style={styles.nextBtnText}>Next</Text>
-				</Pressable>
-			</VStack>
-		</Surface>
-	);
+    const { data: linkableOrdersResp, isLoading: isLoadingOrders } = useQuery({
+        queryKey: goalKeys.linkableOrders(currentMember?.id || ''),
+        queryFn: () => fetchLinkableOrders(currentMember?.id || ''),
+        enabled: step === 3 && !!currentMember?.id,
+    });
 
-	// Step 2: Investment type, risk, recommendation
-	const Step2 = () => (
-		<Surface style={styles.card}>
-			<VStack space="md">
-				<Text style={styles.stepLabel}>STEP 2/3</Text>
-				<Text style={styles.title}>Choose Investment Type</Text>
-			</VStack>
-			<VStack className="pt-4" space="md">
-				<View style={styles.segmentedMenu}>
-					{INVESTMENT_TYPES.map(opt => (
-						<Pressable
-							key={opt.key}
-							style={[styles.segmentedBtn, investmentType === opt.key && styles.segmentedBtnActive]}
-							onPress={() => setInvestmentType(opt.key)}
-						>
-							<Text style={[styles.segmentedBtnText, investmentType === opt.key && styles.segmentedBtnTextActive]}>{opt.label}</Text>
-						</Pressable>
-					))}
-				</View>
-				<View style={styles.recommendBox}>
-					<Text style={styles.recommendLabel}>Recommended Monthly SIP: <Text style={styles.recommendValue}>$85</Text></Text>
-					<Text style={styles.recommendSub}>Based on 11%/yr cumulative 6Y+ annual return.</Text>
-				</View>
-			</VStack>
-			<VStack space="md">
-				<Text style={styles.sectionLabel}>Risk Tolerance</Text>
-				<VStack space="lg">
-					<View style={styles.segmentedMenu}>
-						{RISK_OPTIONS.map(opt => (
-							<Pressable
-								key={opt.key}
-								style={[styles.segmentedBtn, risk === opt.key && styles.segmentedBtnActive]}
-								onPress={() => setRisk(opt.key)}
-							>
-								<Text style={[styles.segmentedBtnText, risk === opt.key && styles.segmentedBtnTextActive]}>{opt.label}</Text>
-							</Pressable>
-						))}
-					</View>
-					<HStack className="flex-1 justify-between" space="sm">
-						<Pressable className="w-24" style={styles.backBtn} onPress={() => setStep(1)}>
-							<Text style={styles.backBtnText}>Back</Text>
-						</Pressable>
-						<Pressable className="w-24" style={styles.nextBtn} onPress={() => setStep(3)}>
-							<Text style={styles.nextBtnText}>Next</Text>
-						</Pressable>
-					</HStack>
-				</VStack>
-			</VStack>
-		</Surface>
-	);
+    const createMutation = useMutation({
+        mutationFn: createGoal,
+        onSuccess: () => {
+            showMessage({ type: 'success', message: 'Goal created successfully!' });
+            router.canGoBack() && router.back();
+        },
+        onError: (err: any) => {
+            showMessage({ type: 'error', message: err.message || 'Failed to create goal' });
+        }
+    });
 
-	// Step 3: Confirmation (placeholder)
-	const Step3 = () => (
-		<Surface style={styles.card}>
-			<VStack space="md">
-				<Text style={styles.stepLabel}>STEP 3/3</Text>
-				<Text style={styles.title}>Review & Create Goal</Text>
-				{/* ...summary and create button... */}
-				<Pressable style={styles.nextBtn}>
-					<Text style={styles.nextBtnText}>Create Goal</Text>
-				</Pressable>
-			</VStack>
-		</Surface>
-	);
+    const handleSaveGoal = () => {
+        if (!goalName || !targetAmount) {
+            showMessage({ type: 'error', message: 'Please provide a name and target amount.' });
+            return;
+        }
 
-	return (
-		<View style={{ flex: 1, justifyContent: 'center' }}>
-			{step === 1 && <Step1 />}
-			{step === 2 && <Step2 />}
-			{step === 3 && <Step3 />}
-		</View>
-	);
+        createMutation.mutate({
+            investorId: currentMember?.id,
+            goalName,
+            goalCategory: category,
+            targetAmount: parseFloat(targetAmount.replace(/,/g, '')),
+            targetDate: targetDate.toISOString(),
+            orderIds: selectedOrderIds
+        });
+    };
+
+    const toggleOrderSelection = (id: string) => {
+        if (selectedOrderIds.includes(id)) {
+            setSelectedOrderIds(prev => prev.filter(oid => oid !== id));
+        } else {
+            setSelectedOrderIds(prev => [...prev, id]);
+        }
+    };
+
+    // Step 1: Select goal category
+    const Step1 = () => (
+        <Surface style={styles.card}>
+            <VStack space="sm">
+                <Text style={styles.stepLabel}>1 / 3</Text>
+                <Text style={styles.title}>Let's Build a Dream!</Text>
+            </VStack>
+            <VStack space="xl" className="pt-2">
+                <Text style={styles.subtitle}>What are you saving for?</Text>
+                <View style={styles.categoryGrid}>
+                    {GOAL_CATEGORIES.map(cat => (
+                        <Pressable
+                            key={cat.key}
+                            style={[styles.categoryBtn, category === cat.key && styles.categoryBtnActive]}
+                            onPress={() => setCategory(cat.key)}
+                        >
+                            <Text style={styles.categoryIcon}>{cat.icon}</Text>
+                            <Text style={styles.categoryLabel}>{cat.label}</Text>
+                        </Pressable>
+                    ))}
+                </View>
+            </VStack>
+            <VStack>
+                <Button size="lg" onPress={() => setStep(2)}>
+                    <ButtonText>Next</ButtonText>
+                </Button>
+            </VStack>
+        </Surface>
+    );
+
+    // Step 2: Goal Identity and Targets
+    const Step2 = () => (
+        <Surface style={styles.card}>
+            <VStack space="xl">
+                <HStack space="md" className="items-center">
+                    <View style={styles.numberBubble}>
+                        <Text style={styles.numberBubbleText}>1</Text>
+                    </View>
+                    <Text style={styles.sectionTitle}>Goal Identity</Text>
+                </HStack>
+                <VStack space="sm" className="pl-12">
+                    <Text style={styles.inputLabel}>Goal Name</Text>
+                    <Input style={styles.input}>
+                        <InputField
+                            placeholder="e.g., Home Downpayment"
+                            value={goalName}
+                            onChangeText={setGoalName}
+                        />
+                    </Input>
+                </VStack>
+
+                <HStack space="md" className="items-center mt-4">
+                    <View style={styles.numberBubble}>
+                        <Text style={styles.numberBubbleText}>2</Text>
+                    </View>
+                    <Text style={styles.sectionTitle}>Targets & Timeline</Text>
+                </HStack>
+                <VStack space="lg" className="pl-12">
+                    <VStack space="sm">
+                        <Text style={styles.inputLabel}>Target Amount</Text>
+                        <Input style={styles.input}>
+                            <InputField
+                                placeholder={`${constants.CURRENCY_SYMBOL} 0.00`}
+                                value={targetAmount}
+                                onChangeText={setTargetAmount}
+                                keyboardType="numeric"
+                            />
+                        </Input>
+                    </VStack>
+                    <VStack space="sm">
+                        <Text style={styles.inputLabel}>Target Date</Text>
+                        <Pressable onPress={() => setShowDatePicker(true)} style={styles.inputBox}>
+                            <Text style={styles.inputText}>
+                                {targetDate.toLocaleDateString()}
+                            </Text>
+                            <MaterialCommunityIcons name="calendar-blank" size={20} color="#64748b" />
+                        </Pressable>
+                        {showDatePicker && (
+                            <DateTimePicker
+                                value={targetDate}
+                                mode="date"
+                                display="default"
+                                onChange={(event, selectedDate) => {
+                                    setShowDatePicker(Platform.OS === 'ios');
+                                    if (selectedDate) setTargetDate(selectedDate);
+                                }}
+                            />
+                        )}
+                    </VStack>
+                </VStack>
+
+                <HStack className="mt-6" space="md">
+                    <Button variant="outline" className="flex-1" onPress={() => setStep(1)}>
+                        <ButtonText>Back</ButtonText>
+                    </Button>
+                    <Button className="flex-1" onPress={() => setStep(3)}>
+                        <ButtonText>Next</ButtonText>
+                    </Button>
+                </HStack>
+            </VStack>
+        </Surface>
+    );
+
+    // Step 3: Link Orders
+    const Step3 = () => (
+        <Surface style={styles.card}>
+            <VStack space="xl">
+                <HStack space="md" className="items-center">
+                    <View style={styles.numberBubble}>
+                        <Text style={styles.numberBubbleText}>3</Text>
+                    </View>
+                    <Text style={styles.sectionTitle}>Funding Strategy</Text>
+                </HStack>
+
+                <VStack className="pl-12" space="md">
+                    <Text style={styles.subtitle}>Link your existing successful orders to this goal.</Text>
+
+                    {isLoadingOrders ? (
+                        <FormSkeleton />
+                    ) : linkableOrdersResp?.orders?.length > 0 ? (
+                        <ScrollView style={{ maxHeight: 300 }} showsVerticalScrollIndicator={false}>
+                            {linkableOrdersResp.orders.map((order: any) => {
+                                const isSelected = selectedOrderIds.includes(order.orderId);
+                                const amount = `${constants.CURRENCY_SYMBOL}${parseFloat(order.amount?.toString() || "0").toLocaleString()}`
+                                return (
+                                    <Pressable
+                                        key={order.orderId}
+                                        style={[styles.orderTile, isSelected && styles.orderTileSelected]}
+                                        onPress={() => toggleOrderSelection(order.orderId)}
+                                    >
+                                        <VStack style={{ flex: 1 }}>
+                                            <Text style={styles.orderFundName} numberOfLines={1}>
+                                                {order?.fundName || "Unknown Fund"}
+                                            </Text>
+                                            <Text style={styles.orderAmount}>
+                                                {order.isSIP ? `SIP: ${amount}/${order.sipFrequency}` : amount}
+                                            </Text>
+                                        </VStack>
+                                        <MaterialCommunityIcons
+                                            name={isSelected ? "check-circle" : "circle-outline"}
+                                            size={24}
+                                            color={isSelected ? "#2563eb" : "#cbd5e1"}
+                                        />
+                                    </Pressable>
+                                );
+                            })}
+                        </ScrollView>
+                    ) : (
+                        <View style={styles.emptyState}>
+                            <Text style={styles.emptyStateText}>No unlinked orders available to link.</Text>
+                        </View>
+                    )}
+
+                    <View style={styles.proInsightBox}>
+                        <HStack space="md" className="items-center">
+                            <MaterialCommunityIcons name="lightbulb-on" size={24} color="#2563eb" />
+                            <VStack style={{ flex: 1 }}>
+                                <Text style={styles.proInsightTitle}>Pro Insight</Text>
+                                <Text style={styles.proInsightText}>
+                                    Historically, goals spanning over 5 years benefit from an 80% equity allocation to outpace inflation.
+                                </Text>
+                            </VStack>
+                        </HStack>
+                    </View>
+                </VStack>
+
+                <HStack className="mt-4" space="md">
+                    <Button variant="outline" className="flex-1" onPress={() => setStep(2)}>
+                        <ButtonText>Back</ButtonText>
+                    </Button>
+                    <Button
+                        className="flex-1"
+                        onPress={handleSaveGoal}
+                        isDisabled={createMutation.isPending}
+                    >
+                        <ButtonText>Save Goal</ButtonText>
+                    </Button>
+                </HStack>
+            </VStack>
+        </Surface>
+    );
+
+    return (
+        <ScrollView>
+            {step === 1 && <Step1 />}
+            {step === 2 && <Step2 />}
+            {step === 3 && <Step3 />}
+        </ScrollView>
+    );
 }
 
 const styles = StyleSheet.create({
-	card: {
-		borderRadius: 18,
-		padding: 18,
-		backgroundColor: '#fff',
-	},
-	stepLabel: {
-		fontSize: 13,
-		color: '#666',
-		fontWeight: '600',
-	},
-	title: {
-		fontSize: 20,
-		fontWeight: 'bold',
-		color: '#222',
-	},
-	subtitle: {
-		fontSize: 14,
-		color: '#666',
-	},
-	categoryGrid: {
-		flexDirection: 'row',
-		flexWrap: 'wrap',
-		justifyContent: 'space-between',
-	},
-	categoryBtn: {
-		width: '47%',
-		aspectRatio: 1.2,
-		backgroundColor: '#f1f5f9',
-		borderRadius: 16,
-		alignItems: 'center',
-		justifyContent: 'center',
-		marginBottom: 10,
-		borderWidth: 2,
-		borderColor: 'transparent',
-	},
-	categoryBtnActive: {
-		borderColor: '#2563eb',
-		backgroundColor: '#e0e7ff',
-	},
-	categoryIcon: {
-		fontSize: 32,
-		marginBottom: 6,
-	},
-	categoryLabel: {
-		fontSize: 15,
-		fontWeight: '600',
-		color: '#222',
-	},
-	input: {
-		borderWidth: 1,
-		borderColor: '#e5e7eb',
-		borderRadius: 10,
-		padding: 10,
-		fontSize: 15,
-		backgroundColor: '#f8fafc',
-	},
-	sectionLabel: {
-		fontSize: 14,
-		color: '#222',
-		fontWeight: '600',
-	},
-	segmentedMenu: {
-		flexDirection: 'row',
-		backgroundColor: '#f1f5f9',
-		borderRadius: 16,
-		justifyContent: 'space-between',
-	},
-	segmentedBtn: {
-		flex: 1,
-		paddingVertical: 8,
-		borderRadius: 12,
-		alignItems: 'center',
-		backgroundColor: 'transparent',
-	},
-	segmentedBtnActive: {
-		backgroundColor: '#1e293b',
-	},
-	segmentedBtnText: {
-		color: '#64748b',
-		fontSize: 15,
-		fontWeight: '500',
-	},
-	segmentedBtnTextActive: {
-		color: '#fff',
-		fontWeight: 'bold',
-	},
-	sliderRow: {
-		flexDirection: 'row',
-		alignItems: 'center',
-	},
-	sliderLabel: {
-		fontSize: 14,
-		color: '#222',
-		minWidth: 60,
-		textAlign: 'center',
-	},
-	nextBtn: {
-		backgroundColor: '#2563eb',
-		borderRadius: 24,
-		paddingVertical: 12,
-		alignItems: 'center',
-	},
-	nextBtnText: {
-		color: '#fff',
-		fontSize: 17,
-		fontWeight: 'bold',
-	},
-	recommendBox: {
-		backgroundColor: '#f1f5f9',
-		borderRadius: 14,
-		padding: 12,
-		marginVertical: 10,
-	},
-	recommendLabel: {
-		fontSize: 15,
-		color: '#222',
-		fontWeight: '600',
-	},
-	recommendValue: {
-		color: '#2563eb',
-		fontWeight: 'bold',
-		fontSize: 16,
-	},
-	recommendSub: {
-		fontSize: 12,
-		color: '#64748b',
-		marginTop: 2,
-	},
-	backBtn: {
-		backgroundColor: '#e5e7eb',
-		borderRadius: 24,
-		paddingVertical: 12,
-		paddingHorizontal: 24,
-		alignItems: 'center',
-	},
-	backBtnText: {
-		color: '#222',
-		fontSize: 16,
-		fontWeight: 'bold',
-	},
+    card: {
+        borderRadius: 18,
+        padding: 20,
+        backgroundColor: '#fff',
+    },
+    stepLabel: {
+        fontSize: 13,
+        color: '#64748b',
+        fontWeight: '600',
+    },
+    title: {
+        fontSize: 22,
+        fontWeight: '800',
+        color: '#0f172a',
+    },
+    subtitle: {
+        fontSize: 15,
+        color: '#475569',
+    },
+    categoryGrid: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        justifyContent: 'space-between',
+    },
+    categoryBtn: {
+        width: '47%',
+        aspectRatio: 1.1,
+        backgroundColor: '#f8fafc',
+        borderRadius: 16,
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginBottom: 12,
+        borderWidth: 2,
+        borderColor: 'transparent',
+    },
+    categoryBtnActive: {
+        borderColor: '#3b82f6',
+        backgroundColor: '#eff6ff',
+    },
+    categoryIcon: {
+        fontSize: 34,
+        marginBottom: 8,
+    },
+    categoryLabel: {
+        fontSize: 15,
+        fontWeight: '600',
+        color: '#1e293b',
+    },
+    numberBubble: {
+        width: 32,
+        height: 32,
+        borderRadius: 16,
+        backgroundColor: '#dbeafe',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    numberBubbleText: {
+        color: '#1d4ed8',
+        fontWeight: 'bold',
+        fontSize: 16,
+    },
+    sectionTitle: {
+        fontSize: 18,
+        fontWeight: '700',
+        color: '#0f172a',
+    },
+    inputLabel: {
+        fontSize: 13,
+        color: '#334155',
+        fontWeight: '600',
+    },
+    input: {
+        borderWidth: 1,
+        borderColor: '#e2e8f0',
+        borderRadius: 10,
+        height: 50,
+        fontSize: 15,
+        backgroundColor: '#f8fafc',
+    },
+    inputBox: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        borderWidth: 1,
+        borderColor: '#e2e8f0',
+        borderRadius: 10,
+        padding: 12,
+        backgroundColor: '#f8fafc',
+    },
+    inputText: {
+        fontSize: 15,
+        color: '#0f172a',
+    },
+    orderTile: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        padding: 14,
+        borderWidth: 1,
+        borderColor: '#e2e8f0',
+        borderRadius: 12,
+        marginBottom: 10,
+        backgroundColor: '#fff',
+    },
+    orderTileSelected: {
+        borderColor: '#2563eb',
+        backgroundColor: '#f8fafc',
+    },
+    orderFundName: {
+        fontSize: 14,
+        fontWeight: '600',
+        color: '#1e293b',
+        marginBottom: 4,
+    },
+    orderAmount: {
+        fontSize: 14,
+        color: '#64748b',
+    },
+    emptyState: {
+        padding: 20,
+        backgroundColor: '#f8fafc',
+        borderRadius: 12,
+        alignItems: 'center',
+    },
+    emptyStateText: {
+        color: '#94a3b8',
+        fontSize: 14,
+    },
+    proInsightBox: {
+        backgroundColor: '#eff6ff',
+        borderRadius: 12,
+        padding: 16,
+        marginTop: 10,
+    },
+    proInsightTitle: {
+        fontSize: 14,
+        fontWeight: '700',
+        color: '#1e3a8a',
+        marginBottom: 4,
+    },
+    proInsightText: {
+        fontSize: 13,
+        color: '#1e40af',
+        lineHeight: 18,
+    }
 });

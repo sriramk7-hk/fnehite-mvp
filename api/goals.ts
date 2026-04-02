@@ -1,0 +1,45 @@
+import axios from "@/utils/axios";
+import { AxiosError } from "axios";
+
+export const goalKeys = {
+  all: ['goals'] as const,
+  goalById: (goalId: string) => [...goalKeys.all, goalId] as const,
+  investorGoals: (investorId: string) => [...goalKeys.all, investorId] as const,
+  linkableOrders: (investorId: string) => [...goalKeys.all, 'linkable', investorId] as const,
+};
+
+export const fetchGoals = async (investorId: string) => {
+  try {
+    const response = await axios.api.get(`/goals/get/${investorId}`);
+    return response.data;
+  } catch (error: AxiosError | any) {
+    throw new Error(error.response?.data?.message || 'Failed to fetch goals')
+  }
+}
+
+export const fetchGoalById = async (goalId: string) => {
+  try {
+    const response = await axios.api.get(`/goals/getbyid/${goalId}`);
+    return response.data;
+  } catch (error: AxiosError | any) {
+    throw new Error(error.response?.data?.message || 'Failed to fetch goal')
+  }
+}
+
+export const createGoal = async (goalObj: any) => {
+  try {
+    const response = await axios.api.post(`/goals/create`, goalObj);
+    return response.data;
+  } catch (error: AxiosError | any) {
+    throw new Error(error.response?.data?.message || 'Failed to create goal')
+  }
+}
+
+export const fetchLinkableOrders = async (investorId: string) => {
+  try {
+    const response = await axios.api.get(`/fetch/orders/linkable/${investorId}`);
+    return response.data;
+  } catch (error: AxiosError | any) {
+    throw new Error(error.response?.data?.message || 'Failed to fetch linkable orders')
+  }
+}
