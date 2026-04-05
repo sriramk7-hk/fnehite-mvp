@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { View, FlatList, Dimensions, StyleSheet, NativeSyntheticEvent, NativeScrollEvent, Pressable } from "react-native"
- import { InvestmentCard } from './investment-card';
+import { InvestmentCard } from './investment-card';
 import { ACCENT_COLORS } from '@/constants/theme'
 import { Button, ButtonText } from '@/components/ui/button'
 import { Center } from '@/components/ui/center'
@@ -22,7 +22,7 @@ const ITEM_WIDTH = Math.round(WINDOW_WIDTH - 28);
 const ITEM_HEIGHT = Math.round(WINDOW_HEIGHT * 0.8);
 const SPACING = 16;
 
-export default function PortfolioList({}) {
+export default function PortfolioList({ }) {
     const [activeIndex, setActiveIndex] = useState(0);
     const [selectedBundle, setSelectedBundle] = useState<any | null>(null)
     const [drawerVisible, setDrawerVisible] = useState(false);
@@ -38,11 +38,9 @@ export default function PortfolioList({}) {
 
     const funds = data?.funds || [];
 
-    console.log("Bundled Funds: ", funds)
-
     React.useEffect(() => {
         if (isError) {
-        showMessage({ type: 'error', message: (error as any)?.message || 'Failed to load funds' });
+            showMessage({ type: 'error', message: (error as any)?.message || 'Failed to load funds' });
         }
     }, [isError, error]);
 
@@ -76,59 +74,59 @@ export default function PortfolioList({}) {
         setDrawerVisible(true);
     }
 
-	function handleCloseBundleModal() {
-		setDrawerVisible(false); setTimeout(() => setSelectedBundle(null), 300);
-	}
+    function handleCloseBundleModal() {
+        setDrawerVisible(false); setTimeout(() => setSelectedBundle(null), 300);
+    }
 
     return (
-		<VStack>
-			{
-				isLoading && <FormSkeleton />
-			}
-			<FlatList
-				ref={listRef}
-				data={funds}
-				keyExtractor={(item) => String(item.id)}
-				horizontal
-				showsHorizontalScrollIndicator={false}
-				snapToInterval={ITEM_WIDTH + SPACING}
-				decelerationRate='fast'
-				snapToAlignment='start'
-				onMomentumScrollEnd={onMomentumScrollEnd}
-				renderItem={({ item, index }) => (
-					<View key={index} style={{ width: ITEM_WIDTH, marginRight: SPACING }}>
-						<InvestmentCard item={item} cardWidth={ITEM_WIDTH} cardHeight={ITEM_HEIGHT} />
-					</View>
-				)}
-			/>
-			{renderPagination()}
-			<Center>
-				<Button
-					size="lg"
-					action="primary"
-					style={{ width: ITEM_WIDTH, marginTop: 16, borderRadius: 14, backgroundColor: ACCENT_COLORS.finhite_blue }}
-					onPress={handleNavigateConfirmNavigation}
-				>
-					<ButtonText className="text-white">Select this portfolio</ButtonText>
-				</Button>
-			</Center>
+        <VStack>
+            {
+                isLoading && <FormSkeleton />
+            }
+            <FlatList
+                ref={listRef}
+                data={funds}
+                keyExtractor={(item) => String(item.id)}
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                snapToInterval={ITEM_WIDTH + SPACING}
+                decelerationRate='fast'
+                snapToAlignment='start'
+                onMomentumScrollEnd={onMomentumScrollEnd}
+                renderItem={({ item, index }) => (
+                    <View key={index} style={{ width: ITEM_WIDTH, marginRight: SPACING }}>
+                        <InvestmentCard item={item} cardWidth={ITEM_WIDTH} cardHeight={ITEM_HEIGHT} />
+                    </View>
+                )}
+            />
+            {renderPagination()}
+            <Center>
+                <Button
+                    size="lg"
+                    action="primary"
+                    style={{ width: ITEM_WIDTH, marginTop: 16, borderRadius: 14, backgroundColor: ACCENT_COLORS.finhite_blue }}
+                    onPress={handleNavigateConfirmNavigation}
+                >
+                    <ButtonText className="text-white">Select this portfolio</ButtonText>
+                </Button>
+            </Center>
 
-			<Actionsheet isOpen={drawerVisible} onClose={handleCloseBundleModal}>
-				<ActionsheetBackdrop />
-				<ActionsheetContent>
-					<ActionsheetDragIndicatorWrapper>
-						<ActionsheetDragIndicator />
-					</ActionsheetDragIndicatorWrapper>
+            <Actionsheet isOpen={drawerVisible} onClose={handleCloseBundleModal}>
+                <ActionsheetBackdrop />
+                <ActionsheetContent>
+                    <ActionsheetDragIndicatorWrapper>
+                        <ActionsheetDragIndicator />
+                    </ActionsheetDragIndicatorWrapper>
 
-					{selectedBundle && (
-						<BundleDetailDrawer
-							bundle={selectedBundle}
-							onClose={handleCloseBundleModal}
-						/>
-					)}
-				</ActionsheetContent>
-			</Actionsheet>
-		</VStack>
+                    {selectedBundle && (
+                        <BundleDetailDrawer
+                            bundle={selectedBundle}
+                            onClose={handleCloseBundleModal}
+                        />
+                    )}
+                </ActionsheetContent>
+            </Actionsheet>
+        </VStack>
     )
 }
 

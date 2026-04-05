@@ -5,8 +5,7 @@ import { GRADIENT_BACKGROUND_2 } from "@/constants/images";
 import MemberInfoBadgeContainer from "@/components/members/member-info-badge-container"
 import { MemberGoalsDetail } from "@/components/goals/member-goals-list"
 import { useRouter } from "expo-router";
-import { Fab, FabIcon, FabLabel } from "@/components/ui/fab";
-import { AddIcon } from "@/components/ui/icon";
+import { SectionHeader } from '@/components/ui/section-header';
 
 export default function MemberGoalsList() {
 
@@ -20,15 +19,16 @@ export default function MemberGoalsList() {
     <ImageBackground source={GRADIENT_BACKGROUND_2} className="flex-1" resizeMode="cover">
       <ScreenLayout className="flex-1">
         <MemberInfoBadgeContainer>
-          <VStack space="xl" >
+          <VStack space="lg" >
+            <SectionHeader
+              title="Goals"
+              actionLabel="Add Goal"
+              onAction={handleAddGoal}
+            />
             <MemberGoalsDetail />
           </VStack>
         </MemberInfoBadgeContainer>
       </ScreenLayout>
-      <Fab size="lg" onPress={() => handleAddGoal()} style={styles.fab} placement="bottom right" isHovered={false} isDisabled={false} isPressed={false}>
-        <FabIcon as={AddIcon} />
-        <FabLabel>Add Goal</FabLabel>
-      </Fab>
     </ImageBackground>
   );
 }

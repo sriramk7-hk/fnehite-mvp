@@ -103,7 +103,7 @@ export default function SelectPortfolio() {
   }
 
   const handleNavigateAddGoal = () => {
-    router.push("/(goals)/member-goals-list")
+    router.push("/(goals)/add-member-goals")
   }
 
   const handleNavigateAddMemory = () => {

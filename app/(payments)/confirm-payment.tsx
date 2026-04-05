@@ -17,6 +17,8 @@ export default function ConfirmPage() {
                 orderId={params.orderId as string}
                 transactionId={params.transactionId as string}
                 bundleId={params.bundleId as string ?? null}
+                isRetry={params.isRetry as string}
+                amountProp={params.amount as string}
             />
           </VStack>
       </ScreenLayout>

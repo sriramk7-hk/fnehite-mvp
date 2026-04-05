@@ -14,6 +14,8 @@ import { ThemedText } from '@/components/themed-text';
 import { VStack } from '@/components/ui/vstack';
 import { Divider } from '@/components/ui/divider';
 import constants from '@/constants/constants';
+import { Text } from '../ui/text';
+import { ACCENT_COLORS } from '@/constants/theme';
 
 export type Order = {
   id: string;
@@ -103,7 +105,9 @@ export default function OrderCard({ order, onPress }: Props) {
             </View>
 
             <View style={styles.pill}>
-              <ThemedText type="small">{gainPct.toFixed(2)}%</ThemedText>
+              <Text style={{
+                color: gainPct > 0 ? ACCENT_COLORS.finhite_green : ACCENT_COLORS.finhite_red
+              }}>{gainPct.toFixed(2)}%</Text>
             </View>
           </View>
         </VStack>
@@ -186,7 +190,8 @@ export function PendingOrderCard({ order, onPress }: PendingProps) {
   }
 
   const handleCompletePayment = (ord: any) => {
-
+    setDrawerVisible(false);
+    router.push({ pathname: "/(payments)/confirm-payment", params: { orderId: ord?.orderId, transactionId: ord?.transactionId, investmentType: ord?.investmentType, isRetry: 'true', amount: ord?.amount } })
   }
 
   return (

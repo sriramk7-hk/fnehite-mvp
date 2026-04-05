@@ -5,7 +5,7 @@ import { VStack } from '@/components/ui/vstack';
 import { HStack } from '@/components/ui/hstack';
 import { Actionsheet, ActionsheetBackdrop, ActionsheetContent, ActionsheetDragIndicatorWrapper, ActionsheetDragIndicator } from '@/components/ui/actionsheet';
 import { SIPDetails } from './sip-details';
-import { updateSIPOrderConsent, fundKeys } from '@/api/fund'; 
+import { updateSIPOrderConsent, fundKeys } from '@/api/fund';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useMessage } from '@/context/MessageContext';
 
@@ -14,6 +14,7 @@ export type SIPOrder = {
   isActive: boolean;
   funds: { id: string; name: string; amount: number }[];
   statusText: string;
+  status: string;
   lastInstallmentDate?: string;
   nextInstallmentDate?: string;
   numberOfInstallments: number;
@@ -67,11 +68,11 @@ export default function SIPCard({ sipOrder, onPress }: Props) {
           <VStack space="xs">
             <ThemedText type="defaultSemiBold" style={styles.title}>{sipOrder.funds.map(f => f.name).join(', ')}</ThemedText>
             {sipOrder.isLinkedToGoal && (
-                <HStack space="xs" className="items-center mt-1">
-                    <View style={styles.goalBadge}>
-                        <ThemedText style={styles.goalBadgeText}>Goal: {sipOrder.goalName}</ThemedText>
-                    </View>
-                </HStack>
+              <HStack space="xs" className="items-center mt-1">
+                <View style={styles.goalBadge}>
+                  <ThemedText style={styles.goalBadgeText}>Goal: {sipOrder.goalName}</ThemedText>
+                </View>
+              </HStack>
             )}
           </VStack>
           <View style={styles.row}>

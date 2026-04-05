@@ -32,7 +32,7 @@ const POLLING_M_SEC = 3000
 
 let pollInterval: any;
 
-export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string, transactionId: string, bundleId?: string | null }> = ({ investmentType, orderId, transactionId, bundleId = null }) => {
+export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string, transactionId: string, bundleId?: string | null, isRetry?: string | boolean, amountProp?: string }> = ({ investmentType, orderId, transactionId, bundleId = null, isRetry, amountProp }) => {
   const { showMessage } = useMessage();
   const router = useRouter();
   const [flowOrderId, setFlowOrderId] = useState<string>(orderId)
@@ -198,6 +198,26 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
           setStep('gateway')
           setIsHydrated(true)
           return
+        }
+
+        const isRetryVal = String(isRetry || '').toLowerCase() === 'true';
+        if (isRetryVal && amountProp) {
+          setAmount(amountProp);
+          setStep('processing');
+          setIsConsentUpdated(false);
+
+          await persistFlowState({
+            orderId: effectiveOrderId,
+            transactionId: effectiveTransactionId,
+            investmentType: effectiveInvestmentType,
+            step: 'processing',
+            method,
+            amount: amountProp,
+            loading: false,
+            isConsentUpdated: false,
+          })
+          setIsHydrated(true)
+          return;
         }
 
         const review = await getMFOrderReviewStatus(effectiveOrderId);

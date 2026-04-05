@@ -105,7 +105,7 @@ export function MemberGoalsDetail() {
 				<ListSkeleton />
 			) : goals.length === 0 ? (
 				<NoData message="No Goals Found" />
-			) : goals.map((goal: any) => {
+			) : goals.map((goal: any, index: number) => {
 				const percent = Math.min(100, Math.round((goal.currentAmount / goal.targetAmount) * 100)) || 0;
 
 				// Calculate time left
@@ -122,7 +122,7 @@ export function MemberGoalsDetail() {
 				else timeLeftText = `${diffDays} Days left`;
 
 				return (
-					<Pressable key={goal._id} onPress={() => handleEditGoal(goal.goalId)}>
+					<Pressable key={index} onPress={() => handleEditGoal(goal.goalId)}>
 						<VStack space="md" style={detailStyles.goalCard}>
 							<HStack style={detailStyles.goalCardBody}>
 								<VStack space="sm">

@@ -15,6 +15,7 @@ import constants from '@/constants/constants';
 import { Surface } from '@/components/ui/surface';
 import { ArrowLeft } from 'lucide-react-native';
 import { getR2PublicUrl } from '@/utils/upload';
+import { SectionHeader } from '@/components/ui/section-header';
 
 const getTypeIcon = (type: string) => {
 	switch (type) {
@@ -116,18 +117,14 @@ export function MemoryTimeline({ investorId, goalId }: MemoryTimelineProps) {
 	}
 
 	return (
-		<VStack style={styles.container}>
+		<VStack space="lg" style={styles.container}>
 
 			{/* Header */}
-			<HStack style={styles.headerRow}>
-				<Text style={styles.header}>{goalId ? 'Goal Timeline' : 'Timeline'}</Text>
-				<Pressable style={styles.addBtn} onPress={handleAddMemory}>
-					<HStack space="sm" style={styles.addBtnInner}>
-						<Text style={styles.addBtnIcon}>+</Text>
-						<Text style={styles.addBtnText}>Add Memory</Text>
-					</HStack>
-				</Pressable>
-			</HStack>
+			<SectionHeader
+				title={goalId ? 'Goal Timeline' : 'Timeline'}
+				actionLabel="Add Memory"
+				onAction={handleAddMemory}
+			/>
 
 			{/* Timeline List */}
 			{timeline.length === 0 ? (
@@ -150,40 +147,6 @@ export function MemoryTimeline({ investorId, goalId }: MemoryTimelineProps) {
 const styles = StyleSheet.create({
 	container: {
 		paddingVertical: 8,
-	},
-	headerRow: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		justifyContent: 'space-between',
-		marginBottom: 16,
-		paddingHorizontal: 4,
-	},
-	header: {
-		fontWeight: 'bold',
-		fontSize: 17,
-		color: '#0f172a',
-	},
-	addBtn: {
-		backgroundColor: '#eff6ff',
-		borderRadius: 20,
-		paddingVertical: 8,
-		paddingHorizontal: 14,
-		borderWidth: 1,
-		borderColor: '#bfdbfe',
-	},
-	addBtnInner: {
-		flexDirection: 'row',
-		alignItems: 'center',
-	},
-	addBtnIcon: {
-		fontSize: 18,
-		fontWeight: '700',
-		color: '#1d4ed8',
-	},
-	addBtnText: {
-		fontSize: 14,
-		fontWeight: '600',
-		color: '#1d4ed8',
 	},
 	listContent: {
 		paddingBottom: 16,
