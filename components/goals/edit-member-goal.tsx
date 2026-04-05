@@ -14,6 +14,9 @@ import { Divider } from '@/components/ui/divider';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Button, ButtonText } from '@/components/ui/button';
 import { useMessage } from '@/context/MessageContext';
+import { MemoryTimeline } from '../memories/memory-timeline';
+import MenuSwitch from '@/components/ui/menu-switch';
+import { CONTRIBUTIONS_VIEW, MEMORIES_VIEW, VIEW_MENU } from '@/data/goals';
 
 export function EditMemberGoal() {
     const params = useLocalSearchParams();
@@ -24,6 +27,7 @@ export function EditMemberGoal() {
 
     const [selectedOrderIds, setSelectedOrderIds] = useState<string[]>([]);
     const [initialLinkedIds, setInitialLinkedIds] = useState<string[]>([]);
+    const [viewMenu, setViewMenu] = useState<string>(VIEW_MENU[0].value);
 
     const { data: goalResp, isLoading: isLoadingGoal } = useQuery({
         queryKey: goalKeys.goalById(goalId),
@@ -132,8 +136,14 @@ export function EditMemberGoal() {
                     </VStack>
                 </Surface>
 
+                <MenuSwitch
+                    selectedValue={viewMenu}
+                    onSelect={setViewMenu}
+                    options={VIEW_MENU}
+                />
+
                 {/* Contribution Management Section */}
-                <Surface style={styles.card}>
+                {viewMenu === CONTRIBUTIONS_VIEW && <Surface style={styles.card}>
                     <VStack space="md">
                         <Text style={styles.sectionTitle}>Manage Contributions</Text>
                         <Text style={styles.sectionSubtitle}>Link or unlink investments to adjust goal progress.</Text>
@@ -189,7 +199,8 @@ export function EditMemberGoal() {
                             <ButtonText>{updateMutation.isPending ? 'Updating...' : 'Update Goal Assignments'}</ButtonText>
                         </Button>
                     </VStack>
-                </Surface>
+                </Surface>}
+                {viewMenu === MEMORIES_VIEW && <MemoryTimeline goalId={goalId} />}
             </VStack>
         </ScrollView>
     );

@@ -11,6 +11,7 @@ interface CircularProgressProps {
   color?: string;
   bgColor?: string;
   textColor?: string;
+  noText?: boolean;
 }
 
 export function CircularProgress({
@@ -21,6 +22,7 @@ export function CircularProgress({
   color = THEME_COLORS[500],
   bgColor = THEME_COLORS[50],
   textColor = '#1e293b',
+  noText = false
 }: CircularProgressProps) {
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
@@ -54,7 +56,7 @@ export function CircularProgress({
       </Svg>
       <View style={[StyleSheet.absoluteFillObject, { justifyContent: "center", alignItems: "center", padding: 16 }]}>
         <Text style={{ color: textColor, fontWeight: 'bold', fontSize: size * 0.22, textAlign: 'center' }}>{percent}%</Text>
-        <Text style={{ color: textColor, fontSize: size * 0.12, textAlign: 'center' }}>{text}</Text>
+        {!noText && <Text style={{ color: textColor, fontSize: size * 0.12, textAlign: 'center' }}>{text}</Text>}
       </View>
     </View>
   );

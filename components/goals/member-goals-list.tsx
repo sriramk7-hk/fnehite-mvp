@@ -8,7 +8,7 @@ import constants from "@/constants/constants";
 import { useRouter } from "expo-router";
 import { CircularProgress } from '@/components/ui/CircularProgress';
 import { useQuery } from '@tanstack/react-query';
-import { fetchGoals, goalKeys } from '@/api/goals';
+import { fetchGoals, goalKeys, fetchTotalGoalsForInvestor } from '@/api/goals';
 import { useMembersStore } from '@/stores/membersStore';
 import { ListSkeleton } from '@/components/ui/loader-skeleton';
 import { ProgressBar } from '@/components/ui/progress-bar';
@@ -30,8 +30,8 @@ export function MemberGoalsList() {
 	const currentMember = useMembersStore(s => s.currentMember);
 
 	const { data: goalsResp, isLoading } = useQuery({
-		queryKey: goalKeys.investorGoals(currentMember?.id || ''),
-		queryFn: () => fetchGoals(currentMember?.id || ''),
+		queryKey: goalKeys.investorTotalGoals(currentMember?.id || ''),
+		queryFn: () => fetchTotalGoalsForInvestor(currentMember?.id || ''),
 		enabled: !!currentMember?.id,
 	});
 
@@ -39,31 +39,43 @@ export function MemberGoalsList() {
 		router.push("/(goals)/member-goals-list")
 	};
 
-	const goals = goalsResp?.goals || [];
+	const totalGoals = goalsResp?.totalGoals || 0;
+	const totalGoalAmount = goalsResp?.totalGoalAmount || 0;
+	const totalSavedAmount = goalsResp?.totalSavedAmount || 0;
+
+	const percent = totalGoalAmount > 0
+		? Math.min(100, Math.round((totalSavedAmount / totalGoalAmount) * 100))
+		: 0;
 
 	return (
 		<Surface style={styles.card}>
 			<VStack space="md">
 				<HStack style={styles.headerRow}>
-					<Text style={styles.header}>Goals</Text>
+					<Text style={styles.header}>Goals Overview</Text>
 					<TouchableOpacityLink badge text="View All" onPress={handleViewAllGoals} />
 				</HStack>
 				{isLoading ? (
 					<ListSkeleton />
-				) : goals.slice(0, 1).map((goal: any) => {
-					const percent = Math.min(100, Math.round((goal.currentAmount / goal.targetAmount) * 100)) || 0;
-					return (
-						<HStack className='items-center' key={goal._id}>
-							<HStack className="w-1/2 flex-1 items-center" space="sm">
-								<Text style={styles.goalIcon}>{getCategoryIcon(goal.goalCategory)}</Text>
-								<Text style={styles.goalName}>{goal.goalName}</Text>
+				) : totalGoals === 0 ? (
+					<NoData message="No Goals found." />
+				) : (
+					<HStack className='items-center justify-between'>
+						<VStack space="sm" className="flex-1">
+							<Text style={styles.summaryLabel}>{totalGoals} Active Goal{totalGoals !== 1 ? 's' : ''}</Text>
+							<HStack className="items-end" space="xs">
+								<Text style={styles.summaryAchieved}>
+									{constants.CURRENCY_SYMBOL}{totalSavedAmount.toLocaleString()}
+								</Text>
+								<Text style={styles.summaryTarget}>
+									of {constants.CURRENCY_SYMBOL}{totalGoalAmount.toLocaleString()}
+								</Text>
 							</HStack>
-							<VStack className="w-1/2 items-end" space="sm">
-								<ProgressBar width={100} percent={percent} />
-							</VStack>
-						</HStack>
-					);
-				})}
+						</VStack>
+						<VStack className="items-center justify-center pl-4">
+							<CircularProgress percent={percent} size={60} noText strokeWidth={6} />
+						</VStack>
+					</HStack>
+				)}
 			</VStack>
 		</Surface>
 	);
@@ -142,9 +154,7 @@ export function MemberGoalsDetail() {
 
 const styles = StyleSheet.create({
 	card: {
-		borderRadius: 16,
 		padding: 16,
-		backgroundColor: '#fff',
 	},
 	headerRow: {
 		flexDirection: 'row',
@@ -163,6 +173,21 @@ const styles = StyleSheet.create({
 		fontWeight: '600',
 		fontSize: 15,
 		color: '#1e293b',
+	},
+	summaryLabel: {
+		fontWeight: '600',
+		fontSize: 16,
+		color: '#1e293b',
+	},
+	summaryAchieved: {
+		fontSize: 22,
+		fontWeight: 'bold',
+		color: '#0f172a',
+	},
+	summaryTarget: {
+		color: '#64748b',
+		fontSize: 14,
+		paddingBottom: 4,
 	},
 });
 

@@ -15,7 +15,7 @@ type Props = {
   className?: string;
 };
 
-export default function ProgressNavigation({ className="", step, total, onNext, onBack, nextLabel = 'Next', backLabel = 'Back', allowNextOnLastStep = false }: Props) {
+export default function ProgressNavigation({ className = "", step, total, onNext, onBack, nextLabel = 'Next', backLabel = 'Back', allowNextOnLastStep = false }: Props) {
   const tint = THEME_COLORS[500];
   const disableNext = step >= total && !allowNextOnLastStep;
 
@@ -36,7 +36,7 @@ export default function ProgressNavigation({ className="", step, total, onNext, 
       </View>
 
       <View style={styles.controls}>
-        <TouchableOpacity onPress={onBack} disabled={step <= 1} style={[styles.controlBtn, step <= 1 ? styles.disabled : undefined]}>
+        <TouchableOpacity onPress={onBack} style={[styles.controlBtn]}>
           <Text style={[styles.controlText]}>‹</Text>
           <Text style={[styles.label]}>{backLabel}</Text>
         </TouchableOpacity>

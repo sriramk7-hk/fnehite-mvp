@@ -57,8 +57,6 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
 
   const amountNumber = parseFloat(amount || '0')
 
-  console.log(isConsentUpdated, "CONSENT")
-
   const showLoadingModal = (message: string) => {
     setModalMessage(message)
     setModalLoading(true)
@@ -111,12 +109,16 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
         hideModal()
         clearInterval(pollInterval)
         showMessage({ type: 'error', message: 'Order completion failed' })
+        await clearPersistedFlowState()
+        router.dismissAll()
       }
     },
-    onError: (err: any) => {
+    onError: async (err: any) => {
       hideModal()
       clearInterval(pollInterval)
       showMessage({ type: 'error', message: err.message || 'Order completion failed' })
+      await clearPersistedFlowState()
+      router.dismissAll()
     },
   })
 
@@ -155,9 +157,11 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
       await WebBrowser.openBrowserAsync(paymentResp.tokenUrl)
       showMessage({ type: 'info', message: 'Complete payment in browser. You will be redirected back automatically.' })
     },
-    onError: (err: any) => {
+    onError: async (err: any) => {
       hideModal()
       showMessage({ type: 'error', message: err.message || 'Payment initiation failed' })
+      await clearPersistedFlowState()
+      router.dismissAll()
     },
   })
 
@@ -176,7 +180,6 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
       try {
         const persisted = await storage.getItem<PersistedPaymentState>(PAYMENT_FLOW_STORAGE_KEY)
 
-        console.log(persisted)
         if (persisted?.step && persisted?.method) {
           setFlowOrderId(persisted.orderId || orderId)
           setFlowTransactionId(persisted.transactionId || transactionId)
@@ -198,7 +201,6 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
         }
 
         const review = await getMFOrderReviewStatus(effectiveOrderId);
-        console.log("REVIEW", review?.isReviewCompleted)
         if (!review?.isReviewCompleted) {
           showMessage({ type: 'error', message: 'Order review not completed.' });
           await clearPersistedFlowState()

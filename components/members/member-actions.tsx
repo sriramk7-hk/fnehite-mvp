@@ -11,18 +11,18 @@ import constants from '@/constants/constants'
 const ACTIONS = [
   { key: constants.MEMBER_ACTIONS.ACTION_A, label: 'Add Investment', icon: Plus },
   { key: constants.MEMBER_ACTIONS.ACTION_D, label: 'Add Goals', icon: Goal },
-  { key: constants.MEMBER_ACTIONS.ACTION_B, label: 'Gift Funds to member', icon: Gift },
   { key: constants.MEMBER_ACTIONS.ACTION_C, label: 'Add Memories', icon: ImageIcon },
+  { key: constants.MEMBER_ACTIONS.ACTION_B, label: 'Gift Funds to member', icon: Gift },
 ] as const;
 
 export default function MemberActions({ onAction }: { onAction?: (key: string) => void }) {
   return (
     <HStack space="xs" className="w-full px-2" style={{ justifyContent: 'space-between' }}>
       {ACTIONS.map((action) => (
-        <AnimatedActionButton 
-          key={action.key} 
-          action={action} 
-          onPress={() => onAction?.(action.key)} 
+        <AnimatedActionButton
+          key={action.key}
+          action={action}
+          onPress={() => onAction?.(action.key)}
         />
       ))}
     </HStack>
@@ -67,7 +67,7 @@ function AnimatedActionButton({ action, onPress }: { action: typeof ACTIONS[numb
           </BlurView>
         </Pressable>
       </Animated.View>
-      
+
       <Text numberOfLines={2} className="text-center text-md font-semibold leading-tight px-1">
         {action.label}
       </Text>

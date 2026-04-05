@@ -85,9 +85,9 @@ export default function OrderCard({ order, onPress }: Props) {
           <VStack space="xs">
             <ThemedText type="defaultSemiBold" style={styles.title}>{order.fundName}</ThemedText>
             {order.isLinkedToGoal && (
-                <View style={styles.goalBadge}>
-                    <ThemedText style={styles.goalBadgeText}>Goal: {order.goalName}</ThemedText>
-                </View>
+              <View style={styles.goalBadge}>
+                <ThemedText style={styles.goalBadgeText}>Goal: {order.goalName}</ThemedText>
+              </View>
             )}
           </VStack>
           <Divider />
@@ -136,6 +136,7 @@ export type PendingOrder = {
   isLinkedToGoal?: boolean;
   goalName?: string;
   orders?: any[];
+  isSIPPlanOrder?: boolean;
 };
 
 type PendingProps = {
@@ -184,6 +185,9 @@ export function PendingOrderCard({ order, onPress }: PendingProps) {
     }
   }
 
+  const handleCompletePayment = (ord: any) => {
+
+  }
 
   return (
     <>
@@ -192,9 +196,9 @@ export function PendingOrderCard({ order, onPress }: PendingProps) {
           <VStack space="xs">
             <ThemedText type="defaultSemiBold" style={styles.title}>{order.fundName}</ThemedText>
             {order.isLinkedToGoal && (
-                <View style={styles.goalBadge}>
-                    <ThemedText style={styles.goalBadgeText}>Goal: {order.goalName}</ThemedText>
-                </View>
+              <View style={styles.goalBadge}>
+                <ThemedText style={styles.goalBadgeText}>Goal: {order.goalName}</ThemedText>
+              </View>
             )}
           </VStack>
           <Divider />
@@ -219,7 +223,13 @@ export function PendingOrderCard({ order, onPress }: PendingProps) {
           <ActionsheetDragIndicatorWrapper>
             <ActionsheetDragIndicator />
           </ActionsheetDragIndicatorWrapper>
-          <OrderCardDetails loading={loading} order={order} onCompleteOrder={handleCompleteOrder} onClose={handleClose} />
+          <OrderCardDetails
+            loading={loading}
+            order={order}
+            onCompleteOrder={handleCompleteOrder}
+            onCompletePayment={handleCompletePayment}
+            onClose={handleClose}
+          />
         </ActionsheetContent>
       </Actionsheet>
     </>

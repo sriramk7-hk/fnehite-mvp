@@ -12,17 +12,22 @@ type Props = {
   loading?: boolean;
   onClose: () => void;
   onCompleteOrder?: (order: any) => void;
+  onCompletePayment?: (order: any) => void;
 };
 
 const drawerHeight = Dimensions.get('window').height - 300;
 
-const OrderCardDetails: React.FC<Props> = ({ order, onClose, onCompleteOrder, loading }) => {
+const OrderCardDetails: React.FC<Props> = ({ order, onClose, onCompleteOrder, loading, onCompletePayment }) => {
 
   const isBundleOrder = order?.isBundleOrder;
 
   const handleCompleteOrder = () => {
     onCompleteOrder?.(order);
   };
+
+  const handleCompletePayment = () => {
+    onCompletePayment?.(order)
+  }
 
   return (
     <View style={[styles.container, { height: drawerHeight }]}>
@@ -59,16 +64,24 @@ const OrderCardDetails: React.FC<Props> = ({ order, onClose, onCompleteOrder, lo
               </VStack>
             )}
           </VStack>
-
-          <Button
-            onPress={handleCompleteOrder}
-            disabled={loading}
-            style={styles.completeButton}
-          >
-            <ButtonText style={styles.buttonText}>
-              {loading ? 'Processing...' : 'Complete Order'}
-            </ButtonText>
-          </Button>
+          {
+            order.isPaymentPending && (
+              <Button onPress={handleCompletePayment} disabled={loading} style={styles.completeButton}>
+                <ButtonText style={styles.buttonText}>
+                  {loading ? 'Processing...' : 'Complete Payment'}
+                </ButtonText>
+              </Button>
+            )
+          }
+          {
+            !order?.isSIPPlanOrder && (
+              <Button onPress={handleCompleteOrder} disabled={loading} style={styles.completeButton}>
+                <ButtonText style={styles.buttonText}>
+                  {loading ? 'Processing...' : 'Complete Order'}
+                </ButtonText>
+              </Button>
+            )
+          }
         </VStack>
       </ScrollView>
     </View>

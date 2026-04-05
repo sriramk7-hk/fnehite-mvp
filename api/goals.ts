@@ -5,6 +5,7 @@ export const goalKeys = {
   all: ['goals'] as const,
   goalById: (goalId: string) => [...goalKeys.all, goalId] as const,
   investorGoals: (investorId: string) => [...goalKeys.all, investorId] as const,
+  investorTotalGoals: (investorId: string) => [...goalKeys.all, 'total', investorId] as const,
   linkableOrders: (investorId: string) => [...goalKeys.all, 'linkable', investorId] as const,
   goalUpdateAssignments: (goalId: string) => [...goalKeys.all, 'update', goalId] as const,
 };
@@ -51,5 +52,16 @@ export const fetchLinkableOrders = async (investorId: string) => {
     return response.data;
   } catch (error: AxiosError | any) {
     throw new Error(error.response?.data?.message || 'Failed to fetch linkable orders')
+  }
+}
+
+
+
+export const fetchTotalGoalsForInvestor = async (investorId: string) => {
+  try {
+    const response = await axios.api.get(`/goals/get-total-goals/${investorId}`);
+    return response.data;
+  } catch (error: AxiosError | any) {
+    throw new Error(error.response?.data?.message || 'Failed to fetch total goals')
   }
 }

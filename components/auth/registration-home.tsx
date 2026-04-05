@@ -13,8 +13,11 @@ import RadioList from "@/components/radio-list";
 import { INVESTING_EXPERIENCE_OPTIONS, RISK_TOLERANCE_OPTIONS, INVESTING_TIME_LINE_OPTIONS } from "@/data/registration";
 import { Controller, useForm } from "react-hook-form";
 import { RegisterObj } from "@/types/auth";
+import { Link, LinkText } from "@/components/ui/link";
+import { useRouter } from "expo-router";
 
 export const RegistrationHome = (props: { onSubmit: (data: RegisterObj) => void }) => {
+    const router = useRouter();
 
     const { onSubmit } = props
     const [page, setPage] = useState(1);
@@ -54,7 +57,13 @@ export const RegistrationHome = (props: { onSubmit: (data: RegisterObj) => void 
             handleSubmit(onSubmitForm)();
         }
     };
-    const handleBack = () => setPage((p) => Math.max(1, p - 1));
+    const handleBack = () => {
+        if (page === 1) {
+            router.replace('/(auth)/login');
+        } else {
+            setPage((p) => Math.max(1, p - 1));
+        }
+    };
 
     return (
         <View>
@@ -120,9 +129,9 @@ export const RegistrationHome = (props: { onSubmit: (data: RegisterObj) => void 
                                     )}
                                 />
                             </VStack>
-                    
+
                         </VStack>
-                    
+
                     </VStack>
                 </VStack>}
 
@@ -169,9 +178,9 @@ export const RegistrationHome = (props: { onSubmit: (data: RegisterObj) => void 
                             )}
                         />
                     </VStack>
-                </VStack>}  
+                </VStack>}
 
-                
+
 
                 {page === 3 && <VStack>
                     <ThemedText className="mt-4" type="title" themed>What is your investing experience?</ThemedText>
@@ -185,7 +194,7 @@ export const RegistrationHome = (props: { onSubmit: (data: RegisterObj) => void 
                         />
                     </VStack>
                 </VStack>}
-                
+
 
                 {page === 4 && <VStack>
                     <ThemedText className="mt-4" type="title" themed>How long do you plan to invest these funds?</ThemedText>
@@ -199,7 +208,7 @@ export const RegistrationHome = (props: { onSubmit: (data: RegisterObj) => void 
                         />
                     </VStack>
                 </VStack>}
-                
+
 
                 {page === 5 && <VStack>
                     <ThemedText className="mt-4" type="title" themed>Which best describes your risk tolerance regarding investments?</ThemedText>
@@ -213,8 +222,8 @@ export const RegistrationHome = (props: { onSubmit: (data: RegisterObj) => void 
                         />
                     </VStack>
                 </VStack>}
-                
-                
+
+
                 {page === 6 && <VStack>
                     <ThemedText className="mt-4" type="title" themed>Almost there! Please enter the required details to complete your registration.</ThemedText>
                     <VStack space="lg" className="mt-6">
@@ -254,11 +263,11 @@ export const RegistrationHome = (props: { onSubmit: (data: RegisterObj) => void 
 
                     </VStack>
                 </VStack>}
-                    
+
 
 
                 {/* Bottom navigation */}
-                <ProgressNavigation className="mt-5" step={page} total={totalPages} onNext={handleNext} onBack={handleBack} nextLabel={isLastPage ? "Submit" : "Next"} allowNextOnLastStep />
+                <ProgressNavigation className="mt-5" step={page} total={totalPages} onNext={handleNext} onBack={handleBack} nextLabel={isLastPage ? "Submit" : "Next"} backLabel={page === 1 ? "Back to Login" : "Back"} allowNextOnLastStep />
             </VStack>
         </View>
     )

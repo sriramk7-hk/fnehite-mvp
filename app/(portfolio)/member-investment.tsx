@@ -8,6 +8,7 @@ import MemberTransaction from "@/components/members/member-transactions";
 import MemberTotalAssets from "@/components/members/member-total-assets";
 import MemberActions from "@/components/members/member-actions"
 import { MemberGoalsList } from "@/components/goals/member-goals-list"
+import { MemoryTimelinePreview } from "@/components/memories/memory-timeline-preview"
 import constants from "@/constants/constants"
 import { router } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
@@ -105,6 +106,14 @@ export default function SelectPortfolio() {
     router.push("/(goals)/member-goals-list")
   }
 
+  const handleNavigateAddMemory = () => {
+    router.push("/(memories)/add-memory")
+  }
+
+  const handleNavigateMemoriesTimeline = () => {
+    router.push("/(memories)/memories-timeline")
+  }
+
   const handleAction = (actionType: string) => {
 
     switch (actionType) {
@@ -115,7 +124,7 @@ export default function SelectPortfolio() {
 
         break;
       case constants.MEMBER_ACTIONS.ACTION_C:
-
+        handleNavigateAddMemory();
         break;
       case constants.MEMBER_ACTIONS.ACTION_D:
         handleNavigateAddGoal();
@@ -142,6 +151,7 @@ export default function SelectPortfolio() {
               }
             </VStack>
             <MemberGoalsList />
+            <MemoryTimelinePreview onViewAll={handleNavigateMemoriesTimeline} onAddMemory={handleNavigateAddMemory} />
             <ScrollButtonMenu
               options={MEMBER_PORTFOLIO_PAGE_MENU || []}
               selectedValue={selectedMenu}
