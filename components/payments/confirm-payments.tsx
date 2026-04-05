@@ -1,7 +1,5 @@
-
-
 import React, { useState, useEffect, useMemo, useRef } from 'react'
-import { StyleSheet, View, TouchableOpacity } from 'react-native'
+import { StyleSheet, View, TouchableOpacity, ActivityIndicator } from 'react-native'
 import { PAYMENT_METHODS } from '@/constants/transaction'
 import { ACCENT_COLORS } from '@/constants/theme'
 import { Text } from '@/components/ui/text'
@@ -27,6 +25,7 @@ type PersistedPaymentState = {
   method: string
   amount: string
   loading: boolean
+  isConsentUpdated: boolean
 }
 
 const POLLING_M_SEC = 3000
@@ -43,6 +42,7 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
   const [amount, setAmount] = useState<string>('')
   const [loading, setLoading] = useState(false)
   const [step, setStep] = useState<PaymentFlowStep>('init')
+  const [isConsentUpdated, setIsConsentUpdated] = useState(false)
   const [isHydrated, setIsHydrated] = useState(false)
   const [modalVisible, setModalVisible] = useState(false)
   const [isPolling, setIsPolling] = useState(false);
@@ -57,7 +57,7 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
 
   const amountNumber = parseFloat(amount || '0')
 
-  console.log(orderId, effectiveOrderId)
+  console.log(isConsentUpdated, "CONSENT")
 
   const showLoadingModal = (message: string) => {
     setModalMessage(message)
@@ -125,9 +125,14 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
       if (!effectiveOrderId) {
         throw new Error('Missing order context for payment')
       }
-      showLoadingModal('Updating order consent...')
-      const consentResp = await OrderConsentUpdation({ orderId: effectiveOrderId })
-      if (!consentResp?.status) throw new Error('Consent update failed')
+
+      // Check if consent needs updation
+      if (!isConsentUpdated) {
+        showLoadingModal('Updating order consent...')
+        const consentResp = await OrderConsentUpdation({ orderId: effectiveOrderId })
+        if (!consentResp?.status) throw new Error('Consent update failed')
+        setIsConsentUpdated(true)
+      }
 
       showLoadingModal('Creating payment request...')
       const paymentResp = await CreatePayment({ orderId: effectiveOrderId, transactionId: effectiveTransactionId, paymentMethod: method, investmentType: effectiveInvestmentType })
@@ -144,6 +149,7 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
         method,
         amount,
         loading: false,
+        isConsentUpdated: true,
       })
       hideModal()
       await WebBrowser.openBrowserAsync(paymentResp.tokenUrl)
@@ -179,6 +185,7 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
           setMethod(persisted.method)
           setAmount(persisted.amount || '')
           setLoading(Boolean(persisted.loading))
+          setIsConsentUpdated(Boolean(persisted.isConsentUpdated))
           setIsHydrated(true)
           return
         }
@@ -202,6 +209,8 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
         const reviewedAmount = review.orderDetails?.amount?.toString() || ''
         setAmount(reviewedAmount);
         setStep('processing');
+        setIsConsentUpdated(Boolean(review?.isConsentUpdated));
+
         await persistFlowState({
           orderId: effectiveOrderId,
           transactionId: effectiveTransactionId,
@@ -210,6 +219,7 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
           method,
           amount: reviewedAmount,
           loading: false,
+          isConsentUpdated: Boolean(review?.isConsentUpdated),
         })
         setIsHydrated(true)
       } catch (err: any) {
@@ -234,9 +244,10 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
       method,
       amount,
       loading: loading || initiatePaymentMutation.isPending || finalizeMutation.isPending,
+      isConsentUpdated,
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step, method, amount, isHydrated, loading, initiatePaymentMutation.isPending, finalizeMutation.isPending, effectiveOrderId, effectiveTransactionId, effectiveInvestmentType])
+  }, [step, method, amount, isHydrated, loading, initiatePaymentMutation.isPending, finalizeMutation.isPending, effectiveOrderId, effectiveTransactionId, effectiveInvestmentType, isConsentUpdated])
 
   useEffect(() => {
 

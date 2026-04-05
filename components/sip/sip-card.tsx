@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { VStack } from '@/components/ui/vstack';
+import { HStack } from '@/components/ui/hstack';
 import { Actionsheet, ActionsheetBackdrop, ActionsheetContent, ActionsheetDragIndicatorWrapper, ActionsheetDragIndicator } from '@/components/ui/actionsheet';
 import { SIPDetails } from './sip-details';
 import { updateSIPOrderConsent, fundKeys } from '@/api/fund'; 
@@ -19,6 +20,8 @@ export type SIPOrder = {
   completedInstallments: number;
   isReviewCompleted: boolean;
   placedAt?: string;
+  isLinkedToGoal?: boolean;
+  goalName?: string;
   transactions: { id: string; fundId: string; amount: number; date: string, paymentStatus: string, statusText: string }[];
 };
 
@@ -61,7 +64,16 @@ export default function SIPCard({ sipOrder, onPress }: Props) {
     <>
       <TouchableOpacity onPress={handlePress} activeOpacity={0.8}>
         <VStack space="md" style={styles.card}>
-          <ThemedText type="defaultSemiBold" style={styles.title}>{sipOrder.funds.map(f => f.name).join(', ')}</ThemedText>
+          <VStack space="xs">
+            <ThemedText type="defaultSemiBold" style={styles.title}>{sipOrder.funds.map(f => f.name).join(', ')}</ThemedText>
+            {sipOrder.isLinkedToGoal && (
+                <HStack space="xs" className="items-center mt-1">
+                    <View style={styles.goalBadge}>
+                        <ThemedText style={styles.goalBadgeText}>Goal: {sipOrder.goalName}</ThemedText>
+                    </View>
+                </HStack>
+            )}
+          </VStack>
           <View style={styles.row}>
             <View style={styles.col}>
               <ThemedText type="small" style={styles.label}>Installments</ThemedText>
@@ -109,5 +121,17 @@ const styles = StyleSheet.create({
   label: {
     color: '#6b7280',
     marginBottom: 2,
+  },
+  goalBadge: {
+    backgroundColor: '#f1f5f9',
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 4,
+    alignSelf: 'flex-start',
+  },
+  goalBadgeText: {
+    fontSize: 11,
+    color: '#475569',
+    fontWeight: '600',
   },
 });

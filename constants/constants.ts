@@ -7,11 +7,11 @@ const FEMALE = "female"
 const ALL = "all"
 
 const MEMBER_ACTIONS = {
-	ACTION_A: "add",
-	ACTION_B: "gift",
-	ACTION_C: "memories",
-	ACTION_D: "goal"
-} 
+    ACTION_A: "add",
+    ACTION_B: "gift",
+    ACTION_C: "memories",
+    ACTION_D: "goal"
+}
 
 const MUTUAL_FUNDS_ANALYTICS_TIMELINE = {
     FIVE_YEAR: "5_year",

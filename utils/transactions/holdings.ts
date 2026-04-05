@@ -8,6 +8,8 @@ const TransformHoldingsDataForOrders = (holdingsData: any) => {
     investedAmount: holding.invested || 0,
     currentValue: holding.currentValue || 0,
     gainPercent: holding.percentageChange || 0,
+    isLinkedToGoal: holding.isLinkedToGoal || false,
+    goalName: holding.goalName || "",
     date: holding.lastUpdated || new Date().toISOString()
   }))
 }

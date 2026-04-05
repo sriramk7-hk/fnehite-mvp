@@ -23,6 +23,8 @@ export type Order = {
   currentValue: number;
   date: string; // ISO date
   gainPercent?: number;
+  isLinkedToGoal?: boolean;
+  goalName?: string;
 };
 
 type Props = {
@@ -80,7 +82,14 @@ export default function OrderCard({ order, onPress }: Props) {
     <>
       <TouchableOpacity onPress={handlePress} activeOpacity={0.8}>
         <VStack space="md" style={styles.card}>
-          <ThemedText type="defaultSemiBold" style={styles.title}>{order.fundName}</ThemedText>
+          <VStack space="xs">
+            <ThemedText type="defaultSemiBold" style={styles.title}>{order.fundName}</ThemedText>
+            {order.isLinkedToGoal && (
+                <View style={styles.goalBadge}>
+                    <ThemedText style={styles.goalBadgeText}>Goal: {order.goalName}</ThemedText>
+                </View>
+            )}
+          </VStack>
           <Divider />
           <View style={styles.row}>
             <View style={styles.col}>
@@ -124,6 +133,8 @@ export type PendingOrder = {
   isPending: boolean;
   isPaymentCompleted: boolean;
   investmentType: string;
+  isLinkedToGoal?: boolean;
+  goalName?: string;
   orders?: any[];
 };
 
@@ -178,7 +189,14 @@ export function PendingOrderCard({ order, onPress }: PendingProps) {
     <>
       <TouchableOpacity onPress={handlePress} activeOpacity={0.8}>
         <VStack space="md" style={styles.card}>
-          <ThemedText type="defaultSemiBold" style={styles.title}>{order.fundName}</ThemedText>
+          <VStack space="xs">
+            <ThemedText type="defaultSemiBold" style={styles.title}>{order.fundName}</ThemedText>
+            {order.isLinkedToGoal && (
+                <View style={styles.goalBadge}>
+                    <ThemedText style={styles.goalBadgeText}>Goal: {order.goalName}</ThemedText>
+                </View>
+            )}
+          </VStack>
           <Divider />
           <View style={styles.row}>
 
@@ -241,5 +259,18 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 16,
     marginLeft: 8,
+  },
+  goalBadge: {
+    backgroundColor: '#f1f5f9',
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 4,
+    alignSelf: 'flex-start',
+    marginTop: 4,
+  },
+  goalBadgeText: {
+    fontSize: 11,
+    color: '#475569',
+    fontWeight: '600',
   },
 });

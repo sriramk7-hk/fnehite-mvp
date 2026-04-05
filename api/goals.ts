@@ -6,6 +6,7 @@ export const goalKeys = {
   goalById: (goalId: string) => [...goalKeys.all, goalId] as const,
   investorGoals: (investorId: string) => [...goalKeys.all, investorId] as const,
   linkableOrders: (investorId: string) => [...goalKeys.all, 'linkable', investorId] as const,
+  goalUpdateAssignments: (goalId: string) => [...goalKeys.all, 'update', goalId] as const,
 };
 
 export const fetchGoals = async (investorId: string) => {
@@ -32,6 +33,15 @@ export const createGoal = async (goalObj: any) => {
     return response.data;
   } catch (error: AxiosError | any) {
     throw new Error(error.response?.data?.message || 'Failed to create goal')
+  }
+}
+
+export const updateGoalOrders = async (goalId: string, payload: { linkOrderIds: string[], unlinkOrderIds: string[] }) => {
+  try {
+    const response = await axios.api.patch(`/goals/update-orders/${goalId}`, payload);
+    return response.data;
+  } catch (error: AxiosError | any) {
+    throw new Error(error.response?.data?.message || 'Failed to update goal orders')
   }
 }
 

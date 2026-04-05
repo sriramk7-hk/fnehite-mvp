@@ -1,47 +1,82 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Surface } from "@/components/ui/surface";
-import { View, Text, StyleSheet, Dimensions, ActivityIndicator } from "react-native";
-import { LineChart } from "react-native-chart-kit";
+import { View, Text, StyleSheet, Dimensions, ScrollView, Pressable, Platform, ActivityIndicator } from "react-native";
 import constants from "@/constants/constants";
-import { useQuery } from '@tanstack/react-query';
-import { fetchGoalById, goalKeys } from '@/api/goals';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { fetchGoalById, goalKeys, fetchLinkableOrders, updateGoalOrders } from '@/api/goals';
 import { useMembersStore } from '@/stores/membersStore';
 import { useLocalSearchParams } from 'expo-router';
 import { CircularProgress } from '../ui/CircularProgress';
 import { VStack } from '@/components/ui/vstack';
 import { HStack } from '@/components/ui/hstack';
-import { FormSkeleton } from '@/components/ui/loader-skeleton';
+import { FormSkeleton, ListSkeleton } from '@/components/ui/loader-skeleton';
 import { Divider } from '@/components/ui/divider';
-import { formatDateWithTime } from '@/utils/util';
-
-const chartConfig = {
-    backgroundGradientFrom: "#fff",
-    backgroundGradientTo: "#fff",
-    color: (opacity = 1) => `rgba(37, 99, 235, ${opacity})`,
-    labelColor: (opacity = 1) => `rgba(100, 116, 139, ${opacity})`,
-    propsForDots: {
-        r: "4",
-        strokeWidth: "2",
-        stroke: "#fff",
-    },
-    propsForBackgroundLines: {
-        stroke: "#f1f5f9",
-    },
-};
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { Button, ButtonText } from '@/components/ui/button';
+import { useMessage } from '@/context/MessageContext';
 
 export function EditMemberGoal() {
     const params = useLocalSearchParams();
-    const goalId = params.id as string
+    const goalId = params.id as string;
+    const currentMember = useMembersStore(s => s.currentMember);
+    const { showMessage } = useMessage();
+    const queryClient = useQueryClient();
 
-    console.log(params, goalId)
+    const [selectedOrderIds, setSelectedOrderIds] = useState<string[]>([]);
+    const [initialLinkedIds, setInitialLinkedIds] = useState<string[]>([]);
 
-    const { data: goalsResp, isLoading } = useQuery({
+    const { data: goalResp, isLoading: isLoadingGoal } = useQuery({
         queryKey: goalKeys.goalById(goalId),
         queryFn: () => fetchGoalById(goalId),
         enabled: !!goalId,
     });
 
-    if (isLoading) {
+    const { data: linkableOrdersResp, isLoading: isLoadingLinkable } = useQuery({
+        queryKey: goalKeys.linkableOrders(currentMember?.id || ''),
+        queryFn: () => fetchLinkableOrders(currentMember?.id || ''),
+        enabled: !!currentMember?.id,
+    });
+
+    useEffect(() => {
+        if (goalResp?.goal?.contributions) {
+            const ids = goalResp.goal.contributions.map((c: any) => c.orderId);
+            setInitialLinkedIds(ids);
+            setSelectedOrderIds(ids);
+        }
+    }, [goalResp]);
+
+    const updateMutation = useMutation({
+        mutationFn: (payload: { linkOrderIds: string[], unlinkOrderIds: string[] }) =>
+            updateGoalOrders(goalId, payload),
+        onSuccess: () => {
+            showMessage({ type: 'success', message: 'Contributions updated successfully!' });
+            queryClient.invalidateQueries({ queryKey: goalKeys.goalById(goalId) });
+            queryClient.invalidateQueries({ queryKey: goalKeys.linkableOrders(currentMember?.id || '') });
+        },
+        onError: (err: any) => {
+            showMessage({ type: 'error', message: err.message || 'Failed to update contributions' });
+        }
+    });
+
+    const handleUpdateContributions = () => {
+        const linkOrderIds = selectedOrderIds.filter(id => !initialLinkedIds.includes(id));
+        const unlinkOrderIds = initialLinkedIds.filter(id => !selectedOrderIds.includes(id));
+
+        if (linkOrderIds.length === 0 && unlinkOrderIds.length === 0) {
+            showMessage({ type: 'info', message: 'No changes detected.' });
+            return;
+        }
+
+        updateMutation.mutate({ linkOrderIds, unlinkOrderIds });
+    };
+
+    const toggleSelection = (id: string) => {
+        setSelectedOrderIds(prev =>
+            prev.includes(id) ? prev.filter(oid => oid !== id) : [...prev, id]
+        );
+    };
+
+    if (isLoadingGoal) {
         return (
             <Surface style={styles.card}>
                 <FormSkeleton />
@@ -49,8 +84,7 @@ export function EditMemberGoal() {
         );
     }
 
-    const goal = goalsResp?.goal;
-
+    const goal = goalResp?.goal;
     if (!goal) {
         return (
             <Surface style={styles.card}>
@@ -63,102 +97,101 @@ export function EditMemberGoal() {
     const currentAmount = goal.currentAmount || 0;
     const percent = Math.min(100, Math.round((currentAmount / targetAmount) * 100));
 
-    // Dummy performance chart data for visual fidelity as requested
-    const chartData = {
-        labels: ["Jan", "Feb", "Mar", "Apr", "May"],
-        datasets: [
-            {
-                data: [
-                    currentAmount * 0.5,
-                    currentAmount * 0.65,
-                    currentAmount * 0.8,
-                    currentAmount * 0.9,
-                    currentAmount
-                ],
-                color: () => "#2563eb",
-                strokeWidth: 3,
-            }
-        ],
-    };
+    // Combine currently linked and available orders for a unified selection view
+    const allOptions = [
+        ...(goal.contributions || []).map((c: any) => ({ ...c, isInitiallyLinked: true })),
+        ...(linkableOrdersResp?.orders || []).map((o: any) => ({ ...o, orderId: o.orderId, isInitiallyLinked: false }))
+    ];
 
     return (
-        <VStack space="xl">
-            {/* Goal Progress Section */}
-            <Surface style={styles.card}>
-                <VStack space={"lg"}>
-                    <VStack>
-                        <Text style={styles.title}>{goal.goalName}</Text>
-                        <Text style={styles.subtitle}>Goal Progress</Text>
-                    </VStack>
-                    <Divider />
-                    <HStack className="items-center justify-between mt-6 mb-4 px-2" space="lg">
-                        <VStack className="items-center" space="xs">
-                            <Text style={styles.metricLabel}>Current</Text>
-                            <Text style={styles.metricValuePrimary}>{constants.CURRENCY_SYMBOL}{currentAmount.toLocaleString()}</Text>
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 40 }}>
+            <VStack space="xl">
+                {/* Goal Progress Section */}
+                <Surface style={styles.card}>
+                    <VStack space={"lg"}>
+                        <VStack>
+                            <Text style={styles.title}>{goal.goalName}</Text>
+                            <Text style={styles.subtitle}>Target: {new Date(goal.targetDate).toLocaleDateString()}</Text>
                         </VStack>
-
-                        <View style={styles.progressContainer}>
-                            <CircularProgress percent={percent} size={110} strokeWidth={8} />
-                        </View>
-
-                        <VStack className="items-center" space="xs">
-                            <Text style={styles.metricLabel}>Target</Text>
-                            <Text style={styles.metricValueSecondary}>{constants.CURRENCY_SYMBOL}{targetAmount.toLocaleString()}</Text>
-                        </VStack>
-                    </HStack>
-                    <Divider />
-                    <View style={styles.infoRow}>
-                        <Text style={styles.infoLabel}>Est. Completion</Text>
-                        <Text style={styles.infoValue}>{new Date(goal.targetDate).toLocaleDateString()}</Text>
-                    </View>
-                </VStack>
-            </Surface>
-
-            {/* Performance Chart Section */}
-            <Surface style={styles.card}>
-                <Text style={styles.sectionTitle}>Performance Tracking</Text>
-                <View style={styles.chartWrapper}>
-                    <LineChart
-                        data={chartData}
-                        width={Dimensions.get("window").width - 80}
-                        height={180}
-                        chartConfig={chartConfig}
-                        bezier
-                        style={styles.chart}
-                        withShadow={false}
-                        withInnerLines={true}
-                        withOuterLines={false}
-                        fromZero
-                    />
-                </View>
-            </Surface>
-
-            {/* Funds as Contributions Section */}
-            <Surface style={styles.card}>
-                <Text style={styles.sectionTitle}>Funds as Contributions</Text>
-                {goal.contributions && goal.contributions.length > 0 ? (
-                    goal.contributions.map((contribution: any, index: number) => (
-                        <HStack key={contribution.orderId || index} style={styles.contributionRow}>
-                            <VStack className='w-3/4'>
-                                <Text style={styles.contributionFundName}>
-                                    {contribution.fundName || "Unknown Mutual Fund"}
-                                </Text>
-                                <Text style={styles.contributionDate}>
-                                    {formatDateWithTime(contribution.date)}
-                                </Text>
+                        <Divider />
+                        <HStack className="items-center justify-between mt-6 mb-4 px-2" space="lg">
+                            <VStack className="items-center" space="xs">
+                                <Text style={styles.metricLabel}>Current</Text>
+                                <Text style={styles.metricValuePrimary}>{constants.CURRENCY_SYMBOL}{currentAmount.toLocaleString()}</Text>
                             </VStack>
-                            <VStack className='w-1/4 items-end'>
-                                <Text style={styles.contributionAmount}>
-                                    {constants.CURRENCY_SYMBOL}{parseFloat(contribution.amount?.toString() || "0").toLocaleString()}
-                                </Text>
+
+                            <View style={styles.progressContainer}>
+                                <CircularProgress percent={percent} size={110} strokeWidth={8} />
+                            </View>
+
+                            <VStack className="items-center" space="xs">
+                                <Text style={styles.metricLabel}>Target</Text>
+                                <Text style={styles.metricValueSecondary}>{constants.CURRENCY_SYMBOL}{targetAmount.toLocaleString()}</Text>
                             </VStack>
                         </HStack>
-                    ))
-                ) : (
-                    <Text style={styles.emptyText}>No contributions logged yet.</Text>
-                )}
-            </Surface>
-        </VStack>
+                    </VStack>
+                </Surface>
+
+                {/* Contribution Management Section */}
+                <Surface style={styles.card}>
+                    <VStack space="md">
+                        <Text style={styles.sectionTitle}>Manage Contributions</Text>
+                        <Text style={styles.sectionSubtitle}>Link or unlink investments to adjust goal progress.</Text>
+
+                        {isLoadingLinkable ? (
+                            <ListSkeleton />
+                        ) : (
+                            <VStack space="sm" className="mt-2">
+                                {allOptions.length > 0 ? (
+                                    allOptions.map((order: any) => {
+                                        const isSelected = selectedOrderIds.includes(order.orderId);
+                                        const amount = `${constants.CURRENCY_SYMBOL}${parseFloat(order.amount?.toString() || "0").toLocaleString()}`;
+
+                                        return (
+                                            <Pressable
+                                                key={order.orderId}
+                                                style={[styles.orderTile, isSelected && styles.orderTileSelected]}
+                                                onPress={() => toggleSelection(order.orderId)}
+                                            >
+                                                <VStack style={{ flex: 1 }}>
+                                                    <Text style={styles.orderFundName} numberOfLines={1}>
+                                                        {order.fundName || "Mutual Fund Investment"}
+                                                    </Text>
+                                                    <HStack space="xs" className="items-center">
+                                                        <Text style={styles.orderAmount}>{amount}</Text>
+                                                        {order.isInitiallyLinked && (
+                                                            <View style={styles.linkedBadge}>
+                                                                <Text style={styles.linkedBadgeText}>Linked</Text>
+                                                            </View>
+                                                        )}
+                                                    </HStack>
+                                                </VStack>
+                                                <MaterialCommunityIcons
+                                                    name={isSelected ? "check-circle" : "circle-outline"}
+                                                    size={24}
+                                                    color={isSelected ? "#2563eb" : "#cbd5e1"}
+                                                />
+                                            </Pressable>
+                                        );
+                                    })
+                                ) : (
+                                    <Text style={styles.emptyText}>No linkable orders found.</Text>
+                                )}
+                            </VStack>
+                        )}
+
+                        <Button
+                            className="mt-4"
+                            size="lg"
+                            onPress={handleUpdateContributions}
+                            isDisabled={updateMutation.isPending}
+                        >
+                            <ButtonText>{updateMutation.isPending ? 'Updating...' : 'Update Goal Assignments'}</ButtonText>
+                        </Button>
+                    </VStack>
+                </Surface>
+            </VStack>
+        </ScrollView>
     );
 }
 
@@ -182,7 +215,11 @@ const styles = StyleSheet.create({
         fontSize: 18,
         fontWeight: '700',
         color: '#0f172a',
-        marginBottom: 16,
+    },
+    sectionSubtitle: {
+        fontSize: 13,
+        color: '#64748b',
+        lineHeight: 18,
     },
     progressContainer: {
         position: 'relative',
@@ -204,50 +241,40 @@ const styles = StyleSheet.create({
         fontWeight: '700',
         color: '#0f172a',
     },
-    infoRow: {
+    orderTile: {
         flexDirection: 'row',
-        justifyContent: 'space-between',
         alignItems: 'center',
+        padding: 14,
+        borderWidth: 1,
+        borderColor: '#e2e8f0',
+        borderRadius: 12,
+        backgroundColor: '#fff',
     },
-    infoLabel: {
-        fontSize: 14,
+    orderTileSelected: {
+        borderColor: '#2563eb',
+        backgroundColor: '#f8fafc',
+    },
+    orderFundName: {
+        fontSize: 13,
+        fontWeight: '600',
+        color: '#1e293b',
+        marginBottom: 2,
+    },
+    orderAmount: {
+        fontSize: 13,
         color: '#64748b',
     },
-    infoValue: {
-        fontSize: 15,
+    linkedBadge: {
+        backgroundColor: '#f1f5f9',
+        paddingHorizontal: 6,
+        paddingVertical: 1,
+        borderRadius: 4,
+        marginLeft: 4,
+    },
+    linkedBadgeText: {
+        fontSize: 10,
+        color: '#475569',
         fontWeight: '600',
-        color: '#1e293b',
-    },
-    chartWrapper: {
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    chart: {
-        borderRadius: 12,
-        paddingRight: 10,
-    },
-    contributionRow: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        paddingVertical: 12,
-        borderBottomWidth: 1,
-        borderBottomColor: '#f8fafc',
-    },
-    contributionFundName: {
-        fontSize: 15,
-        fontWeight: '600',
-        color: '#1e293b',
-        marginBottom: 4,
-    },
-    contributionDate: {
-        fontSize: 12,
-        color: '#94a3b8',
-    },
-    contributionAmount: {
-        fontSize: 16,
-        fontWeight: '700',
-        color: '#0f172a',
     },
     emptyText: {
         fontSize: 14,
