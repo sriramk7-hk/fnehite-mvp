@@ -8,11 +8,12 @@ import { SIPDetails } from './sip-details';
 import { updateSIPOrderConsent, fundKeys } from '@/api/fund';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useMessage } from '@/context/MessageContext';
+import { IndividualFundHeader } from '@/components/portfolio/individual-fund-header';
 
 export type SIPOrder = {
   id: string,
   isActive: boolean;
-  funds: { id: string; name: string; amount: number }[];
+  funds: { id: string; name: string; amount: number; logo: string }[];
   statusText: string;
   status: string;
   lastInstallmentDate?: string;
@@ -66,14 +67,9 @@ export default function SIPCard({ sipOrder, onPress }: Props) {
       <TouchableOpacity onPress={handlePress} activeOpacity={0.8}>
         <VStack space="md" style={styles.card}>
           <VStack space="xs">
-            <ThemedText type="defaultSemiBold" style={styles.title}>{sipOrder.funds.map(f => f.name).join(', ')}</ThemedText>
-            {sipOrder.isLinkedToGoal && (
-              <HStack space="xs" className="items-center mt-1">
-                <View style={styles.goalBadge}>
-                  <ThemedText style={styles.goalBadgeText}>Goal: {sipOrder.goalName}</ThemedText>
-                </View>
-              </HStack>
-            )}
+            {sipOrder.funds.map(f => (
+              <IndividualFundHeader titleSize={12} fund={{ name: f.name, amcLogo: f.logo }} />
+            ))}
           </VStack>
           <View style={styles.row}>
             <View style={styles.col}>
@@ -85,6 +81,13 @@ export default function SIPCard({ sipOrder, onPress }: Props) {
               <ThemedText type="defaultSemiBold">{sipOrder.statusText}</ThemedText>
             </View>
           </View>
+          <HStack space={"md"}>
+            {sipOrder.isLinkedToGoal && (
+              <View style={styles.goalBadge}>
+                <ThemedText style={styles.goalBadgeText}>Goal: {sipOrder.goalName}</ThemedText>
+              </View>
+            )}
+          </HStack>
         </VStack>
       </TouchableOpacity>
 

@@ -10,6 +10,7 @@ import { Button, ButtonText } from '@/components/ui/button';
 import { ACCENT_COLORS, THEME_COLORS } from '@/constants/theme';
 import { formatDateWithTime } from '@/utils/util';
 import { LineChart } from 'react-native-chart-kit';
+import { IndividualFundHeader } from '../portfolio/individual-fund-header';
 
 type Props = {
   order: any;
@@ -69,7 +70,7 @@ const SellFundDrawer: React.FC<Props> = ({ order, onClose, onSell }) => {
 
           {/* Header */}
           <VStack space="xs">
-            <Text style={styles.title}>{order?.fundName || 'Sell Fund'}</Text>
+            <IndividualFundHeader fund={{ name: order?.fundName || 'Order Details', amcLogo: order?.logo }} />
             {order?.isLinkedToGoal && (
               <View style={styles.goalBadge}>
                 <Text style={styles.goalBadgeText}>🎯 {order.goalName}</Text>

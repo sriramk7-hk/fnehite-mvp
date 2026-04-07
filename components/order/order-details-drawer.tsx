@@ -8,6 +8,7 @@ import { THEME_COLORS, ACCENT_COLORS, borderColor, backgroundActiveColorTouchabl
 import { HStack } from '@/components/ui/hstack';
 import { formatDateWithTime, getStatusColor, getStatusBg } from '@/utils/util';
 import constants from '@/constants/constants';
+import { IndividualFundHeader } from '../portfolio/individual-fund-header';
 
 type Props = {
   order: any;
@@ -39,7 +40,7 @@ const OrderCardDetails: React.FC<Props> = ({ order, onClose, onCompleteOrder, lo
       >
         <VStack space="lg" style={styles.contentWrapper}>
           <VStack space="xs">
-            <Text style={styles.title}>{order?.fundName || 'Order Details'}</Text>
+            <IndividualFundHeader fund={{ name: order?.fundName || 'Order Details', amcLogo: order?.logo }} />
             {order?.isLinkedToGoal && (
               <View style={styles.goalBadge}>
                 <Text style={styles.goalBadgeText}>🎯 {order.goalName}</Text>

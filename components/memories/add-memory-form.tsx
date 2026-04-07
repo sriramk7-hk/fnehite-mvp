@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet, Pressable, TextInput, ScrollView, Platform, ActivityIndicator } from 'react-native';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
-import DateTimePicker from '@react-native-community/datetimepicker';
 import { Surface } from '@/components/ui/surface';
 import { VStack } from '@/components/ui/vstack';
 import { HStack } from '@/components/ui/hstack';
@@ -18,6 +17,7 @@ import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { MediaPicker } from '@/components/ui/media-picker';
 import { Textarea, TextareaInput } from '@/components/ui/textarea';
+import { NativeDatePicker } from '@/components/native-date-picker';
 
 interface AddMemoryFormProps {
     initialGoalId?: string;
@@ -27,7 +27,6 @@ export function AddMemoryForm({ initialGoalId }: AddMemoryFormProps) {
     const [title, setTitle] = useState('');
     const [description, setDescription] = useState('');
     const [memoryDate, setMemoryDate] = useState<Date>(new Date());
-    const [showDatePicker, setShowDatePicker] = useState(false);
     const [selectedGoalId, setSelectedGoalId] = useState<string | null>(initialGoalId || null);
     const [selectedAsset, setSelectedAsset] = useState<ImagePicker.ImagePickerAsset | null>(null);
     const [uploadProgress, setUploadProgress] = useState(0);
@@ -138,23 +137,10 @@ export function AddMemoryForm({ initialGoalId }: AddMemoryFormProps) {
                     {/* Date */}
                     <VStack space="sm">
                         <Text style={styles.inputLabel}>Date</Text>
-                        <Pressable onPress={() => setShowDatePicker(true)} style={styles.inputBox}>
-                            <Text style={styles.inputText}>
-                                {memoryDate.toLocaleDateString()}
-                            </Text>
-                            <MaterialCommunityIcons name="calendar-blank" size={20} color="#64748b" />
-                        </Pressable>
-                        {showDatePicker && (
-                            <DateTimePicker
-                                value={memoryDate}
-                                mode="date"
-                                display="default"
-                                onChange={(event, selectedDate) => {
-                                    setShowDatePicker(Platform.OS === 'ios');
-                                    if (selectedDate) setMemoryDate(selectedDate);
-                                }}
-                            />
-                        )}
+                        <NativeDatePicker 
+                            value={memoryDate}
+                            onChange={(date) => setMemoryDate(date)}
+                        />
                     </VStack>
 
                     {/* Link to Goal */}

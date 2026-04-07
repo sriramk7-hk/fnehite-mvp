@@ -61,7 +61,7 @@ export default function SelectPortfolio() {
 
   const { data: investmentReturns, isLoading: isInvestmentReturnsLoading, error: investmentReturnsError } = useQuery({
     queryKey: reportKeys.investmentReturns(currentMember?.id),
-    queryFn: () => fetchInvestmentAccountReturns(currentMember?.id)
+    queryFn: () => fetchInvestmentAccountReturns(currentMember?.id),
   })
 
   // if (investmentReturns && investmentReturns.data && updateCurrentMember) {

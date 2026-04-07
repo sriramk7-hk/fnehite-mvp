@@ -16,6 +16,8 @@ import { Divider } from '@/components/ui/divider';
 import constants from '@/constants/constants';
 import { Text } from '../ui/text';
 import { ACCENT_COLORS } from '@/constants/theme';
+import { IndividualFundHeader } from '@/components/portfolio/individual-fund-header';
+import { HStack } from '@/components/ui/hstack';
 
 export type Order = {
   id: string;
@@ -23,6 +25,7 @@ export type Order = {
   isin: string;
   investedAmount: number;
   currentValue: number;
+  logo: string;
   date: string; // ISO date
   gainPercent?: number;
   isLinkedToGoal?: boolean;
@@ -85,12 +88,7 @@ export default function OrderCard({ order, onPress }: Props) {
       <TouchableOpacity onPress={handlePress} activeOpacity={0.8}>
         <VStack space="md" style={styles.card}>
           <VStack space="xs">
-            <ThemedText type="defaultSemiBold" style={styles.title}>{order.fundName}</ThemedText>
-            {order.isLinkedToGoal && (
-              <View style={styles.goalBadge}>
-                <ThemedText style={styles.goalBadgeText}>Goal: {order.goalName}</ThemedText>
-              </View>
-            )}
+            <IndividualFundHeader titleSize={12} fund={{ name: order.fundName, amcLogo: order.logo }} />
           </VStack>
           <Divider />
           <View style={styles.row}>
@@ -104,12 +102,19 @@ export default function OrderCard({ order, onPress }: Props) {
               <ThemedText type="defaultSemiBold" style={styles.value}>{constants.CURRENCY_SYMBOL}{order.currentValue.toLocaleString()}</ThemedText>
             </View>
 
+          </View>
+          <HStack space={"md"}>
             <View style={styles.pill}>
               <Text style={{
                 color: gainPct > 0 ? ACCENT_COLORS.finhite_green : ACCENT_COLORS.finhite_red
               }}>{gainPct.toFixed(2)}%</Text>
             </View>
-          </View>
+            {order.isLinkedToGoal && (
+              <View style={styles.goalBadge}>
+                <ThemedText style={styles.goalBadgeText}>Goal: {order.goalName}</ThemedText>
+              </View>
+            )}
+          </HStack>
         </VStack>
       </TouchableOpacity>
 
@@ -131,6 +136,7 @@ export type PendingOrder = {
   isBundleOrder: boolean;
   fundName: string;
   fundId: string;
+  logo: string;
   amount: number;
   date: string;
   statusText: number;
@@ -199,12 +205,7 @@ export function PendingOrderCard({ order, onPress }: PendingProps) {
       <TouchableOpacity onPress={handlePress} activeOpacity={0.8}>
         <VStack space="md" style={styles.card}>
           <VStack space="xs">
-            <ThemedText type="defaultSemiBold" style={styles.title}>{order.fundName}</ThemedText>
-            {order.isLinkedToGoal && (
-              <View style={styles.goalBadge}>
-                <ThemedText style={styles.goalBadgeText}>Goal: {order.goalName}</ThemedText>
-              </View>
-            )}
+            <IndividualFundHeader titleSize={12} fund={{ name: order.fundName, amcLogo: order.logo }} />
           </VStack>
           <Divider />
           <View style={styles.row}>
@@ -219,6 +220,13 @@ export function PendingOrderCard({ order, onPress }: PendingProps) {
               <ThemedText type="defaultSemiBold" style={styles.value}>{order.statusText}</ThemedText>
             </View>
           </View>
+          <HStack space={"md"}>
+            {order.isLinkedToGoal && (
+              <View style={styles.goalBadge}>
+                <ThemedText style={styles.goalBadgeText}>Goal: {order.goalName}</ThemedText>
+              </View>
+            )}
+          </HStack>
         </VStack>
       </TouchableOpacity>
 
@@ -271,9 +279,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#e5e7eb',
     paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 16,
-    marginLeft: 8,
+    paddingVertical: 2,
+    borderRadius: 4,
   },
   goalBadge: {
     backgroundColor: '#f1f5f9',
@@ -281,7 +288,6 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     borderRadius: 4,
     alignSelf: 'flex-start',
-    marginTop: 4,
   },
   goalBadgeText: {
     fontSize: 11,

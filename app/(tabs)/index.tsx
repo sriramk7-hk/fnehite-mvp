@@ -9,26 +9,28 @@ import { fetchStats, investorKeys } from "@/api/investors";
 import { useQuery } from '@tanstack/react-query';
 
 export default function HomeScreen() {
-  
+
   const { data, isLoading, isError, error } = useQuery({
-		queryKey: investorKeys.stats(),
-		queryFn: fetchStats
-	});
+    queryKey: investorKeys.stats(),
+    queryFn: fetchStats
+  });
 
   return (
     <ImageBackground source={GRADIENT_BACKGROUND_2} className="flex-1" resizeMode="cover">
       <ScrollView className="h-full">
         <ScreenLayout navbarPage={true}>
-            <VStack space="lg">
-              <GreetingsCard />
-              <HomeCard 
-                totalAssets={data?.stats?.totalInvestments || 0}
-                totalMembers={data?.stats?.totalInvestors || 0}
-                fundChanges={data?.stats?.change || 0}
-                percentage={data?.stats?.percentChange || 0}
-              />
-              <MembersListComponent />
-            </VStack>
+          <VStack space="lg">
+            <GreetingsCard />
+            <HomeCard
+              currentValue={data?.stats?.totalCurrentValue || 0}
+              xirr={data?.stats?.totalXirr}
+              totalAssets={data?.stats?.totalInvestments || 0}
+              totalMembers={data?.stats?.totalInvestors || 0}
+              fundChanges={data?.stats?.change || 0}
+              percentage={data?.stats?.percentChange || 0}
+            />
+            <MembersListComponent />
+          </VStack>
         </ScreenLayout>
       </ScrollView>
     </ImageBackground>

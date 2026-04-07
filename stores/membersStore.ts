@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { Member } from '@/data/members';
+import { setInvestorProfileId, removeInvestorProfileId } from '@/utils/axios';
 
 type MembersState = {
   currentMember: Member | null;
@@ -15,7 +16,14 @@ export const useMembersStore = create<MembersState>((set) => ({
   currentMember: null,
   membersList: [],
   
-  setCurrentMember: (m) => set({ currentMember: m }),
+  setCurrentMember: (m) => {
+    if (m?.id) {
+      setInvestorProfileId(m.id);
+    } else {
+      removeInvestorProfileId();
+    }
+    set({ currentMember: m });
+  },
 
   updateCurrentMember: (patch) =>
     set((state) => ({
@@ -27,5 +35,8 @@ export const useMembersStore = create<MembersState>((set) => ({
 
   setMembersList: (list) => set({ membersList: list }),
 
-  clear: () => set({ currentMember: null, membersList: [] }),
+  clear: () => {
+    removeInvestorProfileId();
+    set({ currentMember: null, membersList: [] });
+  },
 }));

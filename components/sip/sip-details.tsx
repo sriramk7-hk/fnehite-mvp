@@ -8,7 +8,7 @@ import { ProgressBar } from '@/components/ui/progress-bar';
 import { ACCENT_COLORS } from '@/constants/theme';
 import constants from '@/constants/constants';
 import { formatDateWithTime, getStatusColor } from '@/utils/util';
-
+import { Image } from '@/components/ui/image';
 import type { SIPOrder } from './sip-card';
 import { Button, ButtonText } from '../ui/button';
 
@@ -49,7 +49,7 @@ const SIPDetails: React.FC<Props> = ({ sipOrder, onClose, onOrderComplete }) => 
               <View key={fund.id || i}>
                 <HStack style={styles.fundRow}>
                   <View style={styles.fundIconWrap}>
-                    <ThemedText style={styles.fundIcon}>{fund.name.charAt(0).toUpperCase()}</ThemedText>
+                    <Image height={50} width={50} resizeMode='center' source={{ uri: fund.logo }} />
                   </View>
                   <View style={styles.fundInfo}>
                     <ThemedText style={styles.fundName} numberOfLines={2}>{fund.name}</ThemedText>
@@ -202,17 +202,12 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   fundIconWrap: {
-    width: 36,
-    height: 36,
+    width: 50,
+    height: 50,
     borderRadius: 10,
     backgroundColor: '#e0f2fe',
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  fundIcon: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#0284c7',
   },
   fundInfo: {
     flex: 1,

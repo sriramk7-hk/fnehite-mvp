@@ -16,6 +16,15 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Button, ButtonText } from '@/components/ui/button';
 import constants from '@/constants/constants';
 import { Input, InputField } from '@/components/ui/input';
+import { useForm, Controller } from 'react-hook-form';
+
+interface GoalFormData {
+    category: string;
+    goalName: string;
+    targetAmount: string;
+    targetDate: Date;
+    orderIds: string[];
+}
 
 const GOAL_CATEGORIES = [
     { key: 'education', label: 'Education', icon: '🎓' },
@@ -28,12 +37,20 @@ const GOAL_CATEGORIES = [
 
 export function AddMemberGoal() {
     const [step, setStep] = useState(1);
-    const [category, setCategory] = useState('education');
-    const [goalName, setGoalName] = useState('');
-    const [targetAmount, setTargetAmount] = useState('');
-    const [targetDate, setTargetDate] = useState<Date>(new Date());
     const [showDatePicker, setShowDatePicker] = useState(false);
-    const [selectedOrderIds, setSelectedOrderIds] = useState<string[]>([]);
+
+    const { control, handleSubmit, setValue, watch } = useForm<GoalFormData>({
+        defaultValues: {
+            category: 'education',
+            goalName: '',
+            targetAmount: '',
+            targetDate: new Date(),
+            orderIds: []
+        }
+    });
+
+    const category = watch('category');
+    const selectedOrderIds = watch('orderIds');
 
     const currentMember = useMembersStore(s => s.currentMember);
     const { showMessage } = useMessage();
@@ -56,29 +73,22 @@ export function AddMemberGoal() {
         }
     });
 
-    const handleSaveGoal = () => {
-        if (!goalName || !targetAmount) {
+    const onSubmit = (data: GoalFormData) => {
+        if (!data.goalName || !data.targetAmount) {
             showMessage({ type: 'error', message: 'Please provide a name and target amount.' });
             return;
         }
 
         createMutation.mutate({
             investorId: currentMember?.id,
-            goalName,
-            goalCategory: category,
-            targetAmount: parseFloat(targetAmount.replace(/,/g, '')),
-            targetDate: targetDate.toISOString(),
-            orderIds: selectedOrderIds
+            goalName: data.goalName,
+            goalCategory: data.category,
+            targetAmount: parseFloat(data.targetAmount.replace(/,/g, '')),
+            targetDate: data.targetDate.toISOString(),
+            orderIds: data.orderIds
         });
     };
 
-    const toggleOrderSelection = (id: string) => {
-        if (selectedOrderIds.includes(id)) {
-            setSelectedOrderIds(prev => prev.filter(oid => oid !== id));
-        } else {
-            setSelectedOrderIds(prev => [...prev, id]);
-        }
-    };
 
     // Step 1: Select goal category
     const Step1 = () => (
@@ -89,18 +99,24 @@ export function AddMemberGoal() {
             </VStack>
             <VStack space="xl" className="pt-2">
                 <Text style={styles.subtitle}>What are you saving for?</Text>
-                <View style={styles.categoryGrid}>
-                    {GOAL_CATEGORIES.map(cat => (
-                        <Pressable
-                            key={cat.key}
-                            style={[styles.categoryBtn, category === cat.key && styles.categoryBtnActive]}
-                            onPress={() => setCategory(cat.key)}
-                        >
-                            <Text style={styles.categoryIcon}>{cat.icon}</Text>
-                            <Text style={styles.categoryLabel}>{cat.label}</Text>
-                        </Pressable>
-                    ))}
-                </View>
+                <Controller
+                    control={control}
+                    name="category"
+                    render={({ field: { onChange, value } }) => (
+                        <View style={styles.categoryGrid}>
+                            {GOAL_CATEGORIES.map(cat => (
+                                <Pressable
+                                    key={cat.key}
+                                    style={[styles.categoryBtn, value === cat.key && styles.categoryBtnActive]}
+                                    onPress={() => onChange(cat.key)}
+                                >
+                                    <Text style={styles.categoryIcon}>{cat.icon}</Text>
+                                    <Text style={styles.categoryLabel}>{cat.label}</Text>
+                                </Pressable>
+                            ))}
+                        </View>
+                    )}
+                />
             </VStack>
             <VStack>
                 <Button size="lg" onPress={() => setStep(2)}>
@@ -122,13 +138,19 @@ export function AddMemberGoal() {
                 </HStack>
                 <VStack space="sm" className="pl-12">
                     <Text style={styles.inputLabel}>Goal Name</Text>
-                    <Input style={styles.input}>
-                        <InputField
-                            placeholder="e.g., Home Downpayment"
-                            value={goalName}
-                            onChangeText={setGoalName}
-                        />
-                    </Input>
+                    <Controller
+                        control={control}
+                        name="goalName"
+                        render={({ field: { onChange, value } }) => (
+                            <Input style={styles.input}>
+                                <InputField
+                                    placeholder="e.g., Home Downpayment"
+                                    value={value}
+                                    onChangeText={onChange}
+                                />
+                            </Input>
+                        )}
+                    />
                 </VStack>
 
                 <HStack space="md" className="items-center mt-4">
@@ -140,34 +162,48 @@ export function AddMemberGoal() {
                 <VStack space="lg" className="pl-12">
                     <VStack space="sm">
                         <Text style={styles.inputLabel}>Target Amount</Text>
-                        <Input style={styles.input}>
-                            <InputField
-                                placeholder={`${constants.CURRENCY_SYMBOL} 0.00`}
-                                value={targetAmount}
-                                onChangeText={setTargetAmount}
-                                keyboardType="numeric"
-                            />
-                        </Input>
+                        <Controller
+                            control={control}
+                            name="targetAmount"
+                            render={({ field: { onChange, value } }) => (
+                                <Input style={styles.input}>
+                                    <InputField
+                                        placeholder={`${constants.CURRENCY_SYMBOL} 0.00`}
+                                        value={value}
+                                        onChangeText={onChange}
+                                        keyboardType="numeric"
+                                    />
+                                </Input>
+                            )}
+                        />
                     </VStack>
                     <VStack space="sm">
                         <Text style={styles.inputLabel}>Target Date</Text>
-                        <Pressable onPress={() => setShowDatePicker(true)} style={styles.inputBox}>
-                            <Text style={styles.inputText}>
-                                {targetDate.toLocaleDateString()}
-                            </Text>
-                            <MaterialCommunityIcons name="calendar-blank" size={20} color="#64748b" />
-                        </Pressable>
-                        {showDatePicker && (
-                            <DateTimePicker
-                                value={targetDate}
-                                mode="date"
-                                display="default"
-                                onChange={(event, selectedDate) => {
-                                    setShowDatePicker(Platform.OS === 'ios');
-                                    if (selectedDate) setTargetDate(selectedDate);
-                                }}
-                            />
-                        )}
+                        <Controller
+                            control={control}
+                            name="targetDate"
+                            render={({ field: { onChange, value } }) => (
+                                <>
+                                    <Pressable onPress={() => setShowDatePicker(true)} style={styles.inputBox}>
+                                        <Text style={styles.inputText}>
+                                            {value.toLocaleDateString()}
+                                        </Text>
+                                        <MaterialCommunityIcons name="calendar-blank" size={20} color="#64748b" />
+                                    </Pressable>
+                                    {showDatePicker && (
+                                        <DateTimePicker
+                                            value={value}
+                                            mode="date"
+                                            display="default"
+                                            onChange={(event, selectedDate) => {
+                                                setShowDatePicker(Platform.OS === 'ios');
+                                                if (selectedDate) onChange(selectedDate);
+                                            }}
+                                        />
+                                    )}
+                                </>
+                            )}
+                        />
                     </VStack>
                 </VStack>
 
@@ -200,33 +236,48 @@ export function AddMemberGoal() {
                     {isLoadingOrders ? (
                         <FormSkeleton />
                     ) : linkableOrdersResp?.orders?.length > 0 ? (
-                        <ScrollView style={{ maxHeight: 300 }} showsVerticalScrollIndicator={false}>
-                            {linkableOrdersResp.orders.map((order: any) => {
-                                const isSelected = selectedOrderIds.includes(order.orderId);
-                                const amount = `${constants.CURRENCY_SYMBOL}${parseFloat(order.amount?.toString() || "0").toLocaleString()}`
-                                return (
-                                    <Pressable
-                                        key={order.orderId}
-                                        style={[styles.orderTile, isSelected && styles.orderTileSelected]}
-                                        onPress={() => toggleOrderSelection(order.orderId)}
-                                    >
-                                        <VStack style={{ flex: 1 }}>
-                                            <Text style={styles.orderFundName} numberOfLines={1}>
-                                                {order?.fundName || "Unknown Fund"}
-                                            </Text>
-                                            <Text style={styles.orderAmount}>
-                                                {order.isSIP ? `SIP: ${amount}/${order.sipFrequency}` : amount}
-                                            </Text>
-                                        </VStack>
-                                        <MaterialCommunityIcons
-                                            name={isSelected ? "check-circle" : "circle-outline"}
-                                            size={24}
-                                            color={isSelected ? "#2563eb" : "#cbd5e1"}
-                                        />
-                                    </Pressable>
-                                );
-                            })}
-                        </ScrollView>
+                        <Controller
+                            control={control}
+                            name="orderIds"
+                            render={({ field: { onChange, value } }) => (
+                                <ScrollView style={{ maxHeight: 300 }} showsVerticalScrollIndicator={false}>
+                                    {linkableOrdersResp.orders.map((order: any) => {
+                                        const isSelected = value.includes(order.orderId);
+                                        const amount = `${constants.CURRENCY_SYMBOL}${parseFloat(order.amount?.toString() || "0").toLocaleString()}`
+                                        
+                                        const toggleOrder = () => {
+                                            if (isSelected) {
+                                                onChange(value.filter((id: string) => id !== order.orderId));
+                                            } else {
+                                                onChange([...value, order.orderId]);
+                                            }
+                                        };
+
+                                        return (
+                                            <Pressable
+                                                key={order.orderId}
+                                                style={[styles.orderTile, isSelected && styles.orderTileSelected]}
+                                                onPress={toggleOrder}
+                                            >
+                                                <VStack style={{ flex: 1 }}>
+                                                    <Text style={styles.orderFundName} numberOfLines={1}>
+                                                        {order?.fundName || "Unknown Fund"}
+                                                    </Text>
+                                                    <Text style={styles.orderAmount}>
+                                                        {order.isSIP ? `SIP: ${amount}/${order.sipFrequency}` : amount}
+                                                    </Text>
+                                                </VStack>
+                                                <MaterialCommunityIcons
+                                                    name={isSelected ? "check-circle" : "circle-outline"}
+                                                    size={24}
+                                                    color={isSelected ? "#2563eb" : "#cbd5e1"}
+                                                />
+                                            </Pressable>
+                                        );
+                                    })}
+                                </ScrollView>
+                            )}
+                        />
                     ) : (
                         <View style={styles.emptyState}>
                             <Text style={styles.emptyStateText}>No unlinked orders available to link.</Text>
@@ -252,7 +303,7 @@ export function AddMemberGoal() {
                     </Button>
                     <Button
                         className="flex-1"
-                        onPress={handleSaveGoal}
+                        onPress={handleSubmit(onSubmit)}
                         isDisabled={createMutation.isPending}
                     >
                         <ButtonText>Save Goal</ButtonText>
