@@ -45,15 +45,17 @@ export function LinkBankAccount() {
       return addBankAccount({ bankaccountObj: payload, investorprofileId: currentMember.id });
     },
     onSuccess(data) {
-      // append to store
-      const bankToAdd = {
+      // Use the returned bank object from the server if available, otherwise fallback to local construction
+      const bankToAdd = data?.bankaccount || {
+        id: data?.bankaccount?._id,
         bankName: bankDetails?.bankName || 'Unknown',
         ifscCode: bankDetails?.ifscCode || ifsc.trim(),
         accountNumber: accountNumber.trim(),
         branchName: bankDetails?.branchName || '',
         primaryAccountHolderName: accountHolderName.trim() || '',
-        isVerified: false, // default to false, can be updated later based on actual verification process
+        isVerified: false,
       };
+
       updateCurrentMember({
         banks: [...(currentMember?.banks || []), bankToAdd],
       });
@@ -96,7 +98,7 @@ export function LinkBankAccount() {
       <VStack space="lg" className="items-center">
         <ThemedText type="title" themed className="text-center">Link a Bank Account</ThemedText>
 
-        
+
         <VStack space="md" className="w-full">
           <ThemedText type="subtitleThin" themed>IFSC Code</ThemedText>
           <ThemedInput placeholder="Enter IFSC Code" value={ifsc} onChangeText={setIfsc} />

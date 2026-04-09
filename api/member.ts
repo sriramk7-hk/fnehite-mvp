@@ -34,11 +34,83 @@ export const addMember = async (memberObj: any) => {
   }
 }
 
-export const editMember = async (id: string, memberObj: Record<string, string>) => {
+export const editMember = async (id: string, memberObj: any) => {
   try {
-    const response = await axios.api.put(`/update/member/${id}`, memberObj);
+    const response = await axios.api.patch(`/update/member/${id}`, memberObj);
     return response.data;
   } catch (error: AxiosError | any) {
     throw new Error(error.response?.data?.message || 'Edit member failed')
   }
 }
+
+export const deleteEmail = async (emailId: string, investorProfileId: string) => {
+  try {
+    const response = await axios.api.delete(`/delete/email/${emailId}`, { data: { investorProfileId } });
+    return response.data;
+  } catch (error: AxiosError | any) {
+    throw new Error(error.response?.data?.message || 'Failed to delete email')
+  }
+}
+
+export const deletePhone = async (phoneId: string, investorProfileId: string) => {
+  try {
+    const response = await axios.api.delete(`/delete/phone/${phoneId}`, { data: { investorProfileId } });
+    return response.data;
+  } catch (error: AxiosError | any) {
+    throw new Error(error.response?.data?.message || 'Failed to delete phone')
+  }
+}
+
+export const addEmail = async (params: { investorProfileId: string; investorProfileIdDb: string; email: string }) => {
+  try {
+    const response = await axios.api.post('/create/email', params);
+    return response.data;
+  } catch (error: AxiosError | any) {
+    throw new Error(error.response?.data?.message || 'Failed to add email');
+  }
+};
+
+export const setPrimaryEmail = async (emailId: string, investorProfileId: string) => {
+  try {
+    const response = await axios.api.patch(`/update/email/primary/${emailId}`, { investorProfileId });
+    return response.data;
+  } catch (error: AxiosError | any) {
+    throw new Error(error.response?.data?.message || 'Failed to set primary email');
+  }
+};
+
+export const addPhone = async (params: { investorProfileId: string; investorProfileIdDb: string; mobileNumber: string }) => {
+  try {
+    const response = await axios.api.post('/create/phone', params);
+    return response.data;
+  } catch (error: AxiosError | any) {
+    throw new Error(error.response?.data?.message || 'Failed to add phone number');
+  }
+};
+
+export const setPrimaryPhone = async (phoneId: string, investorProfileId: string) => {
+  try {
+    const response = await axios.api.patch(`/update/phone/primary/${phoneId}`, { investorProfileId });
+    return response.data;
+  } catch (error: AxiosError | any) {
+    throw new Error(error.response?.data?.message || 'Failed to set primary phone');
+  }
+};
+
+export const requestPhotoUpload = async (params: { memberId: string; fileType: string; fileName: string }) => {
+  try {
+    const response = await axios.api.post('/members/request-photo-upload', params);
+    return response.data;
+  } catch (error: AxiosError | any) {
+    throw new Error(error.response?.data?.message || 'Failed to request photo upload URL');
+  }
+};
+
+export const confirmPhotoUpload = async (params: { memberId: string; mediaId: string; storageKey: string }) => {
+  try {
+    const response = await axios.api.post('/members/confirm-photo-upload', params);
+    return response.data;
+  } catch (error: AxiosError | any) {
+    throw new Error(error.response?.data?.message || 'Failed to confirm photo upload');
+  }
+};

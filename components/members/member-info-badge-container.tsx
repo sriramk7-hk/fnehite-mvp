@@ -12,6 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons, FontAwesome, MaterialCommunityIcons } from '@expo/vector-icons';
 import { HStack } from "@/components/ui/hstack"
 import { useRouter } from 'expo-router';
+import { getR2PublicUrl } from "@/utils/upload";
 
 export const MemberInfoBageContainer = ({ children, noEdit }: { children: React.ReactNode, noEdit?: Boolean }) => {
   const router = useRouter();
@@ -42,12 +43,12 @@ export const MemberInfoBageContainer = ({ children, noEdit }: { children: React.
         {/* CENTER: Avatar & Name */}
         <HStack space="sm" className="items-center">
           {
-            currentMember?.imageUrl ?
-              <Image 
-                source={{ uri: currentMember?.imageUrl || 'https://via.placeholder.com/150' }} 
+            currentMember?.profileImage ?
+              <Image
+                source={{ uri: getR2PublicUrl(currentMember?.profileImage) }}
                 className="w-10 h-10 rounded-full bg-gray-200"
               />
-            : <InitialAvatar size={32} name={currentMember?.name || ""} />
+              : <InitialAvatar size={32} name={currentMember?.name || ""} />
           }
           <View>
             <Text className="text-2xl">
@@ -62,12 +63,12 @@ export const MemberInfoBageContainer = ({ children, noEdit }: { children: React.
             <TouchableOpacity className="p-2 -mr-2" onPress={() => handlNavigateEditMember()}>
               <MaterialCommunityIcons name="pencil-outline" size={22} color="#3b82f6" />
             </TouchableOpacity>
-          : null
+            : null
         }
       </View>
 
       {/* --- SCROLLABLE CONTENT --- */}
-      <ScrollView 
+      <ScrollView
         className="flex-1" showsHorizontalScrollIndicator={false}
         showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: 80, paddingBottom: 20 }}>
         {children}

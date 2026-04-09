@@ -1,6 +1,7 @@
 export interface Member {
   id: string;
   name: string;
+  profileImage: string;
   pan: string;
   dateOfBirth: string;
   isMember: boolean;
@@ -11,6 +12,19 @@ export interface Member {
   change: number;
   percentChange: number;
   xirr: number;
+  emails: Array<{
+    id: string;
+    email: string;
+    isVerified: boolean;
+    isPrimary?: boolean;
+  }>;
+  phones: Array<{
+    id: string;
+    phoneNumber: string;
+    isd: string;
+    isVerified: boolean;
+    isPrimary?: boolean;
+  }>;
   address: {
     addressLine1: string;
     addressLine2?: string;
@@ -21,12 +35,14 @@ export interface Member {
     natureOfAddress?: string;
   } | null;
   banks?: Array<{
+    id: string;
     primaryAccountHolderName: string;
     bankName: string;
     ifscCode: string;
     branchName: string;
     accountNumber: string;
     isVerified: boolean;
+    isPrimary: boolean;
   }>;
   mandates?: Array<{
     id: string;

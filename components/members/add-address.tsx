@@ -13,6 +13,10 @@ import { VStack } from '@/components/ui/vstack';
 import { ThemedText } from '@/components/themed-text';
 import { Surface } from '@/components/ui/surface';
 import { ADDRESS_NATURE } from '@/constants/menu';
+import { deleteAddress } from '@/api/investors';
+import { useQueryClient } from '@tanstack/react-query';
+import { memberKeys } from '@/api/member';
+import { Alert } from 'react-native';
 
 interface AddressFormProps {
   isExist: boolean;
@@ -30,6 +34,8 @@ export const AddressForm: React.FC<AddressFormProps> = ({ isExist, address, inve
   const [states, setStates] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
 
+  const queryClient = useQueryClient();
+
   const mutation = useMutation({
     mutationFn: async (data: any) => {
       const payload = {
@@ -46,16 +52,8 @@ export const AddressForm: React.FC<AddressFormProps> = ({ isExist, address, inve
     },
     onSuccess: (res: any) => {
       showMessage({ type: 'success', message: 'Address created successfully!' });
-      updateCurrentMember((prev: any) => ({ ...prev, address: {
-        addressLine1: res.addressLine1,
-        addressLine2: res.addressLine2,
-        city: res.city,
-        state: res.state,
-        country: res.country,
-        countryCode: res.countryCode,
-        postalCode: res.postalCode,
-        natureOfAddress: res.natureOfAddress,
-      } })); // Update the member's address in the store    
+      queryClient.invalidateQueries({ queryKey: memberKeys.all });
+      updateCurrentMember({ address: res.address });
       reset();
       setLoading(false);
     },
@@ -64,6 +62,30 @@ export const AddressForm: React.FC<AddressFormProps> = ({ isExist, address, inve
       setLoading(false);
     },
   });
+
+  const deleteMutation = useMutation({
+    mutationFn: () => deleteAddress(address?.id, investorProfileId),
+    onSuccess: () => {
+      showMessage({ type: 'success', message: 'Address deleted successfully!' });
+      queryClient.invalidateQueries({ queryKey: memberKeys.all });
+      reset();
+      updateCurrentMember({ address: null });
+    },
+    onError: (err: any) => {
+      showMessage({ type: 'error', message: err?.message || 'Failed to delete address' });
+    }
+  });
+
+  const handleDelete = () => {
+    Alert.alert(
+      "Delete Address",
+      "Are you sure you want to delete this address? You will need to add a new one for communication.",
+      [
+        { text: "Cancel", style: "cancel" },
+        { text: "Delete", style: "destructive", onPress: () => deleteMutation.mutate() }
+      ]
+    );
+  }
 
   const { control, handleSubmit, reset, setValue, getValues } = useForm({
     defaultValues: {
@@ -78,8 +100,6 @@ export const AddressForm: React.FC<AddressFormProps> = ({ isExist, address, inve
     },
   });
 
-
-  console.log("Address Form Errors:", getValues());
 
   useEffect(() => {
     getCountries().then((res) => setCountries(res?.countries || res)).catch(() => setCountries([]));
@@ -103,6 +123,9 @@ export const AddressForm: React.FC<AddressFormProps> = ({ isExist, address, inve
           <ThemedText>Postal Code: {address.postalCode}</ThemedText>
           {address.natureOfAddress ? <ThemedText>Nature: {address.natureOfAddress}</ThemedText> : null}
         </VStack>
+        <Button variant="outline" action="negative" className="mt-4 border-red-200" onPress={handleDelete} isDisabled={deleteMutation.isPending}>
+          <ButtonText className="text-red-600">{deleteMutation.isPending ? "Deleting..." : "Delete Address"}</ButtonText>
+        </Button>
       </Surface>
     );
   }
@@ -121,59 +144,59 @@ export const AddressForm: React.FC<AddressFormProps> = ({ isExist, address, inve
       <VStack space="xl">
         <ThemedText type="subtitle">Add Address</ThemedText>
         <VStack space="md">
-            <Controller
+          <Controller
             control={control}
             name="addressLine1"
             rules={{ required: 'Address Line 1 is required' }}
             render={({ field: { onChange, value }, fieldState: { error } }) => (
-                <Input>
+              <Input>
                 <InputField placeholder="Address Line 1" value={value} onChangeText={onChange} />
-                </Input>
+              </Input>
             )}
-            />
-            <Controller
+          />
+          <Controller
             control={control}
             name="addressLine2"
             render={({ field: { onChange, value } }) => (
-                <Input>
+              <Input>
                 <InputField placeholder="Address Line 2" value={value} onChangeText={onChange} />
-                </Input>
+              </Input>
             )}
-            />
-            <Controller
+          />
+          <Controller
             control={control}
             name="city"
             rules={{ required: 'City is required' }}
             render={({ field: { onChange, value } }) => (
-                <Input>
+              <Input>
                 <InputField placeholder="City" value={value} onChangeText={onChange} />
-                </Input>
+              </Input>
             )}
-            />
-            <Controller
+          />
+          <Controller
             control={control}
             name="state"
             rules={{ required: 'State is required' }}
             render={({ field: { onChange, value } }) => (
-                <Select selectedValue={value} onValueChange={onChange} placeholder="Select State">
-                    <SelectTrigger className={`border rounded px-3 py-2 text-base`}>
-                        <SelectInput placeholder="Select State" />
-                    </SelectTrigger>
-                    <SelectPortal>
-                        <SelectBackdrop />
-                        <SelectContent style={styles.selectStyle}>
-                            <ScrollView>
-                                {states.map((s: any) => (
-                                    <SelectItem key={s.name} label={s.name} value={s.name} />
-                                ))}
-                            </ScrollView>
-                        </SelectContent>
-                    </SelectPortal>
-                
-                </Select>
+              <Select selectedValue={value} onValueChange={onChange} placeholder="Select State">
+                <SelectTrigger className={`border rounded px-3 py-2 text-base`}>
+                  <SelectInput placeholder="Select State" />
+                </SelectTrigger>
+                <SelectPortal>
+                  <SelectBackdrop />
+                  <SelectContent style={styles.selectStyle}>
+                    <ScrollView>
+                      {states.map((s: any) => (
+                        <SelectItem key={s.name} label={s.name} value={s.name} />
+                      ))}
+                    </ScrollView>
+                  </SelectContent>
+                </SelectPortal>
+
+              </Select>
             )}
-            />
-            <Controller
+          />
+          <Controller
             control={control}
             name="country"
             rules={{ required: 'Country is required' }}
@@ -181,12 +204,12 @@ export const AddressForm: React.FC<AddressFormProps> = ({ isExist, address, inve
               <Select
                 selectedValue={value}
                 onValueChange={(selected) => {
-                    onChange(selected);
-                    // Find the selected country and set countryCode
-                    const found = countries.find((c: any) => c.name === selected);
-                    if (found && found.ansiCode) {
-                        setValue('countryCode', found.ansiCode);
-                    }
+                  onChange(selected);
+                  // Find the selected country and set countryCode
+                  const found = countries.find((c: any) => c.name === selected);
+                  if (found && found.ansiCode) {
+                    setValue('countryCode', found.ansiCode);
+                  }
                 }}
                 placeholder="Select Country"
               >
@@ -205,49 +228,49 @@ export const AddressForm: React.FC<AddressFormProps> = ({ isExist, address, inve
                 </SelectPortal>
               </Select>
             )}
-            />
-            <Controller
+          />
+          <Controller
             control={control}
             name="countryCode"
             rules={{ required: 'Country Code is required' }}
             render={({ field: { onChange, value } }) => (
-                <Input>
-                    <InputField readOnly placeholder="Country Code" value={value} onChangeText={onChange} />
-                </Input>
+              <Input>
+                <InputField readOnly placeholder="Country Code" value={value} onChangeText={onChange} />
+              </Input>
             )}
-            />
-            <Controller
+          />
+          <Controller
             control={control}
             name="postalCode"
             rules={{ required: 'Postal Code is required' }}
             render={({ field: { onChange, value } }) => (
-                <Input>
+              <Input>
                 <InputField placeholder="Postal Code" value={value} onChangeText={onChange} />
-                </Input>
+              </Input>
             )}
-            />
-            <Controller
+          />
+          <Controller
             control={control}
             name="natureOfAddress"
             render={({ field: { onChange, value } }) => (
-                <Select selectedValue={value} onValueChange={onChange} placeholder="Nature of Address">
-                    <SelectTrigger className={`border rounded px-3 py-2 text-base`}>
-                        <SelectInput placeholder="Nature of Address" />
-                    </SelectTrigger>
-                    <SelectPortal>
-                        <SelectBackdrop />
-                        <SelectContent>
-                            {ADDRESS_NATURE.map((a: any) => (
-                                <SelectItem key={a.value} label={a.name} value={a.value} />
-                            ))}
-                        </SelectContent>
-                    </SelectPortal>
-                </Select>
+              <Select selectedValue={value} onValueChange={onChange} placeholder="Nature of Address">
+                <SelectTrigger className={`border rounded px-3 py-2 text-base`}>
+                  <SelectInput placeholder="Nature of Address" />
+                </SelectTrigger>
+                <SelectPortal>
+                  <SelectBackdrop />
+                  <SelectContent>
+                    {ADDRESS_NATURE.map((a: any) => (
+                      <SelectItem key={a.value} label={a.name} value={a.value} />
+                    ))}
+                  </SelectContent>
+                </SelectPortal>
+              </Select>
             )}
-            />
-            <Button onPress={() => handleAddressSubmit()} disabled={loading}>
+          />
+          <Button onPress={() => handleAddressSubmit()} disabled={loading}>
             <ButtonText>{loading ? 'Saving...' : 'Save Address'}</ButtonText>
-            </Button>
+          </Button>
         </VStack>
       </VStack>
     </Surface>
@@ -258,5 +281,5 @@ const styles = StyleSheet.create({
   card: {
     padding: 16,
   },
-  selectStyle:{ maxHeight: selectWindowHeight, overflowY: 'scroll', width: '100%' },
+  selectStyle: { maxHeight: selectWindowHeight, overflowY: 'scroll', width: '100%' },
 });

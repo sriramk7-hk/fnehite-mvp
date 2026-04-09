@@ -13,11 +13,12 @@ import { View, StyleSheet } from 'react-native';
 import { Svg, Path } from 'react-native-svg';
 import constants from "@/constants/constants"
 import { Ionicons } from '@expo/vector-icons';
+import { getR2PublicUrl } from "@/utils/upload";
 
 interface MemberTileProps {
   id: string;
   name: string;
-  imageUrl?: string;
+  profileImage?: string;
   age?: number;
   investedAmount?: string | number;
   isMember?: boolean;
@@ -25,23 +26,22 @@ interface MemberTileProps {
   onPress: () => void;
 }
 
-export const MemberTile = ({ name, imageUrl, age, investedAmount = 0, change = 0, onPress }: MemberTileProps) => {
+export const MemberTile = ({ name, profileImage, age, investedAmount = 0, change = 0, onPress }: MemberTileProps) => {
   const positive = change >= 0;
   const changeText = `${positive ? '+' : ''}${change}%`;
-
   return (
     <Pressable onPress={onPress} className="flex-1">
       <Surface className="rounded-2xl overflow-hidden">
         <LinearGradient
           colors={[positive ? '#e6ffef' : '#fff1f2', '#ffffff']}
-          start={[0,0]}
-          end={[1,1]}
+          start={[0, 0]}
+          end={[1, 1]}
           style={styles.gradient}
         >
           <HStack className="justify-between items-start">
             <HStack className="items-center gap-3">
-              {imageUrl ? (
-                <Image source={{ uri: imageUrl }} size={72} className="rounded-full" alt={name} />
+              {profileImage ? (
+                <Image source={{ uri: getR2PublicUrl(profileImage) }} size="sm1" className="rounded-full" alt={name} />
               ) : (
                 <InitialAvatar size={42} name={name || ""} />
               )}

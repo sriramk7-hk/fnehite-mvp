@@ -10,6 +10,7 @@ const imageStyle = tva({
     size: {
       '2xs': 'h-6 w-6',
       'xs': 'h-10 w-10',
+      'sm1': 'h-12 w-12',
       'sm': 'h-16 w-16',
       'md': 'h-20 w-20',
       'lg': 'h-24 w-24',
