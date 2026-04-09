@@ -5,6 +5,7 @@ export const goalKeys = {
   all: ['goals'] as const,
   goalById: (goalId: string) => [...goalKeys.all, goalId] as const,
   investorGoals: (investorId: string) => [...goalKeys.all, investorId] as const,
+  investorAchievedGoals: (investorId: string) => [...goalKeys.all, 'achieved', investorId] as const,
   investorTotalGoals: (investorId: string) => [...goalKeys.all, 'total', investorId] as const,
   linkableOrders: (investorId: string) => [...goalKeys.all, 'linkable', investorId] as const,
   goalUpdateAssignments: (goalId: string) => [...goalKeys.all, 'update', goalId] as const,
@@ -63,5 +64,23 @@ export const fetchTotalGoalsForInvestor = async (investorId: string) => {
     return response.data;
   } catch (error: AxiosError | any) {
     throw new Error(error.response?.data?.message || 'Failed to fetch total goals')
+  }
+}
+
+export const updateGoalTargetDate = async (goalId: string, targetDate: string) => {
+  try {
+    const response = await axios.api.patch(`/goals/update-target-date/${goalId}`, { targetDate });
+    return response.data;
+  } catch (error: AxiosError | any) {
+    throw new Error(error.response?.data?.message || 'Failed to update goal target date')
+  }
+}
+
+export const fetchAchievedGoals = async (investorId: string) => {
+  try {
+    const response = await axios.api.get(`/goals/get-achieved/${investorId}`);
+    return response.data;
+  } catch (error: AxiosError | any) {
+    throw new Error(error.response?.data?.message || 'Failed to fetch achieved goals')
   }
 }

@@ -11,3 +11,8 @@ export const VIEW_MENU = [
         value: MEMORIES_VIEW
     }
 ]
+
+export const GOAL_TABS = [
+    { label: 'Active', value: 'active' },
+    { label: 'Achieved', value: 'achieved' }
+]
