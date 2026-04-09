@@ -84,3 +84,12 @@ export const fetchAchievedGoals = async (investorId: string) => {
     throw new Error(error.response?.data?.message || 'Failed to fetch achieved goals')
   }
 }
+
+export const cancelGoal = async (goalId: string) => {
+  try {
+    const response = await axios.api.patch(`/goals/cancel/${goalId}`);
+    return response.data;
+  } catch (error: AxiosError | any) {
+    throw new Error(error.response?.data?.message || 'Failed to cancel goal')
+  }
+}

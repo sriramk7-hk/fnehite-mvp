@@ -8,7 +8,7 @@ import constants from "@/constants/constants";
 import { useRouter } from "expo-router";
 import { CircularProgress } from '@/components/ui/CircularProgress';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { fetchGoals, fetchAchievedGoals, goalKeys, fetchTotalGoalsForInvestor, updateGoalTargetDate } from '@/api/goals';
+import { fetchGoals, fetchAchievedGoals, goalKeys, fetchTotalGoalsForInvestor, updateGoalTargetDate, cancelGoal } from '@/api/goals';
 import { useMembersStore } from '@/stores/membersStore';
 import { ListSkeleton } from '@/components/ui/loader-skeleton';
 import { NoData } from '@/components/ui/no-data';
@@ -122,6 +122,17 @@ export function MemberGoalsDetail() {
 		}
 	});
 
+	const cancelMutation = useMutation({
+		mutationFn: (goalId: string) => cancelGoal(goalId),
+		onSuccess: () => {
+			queryClient.invalidateQueries({ queryKey: goalKeys.investorGoals(currentMember?.id || '') });
+			queryClient.invalidateQueries({ queryKey: goalKeys.investorAchievedGoals(currentMember?.id || '') });
+		},
+		onError: (err: any) => {
+			Alert.alert('Error', err?.message || 'Failed to cancel goal.');
+		}
+	});
+
 	const handleEditGoal = (goalId: string) => {
 		router.push({ pathname: "/(goals)/edit-member-goals", params: { id: goalId } })
 	}
@@ -134,6 +145,17 @@ export function MemberGoalsDetail() {
 		}
 		extendMutation.mutate({ goalId, targetDate: date.toISOString() });
 	}
+
+	const handleCancelGoal = (goalId: string) => {
+		Alert.alert(
+			"Cancel Goal?",
+			"This will stop tracking this goal and move it to your history. Current contributions will be saved.",
+			[
+				{ text: "No, keep it", style: "cancel" },
+				{ text: "Yes, Cancel", style: "destructive", onPress: () => cancelMutation.mutate(goalId) }
+			]
+		);
+	};
 
 	const activeGoals = goalsResp?.goals || [];
 	const achievedGoals = achievedResp?.goals || [];
@@ -228,9 +250,14 @@ export function MemberGoalsDetail() {
 														</HStack>
 													</VStack>
 												) : (
-													<Button size="sm" className="bg-red-600" onPress={() => setExtendingGoalId(goal.goalId)}>
-														<ButtonText className="text-white font-bold">Extend Target Date</ButtonText>
-													</Button>
+													<HStack space="md">
+														<Button size="sm" variant="outline" className="border-red-600 flex-1" onPress={() => handleCancelGoal(goal.goalId)}>
+															<ButtonText className="text-red-600 font-bold">Cancel Goal</ButtonText>
+														</Button>
+														<Button size="sm" className="bg-blue-600 flex-1" onPress={() => setExtendingGoalId(goal.goalId)}>
+															<ButtonText className="text-white font-bold">Extend Date</ButtonText>
+														</Button>
+													</HStack>
 												)}
 											</VStack>
 										)}
@@ -249,48 +276,53 @@ export function MemberGoalsDetail() {
 						<ListSkeleton />
 					) : achievedGoals.length === 0 ? (
 						<NoData message="No achieved goals yet. Keep going!" />
-					) : achievedGoals.map((goal: any, index: number) => (
-						<VStack key={index} style={[detailStyles.goalCard, detailStyles.achievedCard]}>
-							<HStack className="items-center" space="xs" style={{ marginBottom: 8 }}>
-								<Text style={{ fontSize: 14 }}>🏆</Text>
-								<Text style={detailStyles.achievedLabel}>ACHIEVED</Text>
-							</HStack>
-							<HStack style={detailStyles.goalCardBody}>
-								<VStack space="sm">
-									<HStack space="md" className="items-center">
-										<Text className='text-2xl'>{getCategoryIcon(goal.goalCategory)}</Text>
-										<Text style={detailStyles.goalCardTitle}>{goal.goalName}</Text>
-									</HStack>
-									<HStack className="items-end" space="xs">
-										<Text style={[detailStyles.goalCardAmountAchieved, { color: '#059669' }]}>
-											{constants.CURRENCY_SYMBOL}{goal.currentAmount.toLocaleString()}
-										</Text>
-										<Text style={detailStyles.goalCardAmountTarget}>
-											of {constants.CURRENCY_SYMBOL}{goal.targetAmount.toLocaleString()}
-										</Text>
-									</HStack>
-									{goal.completionDate && (
-										<Text style={detailStyles.goalCardSub}>
-											Completed on {new Date(goal.completionDate).toLocaleDateString()}
-										</Text>
-									)}
-								</VStack>
-								<VStack className="items-center justify-center pl-4">
-									<CircularProgress noText percent={100} size={70} strokeWidth={6} />
-								</VStack>
-							</HStack>
-							{goal.contributions && goal.contributions.length > 0 && (
-								<Button
-									variant="outline"
-									size="xs"
-									className="mt-4 border-emerald-200"
-									onPress={() => setSelectedGoalForModal(goal)}
-								>
-									<ButtonText className="text-emerald-700 font-bold">View Contribution Breakdown</ButtonText>
-								</Button>
-							)}
-						</VStack>
-					))}
+					) : achievedGoals.map((goal: any, index: number) => {
+						const isAchieved = goal.isAchieved;
+						return (
+							<VStack key={index} style={[detailStyles.goalCard, detailStyles.achievedCard]}>
+								<HStack className="items-center" space="xs" style={{ marginBottom: 8 }}>
+									<Text style={{ fontSize: 14 }}>{isAchieved ? '🏆' : '🛑'}</Text>
+									<Text style={[detailStyles.achievedLabel, !isAchieved && { color: '#64748b' }]}>
+										{isAchieved ? 'ACHIEVED' : 'CANCELLED'}
+									</Text>
+								</HStack>
+								<HStack style={detailStyles.goalCardBody}>
+									<VStack space="sm">
+										<HStack space="md" className="items-center">
+											<Text className='text-2xl'>{getCategoryIcon(goal.goalCategory)}</Text>
+											<Text style={detailStyles.goalCardTitle}>{goal.goalName}</Text>
+										</HStack>
+										<HStack className="items-end" space="xs">
+											<Text style={[detailStyles.goalCardAmountAchieved, isAchieved ? { color: '#059669' } : { color: '#64748b' }]}>
+												{constants.CURRENCY_SYMBOL}{goal.currentAmount.toLocaleString()}
+											</Text>
+											<Text style={detailStyles.goalCardAmountTarget}>
+												of {constants.CURRENCY_SYMBOL}{goal.targetAmount.toLocaleString()}
+											</Text>
+										</HStack>
+										{(goal.completionDate || goal.cancelledDate) && (
+											<Text style={detailStyles.goalCardSub}>
+												{isAchieved ? 'Completed' : 'Cancelled'} on {new Date(goal.completionDate || goal.cancelledDate).toLocaleDateString()}
+											</Text>
+										)}
+									</VStack>
+									<VStack className="items-center justify-center pl-4">
+										<CircularProgress noText percent={isAchieved ? 100 : Math.min(100, Math.round((goal.currentAmount / goal.targetAmount) * 100))} size={70} strokeWidth={6} />
+									</VStack>
+								</HStack>
+								{goal.contributions && goal.contributions.length > 0 && (
+									<Button
+										variant="outline"
+										size="xs"
+										className="mt-4 border-emerald-200"
+										onPress={() => setSelectedGoalForModal(goal)}
+									>
+										<ButtonText className="text-emerald-700 font-bold">View Contribution Breakdown</ButtonText>
+									</Button>
+								)}
+							</VStack>
+						);
+					})}
 				</VStack>
 			)}
 
