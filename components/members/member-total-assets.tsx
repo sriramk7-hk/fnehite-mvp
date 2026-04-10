@@ -26,7 +26,6 @@ export default function MemberTotalAssets() {
   return (
     <Surface className="overflow-hidden">
       <BackgroundGradient
-        style={styles.containerStyle}
         colors={[ACCENT_COLORS.finhite_blue, '#1d4ed8']}
         start={[0, 0]}
         end={[1, 1]}
