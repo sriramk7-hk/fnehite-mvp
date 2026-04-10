@@ -127,9 +127,6 @@ const SIPDetails: React.FC<Props> = ({ sipOrder, onClose, onOrderComplete }) => 
                   <View style={[styles.txStatusPill, { backgroundColor: getStatusColor(tx.statusText) + '18' }]}>
                     <ThemedText style={[styles.txStatusText, { color: getStatusColor(tx.statusText) }]}>{tx.statusText}</ThemedText>
                   </View>
-                  <ThemedText style={[styles.txPaymentStatus, { color: getStatusColor(tx.paymentStatus) }]}>
-                    Payment: {tx.paymentStatus || '—'}
-                  </ThemedText>
                 </HStack>
               </View>
             ))}
