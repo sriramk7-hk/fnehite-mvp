@@ -72,9 +72,7 @@ export function MemoryTimelinePreview({ onViewAll, onAddMemory }: MemoryTimeline
 
 const styles = StyleSheet.create({
 	card: {
-		borderRadius: 16,
 		padding: 16,
-		backgroundColor: '#fff',
 	},
 	headerRow: {
 		flexDirection: 'row',

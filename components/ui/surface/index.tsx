@@ -14,7 +14,7 @@ export const Surface = ({ children, themed, className = "", ...props }: {
 
   return (
     <Box
-      className={`bg-white dark:bg-gray-800 rounded-lg ${className}`}
+      className={`bg-white border border-gray-100 shadow-sm dark:bg-gray-800 rounded-lg ${className}`}
       style={[
         isDark ? {
           backgroundColor: '#1F2937',

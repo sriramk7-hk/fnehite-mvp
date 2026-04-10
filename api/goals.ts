@@ -9,6 +9,8 @@ export const goalKeys = {
   investorTotalGoals: (investorId: string) => [...goalKeys.all, 'total', investorId] as const,
   linkableOrders: (investorId: string) => [...goalKeys.all, 'linkable', investorId] as const,
   goalUpdateAssignments: (goalId: string) => [...goalKeys.all, 'update', goalId] as const,
+  familyOverview: () => [...goalKeys.all, 'familyOverview'] as const,
+  investorsSummary: () => [...goalKeys.all, 'investorsSummary'] as const,
 };
 
 export const fetchGoals = async (investorId: string) => {
@@ -91,5 +93,23 @@ export const cancelGoal = async (goalId: string) => {
     return response.data;
   } catch (error: AxiosError | any) {
     throw new Error(error.response?.data?.message || 'Failed to cancel goal')
+  }
+}
+
+export const fetchFamilyGoalsOverview = async () => {
+  try {
+    const response = await axios.api.get(`/goals/overview`);
+    return response.data;
+  } catch (error: AxiosError | any) {
+    throw new Error(error.response?.data?.message || 'Failed to fetch family goals overview');
+  }
+}
+
+export const fetchInvestorsWithGoalsSummary = async () => {
+  try {
+    const response = await axios.api.get(`/goals/summary`);
+    return response.data;
+  } catch (error: AxiosError | any) {
+    throw new Error(error.response?.data?.message || 'Failed to fetch investors goal summary');
   }
 }
