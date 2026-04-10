@@ -14,9 +14,9 @@ export const BlurHeaderBackground = () => {
 
   const animatedStyle = useAnimatedStyle(() => {
     return {
-      opacity: withTiming(isScrolled ? 1 : 0, { duration: 300 }),
+      opacity: withTiming(isScrolled ? 1 : 0, { duration: 150 }),
       transform: [
-        { scaleY: withTiming(isScrolled ? 1 : 0.1, { duration: 300 }) }
+        { scaleY: withTiming(isScrolled ? 1 : 0.5, { duration: 150 }) }
       ],
     };
   });

@@ -25,9 +25,10 @@ interface MemberTileProps {
   isMember?: boolean;
   change?: number; // percent e.g. 2.4 or -0.8
   onPress: () => void;
+  onAddInvestmentPress: () => void;
 }
 
-export const MemberTile = ({ name, profileImage, age, investedAmount = 0, change = 0, onPress }: MemberTileProps) => {
+export const MemberTile = ({ name, profileImage, age, investedAmount = 0, change = 0, onPress, onAddInvestmentPress }: MemberTileProps) => {
   const positive = change >= 0;
   const changeText = `${positive ? '+' : ''}${change}%`;
   return (
@@ -66,6 +67,10 @@ export const MemberTile = ({ name, profileImage, age, investedAmount = 0, change
 
           <VStack className="items-end">
             <HStack className="mt-4" space="md">
+              <Button variant="outline" size="sm" className="rounded-2xl" onPress={onAddInvestmentPress}>
+                <ButtonText>Add Investment</ButtonText>
+                <Ionicons name="add" size={18} color="#374151" />
+              </Button>
               <Button variant="outline" size="sm" className="rounded-2xl" onPress={onPress}>
                 <ButtonText>View Details</ButtonText>
                 <Ionicons name="chevron-forward" size={18} color="#374151" />

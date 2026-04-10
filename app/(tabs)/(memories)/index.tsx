@@ -59,12 +59,12 @@ export default function TheVaultDashboard() {
         } as any);
         router.push(`/(memories)/add-memory`);
     };
-    
+
     // Extract avatars for the Hero card
     const memberProfiles = summaryData?.data?.map((m: any) => ({
-       id: m.investorId,
-       name: m.name,
-       profileImage: m.profileImage
+        id: m.investorId,
+        name: m.name,
+        profileImage: m.profileImage
     })) || [];
 
     return (
@@ -72,9 +72,9 @@ export default function TheVaultDashboard() {
             navbarPage
             className="pb-24 bg-[#f8fafc]" // Slight slate background for contrast against white cards
             refreshControl={
-                <RefreshControl 
-                    refreshing={refreshing} 
-                    onRefresh={onRefresh} 
+                <RefreshControl
+                    refreshing={refreshing}
+                    onRefresh={onRefresh}
                 />
             }
         >
@@ -82,10 +82,10 @@ export default function TheVaultDashboard() {
                 {isOverviewLoading ? (
                     <View className="mt-4"><FormSkeleton /></View>
                 ) : overviewData?.data ? (
-                    <TheVaultHeroCard 
-                       totalMilestones={overviewData.data.totalMilestones} 
-                       description={overviewData.data.description}
-                       memberProfiles={memberProfiles}
+                    <TheVaultHeroCard
+                        totalMilestones={overviewData.data.totalMilestones}
+                        description={overviewData.data.description}
+                        memberProfiles={memberProfiles}
                     />
                 ) : null}
 

@@ -32,15 +32,15 @@ export const MemberVaultSection = ({
 }: VaultSectionProps) => {
 
     return (
-        <Surface className="mb-6 rounded-2xl overflow-hidden shadow-sm border-0" themed={false}>
+        <Surface>
             {/* Header Area */}
             <HStack className="justify-between items-center p-5 bg-white">
                 <HStack space="md" className="items-center flex-1">
                     {profileImage ? (
-                        <Image 
-                            source={{ uri: getR2PublicUrl(profileImage) }} 
-                            className="w-12 h-12 rounded-xl" 
-                            alt={name} 
+                        <Image
+                            source={{ uri: getR2PublicUrl(profileImage) }}
+                            className="w-12 h-12 rounded-xl"
+                            alt={name}
                         />
                     ) : (
                         <InitialAvatar size={48} name={name || ""} />
@@ -62,22 +62,22 @@ export const MemberVaultSection = ({
             {/* Gallery Area based on data */}
             <View className="px-5 pb-5 bg-white">
                 {memoryCount === 0 ? (
-                    <AddMemoryPlaceholder 
-                        memberName={name.split(' ')[0]} 
-                        onPress={onAddMemory} 
+                    <AddMemoryPlaceholder
+                        memberName={name.split(' ')[0]}
+                        onPress={onAddMemory}
                     />
                 ) : memories.length === 1 ? (
-                    <MemoryBigHighlight 
-                        memory={memories[0]} 
-                        onPress={onViewAll} 
+                    <MemoryBigHighlight
+                        memory={memories[0]}
+                        onPress={onViewAll}
                     />
                 ) : (
                     <HStack space="md" className="w-full">
                         {memories.slice(0, 2).map((mem, index) => (
-                            <MemorySmallTile 
-                                key={mem.id || index} 
-                                memory={mem} 
-                                onPress={onViewAll} 
+                            <MemorySmallTile
+                                key={mem.id || index}
+                                memory={mem}
+                                onPress={onViewAll}
                             />
                         ))}
                     </HStack>

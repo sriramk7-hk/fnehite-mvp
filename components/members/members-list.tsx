@@ -27,8 +27,6 @@ export function MembersListComponent({ externalQuery }: { externalQuery?: any } 
 
   const { data, isLoading, isError, error } = externalQuery ?? internalQuery;
 
-  console.log("Members data:", data);
-
   const members: Member[] = data?.investors || [];
 
   React.useEffect(() => {
@@ -42,7 +40,12 @@ export function MembersListComponent({ externalQuery }: { externalQuery?: any } 
     useMembersStore.getState().setCurrentMember(m);
     router.push(`/(portfolio)/member-investment`);
   };
-  
+
+  const handleAddInvestment = (m: Member) => {
+    useMembersStore.getState().setCurrentMember(m);
+    router.push(`/(investment)/select-fund`);
+  }
+
 
   if (isLoading) {
     return <ListSkeleton />;
@@ -50,17 +53,18 @@ export function MembersListComponent({ externalQuery }: { externalQuery?: any } 
 
   return (
     <VStack space={"md"}>
-        {
-            members.length === 0 && (<NoData message="No members found. Add a new member pressing the + button." />)
-        }
-        <VStack space={"md"}>
-          {members?.map((member, index) => (
-              <MemberTile
-                  key={index} {...member}
-                  onPress={() => handleMemberPress(member)}
-              />
-          ))}
-        </VStack>
+      {
+        members.length === 0 && (<NoData message="No members found. Add a new member pressing the + button." />)
+      }
+      <VStack space={"md"}>
+        {members?.map((member, index) => (
+          <MemberTile
+            key={index} {...member}
+            onAddInvestmentPress={() => handleAddInvestment(member)}
+            onPress={() => handleMemberPress(member)}
+          />
+        ))}
+      </VStack>
     </VStack>
   );
 }

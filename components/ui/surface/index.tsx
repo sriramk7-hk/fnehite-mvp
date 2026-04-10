@@ -17,7 +17,7 @@ export const Surface = ({ isGradient, children, themed, className = "", ...props
 
   return (
     <Box
-      className={`bg-white border overflow-hidden border-gray-100 shadow-sm dark:bg-gray-800 rounded-lg ${className}`}
+      className={`bg-white border overflow-hidden border-gray-100 shadow-lg dark:bg-gray-800 rounded-xl ${className}`}
       style={[
         isDark ? {
           backgroundColor: '#1F2937',
