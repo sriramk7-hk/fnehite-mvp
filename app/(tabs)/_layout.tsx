@@ -7,6 +7,7 @@ import { useColorScheme } from '@/hooks/use-color-scheme';
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
+  
   const inactiveIcon = colorScheme === 'dark' ? Colors.dark.tabIconDefault : Colors.light.tabIconDefault;
   const activeIcon = colorScheme === 'dark' ? Colors.dark.tabIconSelected : Colors.light.tabIconSelected;
 
@@ -14,7 +15,7 @@ export default function TabLayout() {
     <Tabs
       screenOptions={{
         tabBarShowLabel: false,
-        headerShown: false,
+        headerShown: false, // Root layout now handles the sticky blurred header
         tabBarIconStyle: {
           top: 10
         },

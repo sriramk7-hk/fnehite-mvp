@@ -52,30 +52,35 @@ export default function GoalsList() {
     };
 
     return (
-        <View className="flex-1 bg-white">
-            <ScrollView className="flex-1" refreshControl={<RefreshControl className='pt-12' refreshing={refreshing} onRefresh={onRefresh} />}>
-                <ScreenLayout className='pb-24'>
-                    <VStack space="xl">
-                        {isOverviewLoading ? (
-                            <View className="mx-4 mt-4"><FormSkeleton /></View>
-                        ) : familyOverview?.overview ? (
-                            <FamilyMilestoneCard {...familyOverview.overview} />
-                        ) : null}
+        <ScreenLayout
+            navbarPage
+            className="pb-24"
+            refreshControl={
+                <RefreshControl 
+                    refreshing={refreshing} 
+                    onRefresh={onRefresh} 
+                />
+            }
+        >
+            <VStack space="xl">
+                {isOverviewLoading ? (
+                    <View className="mx-4 mt-4"><FormSkeleton /></View>
+                ) : familyOverview?.overview ? (
+                    <FamilyMilestoneCard {...familyOverview.overview} />
+                ) : null}
 
-                        <VStack space="md">
-                            {isSummaryLoading ? (
-                                <View className="mx-4"><ListSkeleton count={3} /></View>
-                            ) : investorsSummary?.investors?.map((investor: InvestorGoalSummary) => (
-                                <InvestorGoalTile
-                                    key={investor.investorId}
-                                    summary={investor}
-                                    onPress={() => handleMemberPress(investor)}
-                                />
-                            ))}
-                        </VStack>
-                    </VStack>
-                </ScreenLayout>
-            </ScrollView>
-        </View>
+                <VStack space="md">
+                    {isSummaryLoading ? (
+                        <View className="mx-4"><ListSkeleton count={3} /></View>
+                    ) : investorsSummary?.investors?.map((investor: InvestorGoalSummary) => (
+                        <InvestorGoalTile
+                            key={investor.investorId}
+                            summary={investor}
+                            onPress={() => handleMemberPress(investor)}
+                        />
+                    ))}
+                </VStack>
+            </VStack>
+        </ScreenLayout>
     );
 };

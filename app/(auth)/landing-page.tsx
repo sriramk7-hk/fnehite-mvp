@@ -1,4 +1,5 @@
 import React from 'react';
+import { ScreenLayout } from "@/components/ui/screen-layout";
 import { ImageBackground, View } from 'react-native';
 import { Heading } from '@/components/ui/heading';
 import { Text } from '@/components/ui/text';
@@ -15,48 +16,41 @@ export default function LandingPage() {
 
   return (
     <ImageBackground source={LANDING_BACKGROUND} className="flex-1" resizeMode="cover">
-      {/* subtle gradient overlay for modern look */}
-      <BackgroundGradient style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, opacity: 0.12 }} />
+      <ScreenLayout sideAlone={true} scrollable={false}>
+        <BackgroundGradient style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, opacity: 0.12 }} />
+        <View className="flex-1 justify-end">
+          <Box className="p-6 pb-16">
+            <VStack space="2xl">
+              <VStack space="lg">
+                <Heading className="text-4xl text-white text-left">Welcome to Finhite</Heading>
+                <Text className="text-white/90 text-lg text-left mt-3 max-w-prose">
+                  Smart, simple investing for everyone. Manage portfolios, track performance, and
+                  stay on top of goals — all in one place.
+                </Text>
+              </VStack>
+              <VStack space="lg">
+                <Button
+                  size="lg"
+                  action="primary"
+                  onPress={() => router.push('/(auth)/register')}
+                  style={[{ backgroundColor: ACCENT_COLORS.finhite_blue }, styles.buttonStyle]}
+                >
+                  <ButtonText className="text-white">New? Sign Up</ButtonText>
+                </Button>
 
-      {/* translucent overlay */}
-      <View className="flex-1">
-        {/* small welcome-back banner */}
-
-        <Center className="flex-1 px-6">
-          
-        </Center>
-
-        <Box className="p-6 pb-16">
-          <VStack space="2xl">
-            <VStack space="lg">
-              <Heading className="text-4xl text-white text-left">Welcome to Finhite</Heading>
-              <Text className="text-white/90 text-lg text-left mt-3 max-w-prose">
-                Smart, simple investing for everyone. Manage portfolios, track performance, and
-                stay on top of goals — all in one place.
-              </Text>
+                <Button
+                  size="lg"
+                  action="primary"
+                  onPress={() => router.push('/(auth)/login')}
+                  style={[{ backgroundColor: ACCENT_COLORS.finhite_green }, styles.buttonStyle]}
+                >
+                  <ButtonText className="text-white">Already a User? Login</ButtonText>
+                </Button>
+              </VStack>
             </VStack>
-            <VStack space="lg">
-              <Button
-                size="lg"
-                action="primary"
-                onPress={() => router.push('/(auth)/register')}
-                style={[{ backgroundColor: ACCENT_COLORS.finhite_blue }, styles.buttonStyle]}
-              >
-                <ButtonText className="text-white">New? Sign Up</ButtonText>
-              </Button>
-
-              <Button
-                size="lg"
-                action="primary"
-                onPress={() => router.push('/(auth)/login')}
-                style={[{ backgroundColor: ACCENT_COLORS.finhite_green }, styles.buttonStyle]}
-              >
-                <ButtonText className="text-white">Already a User? Login</ButtonText>
-              </Button>
-            </VStack>
-          </VStack>
-        </Box>
-      </View>
+          </Box>
+        </View>
+      </ScreenLayout>
     </ImageBackground>
   );
 }

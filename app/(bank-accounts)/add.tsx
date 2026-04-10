@@ -10,13 +10,11 @@ export default function LinkBankAccountScreen() {
 
   return (
     <ImageBackground source={GRADIENT_BACKGROUND_1} className="flex-1" resizeMode="cover">
-        <ScrollView>
-        <ScreenLayout>
-            <VStack space="lg">
-                <LinkBankAccount />
-            </VStack>
-        </ScreenLayout>
-        </ScrollView>
+      <ScreenLayout className="pb-24">
+        <VStack space="lg">
+          <LinkBankAccount />
+        </VStack>
+      </ScreenLayout>
     </ImageBackground>
   );
 }

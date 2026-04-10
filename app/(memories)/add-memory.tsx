@@ -7,18 +7,18 @@ import { AddMemoryForm } from "@/components/memories/add-memory-form"
 import { useLocalSearchParams } from "expo-router";
 
 export default function AddMemoryPage() {
-  const params = useLocalSearchParams();
-  const goalId = params.goalId as string | undefined;
+    const params = useLocalSearchParams();
+    const goalId = params.goalId as string | undefined;
 
-  return (
-    <ImageBackground source={GRADIENT_BACKGROUND_2} className="flex-1" resizeMode="cover">
-      <ScreenLayout className="flex-1">
-        <MemberInfoBadgeContainer>
-          <VStack space="xl">
-            <AddMemoryForm initialGoalId={goalId} />
-          </VStack>
-        </MemberInfoBadgeContainer>
-      </ScreenLayout>
-    </ImageBackground>
-  );
+    return (
+        <ImageBackground source={GRADIENT_BACKGROUND_2} className="flex-1" resizeMode="cover">
+            <ScreenLayout className="flex-1">
+                <MemberInfoBadgeContainer>
+                    <VStack space="xl">
+                        <AddMemoryForm initialGoalId={goalId} />
+                    </VStack>
+                </MemberInfoBadgeContainer>
+            </ScreenLayout>
+        </ImageBackground>
+    );
 }

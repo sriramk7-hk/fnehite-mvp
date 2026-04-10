@@ -34,14 +34,19 @@ export default function MembersList() {
 
   return (
     <View className="flex-1 relative">
-      <ScrollView className="flex-1" refreshControl={<RefreshControl className='pt-24' refreshing={refreshing} onRefresh={onRefresh} />}>
-        <ScreenLayout>
-          <VStack space="lg">
-            <ThemedText type="title" themed>Members List</ThemedText>
-            <MembersListComponent externalQuery={{ data, isLoading, isError, error, refetch }} />
-          </VStack>
-        </ScreenLayout>
-      </ScrollView>
+      <ScreenLayout
+        refreshControl={
+          <RefreshControl 
+            refreshing={refreshing} 
+            onRefresh={onRefresh} 
+          />
+        }
+      >
+        <VStack space="lg" className="pb-24">
+          <ThemedText type="title" themed>Members List</ThemedText>
+          <MembersListComponent externalQuery={{ data, isLoading, isError, error, refetch }} />
+        </VStack>
+      </ScreenLayout>
 
       <Pressable className="absolute bottom-24 right-0">
         <Fab size="md" onPress={() => handleNavigateAddMembers()} placement="bottom right" isHovered={false} isDisabled={false} isPressed={false}>

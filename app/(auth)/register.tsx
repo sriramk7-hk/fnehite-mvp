@@ -40,11 +40,9 @@ export default function Register() {
 
   return (
     <ImageBackground source={REGISTER_BACKGROUND} className="flex-1" resizeMode="cover">
-      <ScreenLayout>
-          <ScrollView>
-            <RegistrationHome onSubmit={handleFormSubmit} />
-          </ScrollView>
-          <SuccessModal visible={registerMutation.isPending} loading={registerMutation.isPending} message="Loading..."  />
+      <ScreenLayout className="pb-8">
+        <RegistrationHome onSubmit={handleFormSubmit} />
+        <SuccessModal visible={registerMutation.isPending} loading={registerMutation.isPending} message="Loading..." />
       </ScreenLayout>
     </ImageBackground>
     

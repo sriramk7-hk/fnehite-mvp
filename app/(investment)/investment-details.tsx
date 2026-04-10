@@ -12,14 +12,12 @@ export default function SelectFund() {
 	return (
 
 		<ImageBackground source={GRADIENT_BACKGROUND_2} className="flex-1" resizeMode="cover">
-	      <ScrollView className="flex-1">
-	          <ScreenLayout>
-	          	<VStack space="lg">
-	              <ThemedText type="title" themed>Investment Details</ThemedText>
-	              <InvestmentDetails type={investmentType || ""} />
-	            </VStack>
-	          </ScreenLayout>
-	      </ScrollView>
-	    </ImageBackground>
+			<ScreenLayout className="pb-24">
+				<VStack space="lg">
+					<ThemedText type="title" themed>Investment Details</ThemedText>
+					<InvestmentDetails type={investmentType || ""} />
+				</VStack>
+			</ScreenLayout>
+		</ImageBackground>
 	)
 }

@@ -17,22 +17,20 @@ export default function HomeScreen() {
 
   return (
     <ImageBackground source={GRADIENT_BACKGROUND_2} className="flex-1" resizeMode="cover">
-      <ScrollView className="h-full">
-        <ScreenLayout navbarPage={true}>
-          <VStack space="lg">
-            <GreetingsCard />
-            <HomeCard
-              currentValue={data?.stats?.totalCurrentValue || 0}
-              xirr={data?.stats?.totalXirr}
-              totalAssets={data?.stats?.totalInvestments || 0}
-              totalMembers={data?.stats?.totalInvestors || 0}
-              fundChanges={data?.stats?.change || 0}
-              percentage={data?.stats?.percentChange || 0}
-            />
-            <MembersListComponent />
-          </VStack>
-        </ScreenLayout>
-      </ScrollView>
+      <ScreenLayout navbarPage={true}>
+        <VStack space="lg" className="pb-24">
+          <GreetingsCard />
+          <HomeCard
+            currentValue={data?.stats?.totalCurrentValue || 0}
+            xirr={data?.stats?.totalXirr}
+            totalAssets={data?.stats?.totalInvestments || 0}
+            totalMembers={data?.stats?.totalInvestors || 0}
+            fundChanges={data?.stats?.change || 0}
+            percentage={data?.stats?.percentChange || 0}
+          />
+          <MembersListComponent />
+        </VStack>
+      </ScreenLayout>
     </ImageBackground>
   );
 }

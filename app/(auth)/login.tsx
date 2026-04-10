@@ -17,8 +17,9 @@ import { router } from "expo-router"
 import { useMessage } from "@/context/MessageContext"
 import BackgroundGradient from '@/components/ui/background-gradient'
 import { ACCENT_COLORS } from '@/constants/theme'
-import { View, ImageBackground } from 'react-native'
 import { LOGIN_BACKGROUND } from '@/constants/images'
+import { ScreenLayout } from "@/components/ui/screen-layout"
+import { View, ImageBackground } from 'react-native'
 
 export default function Login() {
     const { login, isLoggedIn } = useAuth();
@@ -51,9 +52,9 @@ export default function Login() {
 
     return (
         
-        <ImageBackground source={LOGIN_BACKGROUND} className="flex-1" resizeMode="cover">
-            
-            <Center className="flex-1 px-2">
+    <ImageBackground source={LOGIN_BACKGROUND} className="flex-1" resizeMode="cover">
+        <ScreenLayout sideAlone={true}>
+            <Center className="flex-1 px-2 pt-12">
                 <Box className="p-6 max-w-96 rounded-2xl w-11/12 bg-white/90 shadow-md">
                     <VStack className="pb-2" space="xs">
                         <Heading size="xl" className="leading-[30px]">Welcome Back</Heading>
@@ -83,7 +84,8 @@ export default function Login() {
                     </VStack>
                 </Box>
             </Center>
-        </ImageBackground>
+        </ScreenLayout>
+    </ImageBackground>
     )
 }
 

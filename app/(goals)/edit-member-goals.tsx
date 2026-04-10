@@ -7,15 +7,15 @@ import { EditMemberGoal } from "@/components/goals/edit-member-goal";
 
 export default function EditMemberGoals() {
 
-  return (
-    <ImageBackground source={GRADIENT_BACKGROUND_2} className="flex-1" resizeMode="cover">
-      <ScreenLayout className="flex-1">
-        <MemberInfoBadgeContainer>
-          <VStack space="xl" >
-            <EditMemberGoal />
-          </VStack>
-        </MemberInfoBadgeContainer>
-      </ScreenLayout>
-    </ImageBackground>
-  );
+    return (
+        <ImageBackground source={GRADIENT_BACKGROUND_2} className="flex-1" resizeMode="cover">
+            <ScreenLayout className="flex-1">
+                <MemberInfoBadgeContainer>
+                    <VStack space="xl" >
+                        <EditMemberGoal />
+                    </VStack>
+                </MemberInfoBadgeContainer>
+            </ScreenLayout>
+        </ImageBackground>
+    );
 }

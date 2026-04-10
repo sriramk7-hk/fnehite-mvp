@@ -16,19 +16,17 @@ export default function SelectPortfolio() {
 
   return (
     <ImageBackground source={GRADIENT_BACKGROUND_2} className="flex-1" resizeMode="cover">
-      <ScrollView className="flex-1">
-          <VStack space="lg">
-            <ScreenLayout>
-              <ThemedText type="title" themed>Transactions List</ThemedText>
-              <VStack className="mt-4">
-                <TransactionStatusTabs
-                    items={transactions}
-                    onPress={handleTransactionPressed}
-                  />
-              </VStack>
-            </ScreenLayout>
+      <ScreenLayout className="pb-24">
+        <VStack space="lg">
+          <ThemedText type="title" themed>Transactions List</ThemedText>
+          <VStack className="mt-4">
+            <TransactionStatusTabs
+              items={transactions}
+              onPress={handleTransactionPressed}
+            />
           </VStack>
-      </ScrollView>
+        </VStack>
+      </ScreenLayout>
     </ImageBackground>
   );
 }

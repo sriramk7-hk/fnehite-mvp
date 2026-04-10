@@ -7,15 +7,15 @@ import { AddMemberGoal } from "@/components/goals/add-member-goal"
 
 export default function AddMemberGoalsPage() {
 
-  return (
-    <ImageBackground source={GRADIENT_BACKGROUND_2} className="flex-1" resizeMode="cover">
-      <ScreenLayout className="flex-1">
-        <MemberInfoBadgeContainer>
-          <VStack space="xl" >
-            <AddMemberGoal />
-          </VStack>
-        </MemberInfoBadgeContainer>
-      </ScreenLayout>
-    </ImageBackground>
-  );
+    return (
+        <ImageBackground source={GRADIENT_BACKGROUND_2} className="flex-1" resizeMode="cover">
+            <ScreenLayout className="flex-1">
+                <MemberInfoBadgeContainer>
+                    <VStack space="xl" >
+                        <AddMemberGoal />
+                    </VStack>
+                </MemberInfoBadgeContainer>
+            </ScreenLayout>
+        </ImageBackground>
+    );
 }

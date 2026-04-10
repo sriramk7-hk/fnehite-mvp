@@ -11,6 +11,9 @@ const queryClient = new QueryClient();
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import '@/global.css';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BlurHeaderBackground } from '@/components/ui/blur-header-background';
+import { Platform } from 'react-native';
 
 export const unstable_settings = {
   anchor: '(tabs)',
@@ -18,25 +21,35 @@ export const unstable_settings = {
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
+  const insets = useSafeAreaInsets();
 
   return (
-    
+
     <GluestackUIProvider mode="light">
       <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
         <QueryClientProvider client={queryClient}>
           <NetworkProvider>
             <MessageProvider>
               <AuthProvider>
-                <Stack screenOptions={{ headerShown: false }}>
-                  <Stack.Screen name="index" />
-                  <Stack.Screen name="(auth)/landing-page" />
-                  <Stack.Screen name="(auth)/login" />
-                  <Stack.Screen name="(auth)/register" />
-                  <Stack.Screen name="(members)/edit/:id" />
-                  <Stack.Screen name="(investment)/select-portfolio" />
-                  <Stack.Screen name="(portfolio)/member-investment" />
-                  <Stack.Screen name="(memories)/add-memory" />
-                  <Stack.Screen name="(memories)/memories-timeline" />
+                <Stack
+                  screenOptions={{
+                    headerShown: true,
+                    headerTransparent: true,
+                    headerTitle: "",
+                    headerBackButtonMenuEnabled: false,
+                    headerBackVisible: false,
+                    headerBackground: () => <BlurHeaderBackground />,
+                  }}
+                >
+                  <Stack.Screen name="index" options={{ headerShown: false }} />
+                  <Stack.Screen name="(auth)/landing-page" options={{ headerShown: true }} />
+                  <Stack.Screen name="(auth)/login" options={{ headerShown: true }} />
+                  <Stack.Screen name="(auth)/register" options={{ headerShown: true }} />
+                  <Stack.Screen name="(members)/edit/:id" options={{ headerShown: true }} />
+                  <Stack.Screen name="(investment)/select-portfolio" options={{ headerShown: true }} />
+                  <Stack.Screen name="(portfolio)/member-investment" options={{ headerShown: true }} />
+                  <Stack.Screen name="(memories)/add-memory" options={{ headerShown: true }} />
+                  <Stack.Screen name="(memories)/memories-timeline" options={{ headerShown: true }} />
                   <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
                 </Stack>
               </AuthProvider>
@@ -46,6 +59,6 @@ export default function RootLayout() {
         <StatusBar style="auto" />
       </ThemeProvider>
     </GluestackUIProvider>
-  
+
   );
 }
