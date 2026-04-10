@@ -1,11 +1,14 @@
 import { Box } from "@/components/ui/box";
 import { Platform, useColorScheme } from "react-native";
 import { THEME_COLORS } from "@/constants/theme";
+import BackgroundGradient from "@/components/ui/background-gradient";
+import { ACCENT_COLORS } from "@/constants/theme";
 
-export const Surface = ({ children, themed, className = "", ...props }: {
+export const Surface = ({ isGradient, children, themed, className = "", ...props }: {
   children: React.ReactNode;
   className?: string;
   themed?: boolean
+  isGradient?: boolean
   [key: string]: any;
 }) => {
   const colorScheme = useColorScheme();
@@ -14,7 +17,7 @@ export const Surface = ({ children, themed, className = "", ...props }: {
 
   return (
     <Box
-      className={`bg-white border border-gray-100 shadow-sm dark:bg-gray-800 rounded-lg ${className}`}
+      className={`bg-white border overflow-hidden border-gray-100 shadow-sm dark:bg-gray-800 rounded-lg ${className}`}
       style={[
         isDark ? {
           backgroundColor: '#1F2937',
@@ -36,7 +39,13 @@ export const Surface = ({ children, themed, className = "", ...props }: {
       ]}
       {...props}
     >
-      {children}
+      {
+        isGradient ? (
+          <BackgroundGradient colors={[ACCENT_COLORS.finhite_blue, '#1d4ed8']} start={[0, 0]} end={[1, 1]}>
+            {children}
+          </BackgroundGradient>
+        ) : children
+      }
     </Box>
   );
 };

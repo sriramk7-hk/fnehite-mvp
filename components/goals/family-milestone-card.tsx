@@ -31,36 +31,29 @@ export const FamilyMilestoneCard = ({
   const positive = yoyChangePercent >= 0;
 
   return (
-    <Surface className="rounded-lg overflow-hidden">
-      <BackgroundGradient
-        style={styles.gradient}
-        colors={[ACCENT_COLORS.finhite_blue, '#1d4ed8']}
-        start={[0, 0]}
-        end={[1, 1]}
-      >
-        <VStack space="md">
-          <VStack space="none">
-            <Text className="text-white text-3xl font-bold font-heading">The Family</Text>
-            <Text className="text-white text-3xl font-bold font-heading -mt-1">Milestone</Text>
-          </VStack>
-
-          <Text className="text-[#a0d2eb] text-sm mt-1">
-            Your collective aspirations are manifesting. You have surpassed {displayProgress}% of your total target across all {totalGoals} active goals.
-          </Text>
-
-          <VStack className="items-end mt-4">
-            <Text className="text-[#a0d2eb] text-[10px] font-bold uppercase tracking-wider mb-1">Combined Net Value</Text>
-            <Text className="text-white text-3xl font-bold mb-1">{constants.CURRENCY_SYMBOL}{formatWithCommas(totalCurrentValue)}</Text>
-            <HStack space="xs" className="items-center">
-              <Text className={`text-xs font-bold ${positive ? `text-success-50` : 'text-error-500'}`}>~ {positive ? '+' : ''}{yoyChangePercent.toFixed(1)}% YoY</Text>
-            </HStack>
-          </VStack>
-
-          {/* Progress Bar Container */}
-          <ProgressBar backgroundColor='#002f4b' fillColor={ACCENT_COLORS.finhite_green} percent={Number(displayProgress)} />
-
+    <Surface isGradient>
+      <VStack style={styles.gradient} space="md">
+        <VStack space="none">
+          <Text className="text-white text-3xl font-bold font-heading">The Family</Text>
+          <Text className="text-white text-3xl font-bold font-heading -mt-1">Milestone</Text>
         </VStack>
-      </BackgroundGradient>
+
+        <Text className="text-[#a0d2eb] text-sm mt-1">
+          Your collective aspirations are manifesting. You have surpassed {displayProgress}% of your total target across all {totalGoals} active goals.
+        </Text>
+
+        <VStack className="items-end mt-4">
+          <Text className="text-[#a0d2eb] text-[10px] font-bold uppercase tracking-wider mb-1">Combined Net Value</Text>
+          <Text className="text-white text-3xl font-bold mb-1">{constants.CURRENCY_SYMBOL}{formatWithCommas(totalCurrentValue)}</Text>
+          <HStack space="xs" className="items-center">
+            <Text className={`text-xs font-bold ${positive ? `text-success-50` : 'text-error-500'}`}>~ {positive ? '+' : ''}{yoyChangePercent.toFixed(1)}% YoY</Text>
+          </HStack>
+        </VStack>
+
+        {/* Progress Bar Container */}
+        <ProgressBar backgroundColor='#002f4b' fillColor={ACCENT_COLORS.finhite_green} percent={Number(displayProgress)} />
+
+      </VStack>
     </Surface>
   );
 };

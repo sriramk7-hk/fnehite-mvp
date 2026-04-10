@@ -24,71 +24,65 @@ export default function MemberTotalAssets() {
   let percentage = currentMember?.percentChange || 0
 
   return (
-    <Surface className="overflow-hidden">
-      <BackgroundGradient
-        colors={[ACCENT_COLORS.finhite_blue, '#1d4ed8']}
-        start={[0, 0]}
-        end={[1, 1]}
-      >
-        <VStack className="p-6" space="xl">
-          <VStack space="xs">
-            <Text className="text-sm uppercase text-white/70 tracking-widest font-medium">
-              CURRENT MEMBER WEALTH
+    <Surface isGradient>
+      <VStack className="p-6" space="xl">
+        <VStack space="xs">
+          <Text className="text-sm uppercase text-white/70 tracking-widest font-medium">
+            CURRENT MEMBER WEALTH
+          </Text>
+          <AnimatedNumber
+            value={currentValue}
+            prefix={constants.CURRENCY_SYMBOL}
+            className="text-5xl font-bold text-white tracking-tight"
+          />
+          <HStack space="xs" className="items-center">
+            <Text className="text-sm text-white/70">Today:</Text>
+            <Text
+              className="text-sm font-bold"
+              style={{ color: is_fund_positive ? ACCENT_COLORS.finhite_green : ACCENT_COLORS.finhite_red }}
+            >
+              {is_fund_positive ? '+' : ''}{formatWithCommas(fundChanges)} ({percentage}%)
+            </Text>
+            <MaterialCommunityIcons
+              name={is_fund_positive ? "trending-up" : "trending-down"}
+              size={14}
+              color={is_fund_positive ? ACCENT_COLORS.finhite_green : ACCENT_COLORS.finhite_red}
+            />
+          </HStack>
+        </VStack>
+
+        <HStack space="md">
+          <VStack className="flex-1 bg-white/10 p-4 rounded-xl" space="xs">
+            <Text className="text-[10px] uppercase text-white/80 font-medium tracking-wider">
+              TOTAL INVESTED
             </Text>
             <AnimatedNumber
-              value={currentValue}
+              value={investedAmounts}
               prefix={constants.CURRENCY_SYMBOL}
-              className="text-5xl font-bold text-white tracking-tight"
+              className="text-xl font-bold text-white"
             />
+          </VStack>
+
+          <VStack className="flex-1 bg-white/10 p-4 rounded-xl" space="xs">
+            <Text className="text-[10px] uppercase text-white/80 font-medium tracking-wider">
+              OVERALL XIRR
+            </Text>
             <HStack space="xs" className="items-center">
-              <Text className="text-sm text-white/70">Today:</Text>
-              <Text
-                className="text-sm font-bold"
-                style={{ color: is_fund_positive ? ACCENT_COLORS.finhite_green : ACCENT_COLORS.finhite_red }}
-              >
-                {is_fund_positive ? '+' : ''}{formatWithCommas(fundChanges)} ({percentage}%)
-              </Text>
+              <AnimatedNumber
+                value={xirr}
+                suffix="%"
+                className="text-xl font-bold"
+                style={{ color: is_xirr_positive ? ACCENT_COLORS.finhite_green : ACCENT_COLORS.finhite_red }}
+              />
               <MaterialCommunityIcons
-                name={is_fund_positive ? "trending-up" : "trending-down"}
-                size={14}
-                color={is_fund_positive ? ACCENT_COLORS.finhite_green : ACCENT_COLORS.finhite_red}
+                name={is_xirr_positive ? "trending-up" : "trending-down"}
+                size={18}
+                color={is_xirr_positive ? ACCENT_COLORS.finhite_green : ACCENT_COLORS.finhite_red}
               />
             </HStack>
           </VStack>
-
-          <HStack space="md">
-            <VStack className="flex-1 bg-white/10 p-4 rounded-xl" space="xs">
-              <Text className="text-[10px] uppercase text-white/80 font-medium tracking-wider">
-                TOTAL INVESTED
-              </Text>
-              <AnimatedNumber
-                value={investedAmounts}
-                prefix={constants.CURRENCY_SYMBOL}
-                className="text-xl font-bold text-white"
-              />
-            </VStack>
-
-            <VStack className="flex-1 bg-white/10 p-4 rounded-xl" space="xs">
-              <Text className="text-[10px] uppercase text-white/80 font-medium tracking-wider">
-                OVERALL XIRR
-              </Text>
-              <HStack space="xs" className="items-center">
-                <AnimatedNumber
-                  value={xirr}
-                  suffix="%"
-                  className="text-xl font-bold"
-                  style={{ color: is_xirr_positive ? ACCENT_COLORS.finhite_green : ACCENT_COLORS.finhite_red }}
-                />
-                <MaterialCommunityIcons
-                  name={is_xirr_positive ? "trending-up" : "trending-down"}
-                  size={18}
-                  color={is_xirr_positive ? ACCENT_COLORS.finhite_green : ACCENT_COLORS.finhite_red}
-                />
-              </HStack>
-            </VStack>
-          </HStack>
-        </VStack>
-      </BackgroundGradient>
+        </HStack>
+      </VStack>
     </Surface>
   );
 }
