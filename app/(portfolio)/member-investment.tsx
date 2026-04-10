@@ -140,10 +140,12 @@ export default function SelectPortfolio() {
 
   return (
     <ImageBackground source={GRADIENT_BACKGROUND_2} className="flex-1" resizeMode="cover">
-      <ScreenLayout className="flex-1">
-        <MemberInfoBadgeContainer>
-          <VStack space="xl" >
-            <MemberTotalAssets />
+      <ScreenLayout 
+        className="flex-1"
+        fixedHeader={<MemberInfoBadgeContainer />}
+      >
+        <VStack space="xl" >
+          <MemberTotalAssets />
             <VStack space="4xl">
               <MemberActions onAction={handleAction} />
               {
@@ -161,8 +163,7 @@ export default function SelectPortfolio() {
             {selectedMenu === MEMBER_PORTFOLIO_MENU_ITEMS.HOLDINGS && <RecentOrders orders={TransformHoldingsDataForOrders(holdings || [])} />}
             {selectedMenu === MEMBER_PORTFOLIO_MENU_ITEMS.ACTIVE_SIP && <SIPRecentOrders sipOrders={sipData?.sipOrders || []} />}
             {selectedMenu === MEMBER_PORTFOLIO_MENU_ITEMS.TRANSACTIONS && <MemberTransaction />}
-          </VStack>
-        </MemberInfoBadgeContainer>
+        </VStack>
       </ScreenLayout>
     </ImageBackground>
   );

@@ -14,7 +14,7 @@ import { HStack } from "@/components/ui/hstack"
 import { useRouter } from 'expo-router';
 import { getR2PublicUrl } from "@/utils/upload";
 
-export const MemberInfoBageContainer = ({ children, noEdit }: { children: React.ReactNode, noEdit?: Boolean }) => {
+export const MemberInfoBageContainer = ({ noEdit }: { noEdit?: Boolean }) => {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const currentMember = useMembersStore((state) => state.currentMember);
@@ -30,49 +30,48 @@ export const MemberInfoBageContainer = ({ children, noEdit }: { children: React.
   let isEdit = !noEdit
 
   return (
-    <View className="flex-1">
-      {/* --- FIXED FLOATING HEADER --- */}
-      <View
-        className={`absolute left-0 right-0 z-50 flex-row items-center ${isEdit ? "justify-between" : "justify-start"} bg-white/90 px-4 py-3 rounded-2xl shadow-xl border border-gray-100 backdrop-blur-md`}
-      >
-        {/* LEFT: Back Icon */}
-        <TouchableOpacity className="p-2 -ml-2" onPress={() => handleNavigateBack()}>
-          <Ionicons name="chevron-back" size={24} color="#374151" />
-        </TouchableOpacity>
+    <View
+      className="flex-row items-center justify-between bg-white/90 px-4 py-3 rounded-2xl shadow-xl border border-gray-100 backdrop-blur-md"
+      style={{
+        elevation: 5,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.1,
+        shadowRadius: 10,
+        minHeight: 60,
+      }}
+    >
+      {/* LEFT: Back Icon */}
 
-        {/* CENTER: Avatar & Name */}
-        <HStack space="sm" className="items-center">
-          {
-            currentMember?.profileImage ?
-              <Image
-                source={{ uri: getR2PublicUrl(currentMember?.profileImage) }}
-                className="w-10 h-10 rounded-full bg-gray-200"
-              />
-              : <InitialAvatar size={32} name={currentMember?.name || ""} />
-          }
-          <View>
-            <Text className="text-2xl">
-              {currentMember?.name || "Investor"}
-            </Text>
-          </View>
-        </HStack>
+      <TouchableOpacity className="p-2 -ml-2" onPress={() => handleNavigateBack()}>
+        <Ionicons name="chevron-back" size={24} color="#374151" />
+      </TouchableOpacity>
 
-        {/* RIGHT: Edit Icon */}
+      {/* CENTER: Avatar & Name */}
+      <HStack space="sm" className="items-center flex-1 justify-center">
         {
-          isEdit ?
-            <TouchableOpacity className="p-2 -mr-2" onPress={() => handlNavigateEditMember()}>
-              <MaterialCommunityIcons name="pencil-outline" size={22} color="#3b82f6" />
-            </TouchableOpacity>
-            : null
+          currentMember?.profileImage ?
+            <Image
+              source={{ uri: getR2PublicUrl(currentMember?.profileImage) }}
+              className="w-10 h-10 rounded-full bg-gray-200"
+            />
+            : <InitialAvatar size={32} name={currentMember?.name || ""} />
         }
-      </View>
+        <View>
+          <Text className="text-xl font-bold" numberOfLines={1}>
+            {currentMember?.name || "Investor"}
+          </Text>
+        </View>
+      </HStack>
 
-      {/* --- SCROLLABLE CONTENT --- */}
-      <ScrollView
-        className="flex-1" showsHorizontalScrollIndicator={false}
-        showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: 80, paddingBottom: 20 }}>
-        {children}
-      </ScrollView>
+      {/* RIGHT: Edit Icon */}
+      {
+        isEdit ?
+          <TouchableOpacity className="p-2 -mr-2" onPress={() => handlNavigateEditMember()}>
+            <MaterialCommunityIcons name="pencil-outline" size={22} color="#3b82f6" />
+          </TouchableOpacity>
+          : <View className="w-8" />
+      }
     </View>
   );
 };

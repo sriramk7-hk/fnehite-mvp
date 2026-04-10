@@ -12,13 +12,14 @@ export default function AddMemoryPage() {
 
     return (
         <ImageBackground source={GRADIENT_BACKGROUND_2} className="flex-1" resizeMode="cover">
-            <ScreenLayout className="flex-1">
-                <MemberInfoBadgeContainer>
-                    <VStack space="xl">
-                        <AddMemoryForm initialGoalId={goalId} />
-                    </VStack>
-                </MemberInfoBadgeContainer>
-            </ScreenLayout>
+            <ScreenLayout 
+        className="flex-1"
+        fixedHeader={<MemberInfoBadgeContainer />}
+      >
+        <VStack space="xl">
+          <AddMemoryForm initialGoalId={goalId} />
+        </VStack>
+      </ScreenLayout>
         </ImageBackground>
     );
 }

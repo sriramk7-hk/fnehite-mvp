@@ -10,13 +10,14 @@ export default function SelectPortfolio() {
 
     return (
         <ImageBackground source={GRADIENT_BACKGROUND_2} className="flex-1" resizeMode="cover">
-            <ScreenLayout className="pb-24">
-                <MemberInfoBadgeContainer noEdit>
-                    <VStack>
-                        <ConfirmTransaction />
-                    </VStack>
-                </MemberInfoBadgeContainer>
-            </ScreenLayout>
+            <ScreenLayout 
+        className="pb-24"
+        fixedHeader={<MemberInfoBadgeContainer noEdit />}
+      >
+        <VStack>
+          <ConfirmTransaction />
+        </VStack>
+      </ScreenLayout>
         </ImageBackground>
     );
 }

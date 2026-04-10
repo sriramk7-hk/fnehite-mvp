@@ -1,8 +1,10 @@
 import { Box } from "@/components/ui/box";
-import { ScrollView, NativeSyntheticEvent, NativeScrollEvent } from "react-native";
+import { ScrollView, NativeSyntheticEvent, NativeScrollEvent, View } from "react-native";
 import { useScrollStore } from "@/stores/scroll-store";
 import React, { useEffect, useCallback, useRef } from 'react';
 import { useFocusEffect } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { BlurHeaderBackground } from "@/components/ui/blur-header-background";
 
 export const ScreenLayout = ({
   children,
@@ -10,6 +12,7 @@ export const ScreenLayout = ({
   navbarPage = false,
   className = "",
   scrollable = true,
+  fixedHeader,
   refreshControl,
   onScroll,
   onEndReached,
@@ -20,6 +23,7 @@ export const ScreenLayout = ({
   sideAlone?: boolean;
   navbarPage?: boolean;
   scrollable?: boolean;
+  fixedHeader?: React.ReactNode;
   refreshControl?: any;
   onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
   onEndReached?: () => void;
@@ -27,6 +31,10 @@ export const ScreenLayout = ({
 }) => {
   const { setIsScrolled } = useScrollStore();
   const scrollRef = useRef<ScrollView>(null);
+  const insets = useSafeAreaInsets();
+
+  // We place our custom fixed header directly below the thin device notch
+  const headerHeight = insets.top + 5;
 
   useFocusEffect(
     useCallback(() => {
@@ -55,26 +63,56 @@ export const ScreenLayout = ({
     }
   };
 
+  // 12 units = 48px approx. If fixedHeader, we add 80px space.
+  const topPadding = !sideAlone ? (fixedHeader ? headerHeight + 80 : headerHeight + 10) : 0;
+
   const content = (
-    <Box className={`${!sideAlone ? "pt-12" : ""} pb-${navbarPage ? "28" : "4"} px-4 ${className}`} {...props}>
+    <Box
+      style={{ paddingTop: topPadding }}
+      className={`pb-${navbarPage ? "28" : "4"} px-4 ${className}`}
+      {...props}
+    >
       {children}
     </Box>
   );
 
+  const renderFixedHeader = () => {
+    if (!fixedHeader) return null;
+    return (
+      <View
+        pointerEvents="box-none"
+        className="absolute left-0 right-0 px-4"
+        style={{ top: headerHeight, zIndex: 100, elevation: 10 }}
+      >
+        {fixedHeader}
+      </View>
+    );
+  };
+
   if (!scrollable) {
-    return content;
+    return (
+      <View className="flex-1">
+        {content}
+        {renderFixedHeader()}
+        {!sideAlone && <BlurHeaderBackground />}
+      </View>
+    );
   }
 
   return (
-    <ScrollView
-      ref={scrollRef}
-      className="flex-1"
-      refreshControl={refreshControl}
-      onScroll={onScrollEvent}
-      scrollEventThrottle={16}
-      showsVerticalScrollIndicator={false}
-    >
-      {content}
-    </ScrollView>
+    <View className="flex-1">
+      <ScrollView
+        ref={scrollRef}
+        className="flex-1"
+        refreshControl={refreshControl}
+        onScroll={onScrollEvent}
+        scrollEventThrottle={16}
+        showsVerticalScrollIndicator={false}
+      >
+        {content}
+      </ScrollView>
+      {renderFixedHeader()}
+      {!sideAlone && <BlurHeaderBackground />}
+    </View>
   );
 };

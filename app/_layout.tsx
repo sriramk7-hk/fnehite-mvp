@@ -33,23 +33,18 @@ export default function RootLayout() {
               <AuthProvider>
                 <Stack
                   screenOptions={{
-                    headerShown: true,
-                    headerTransparent: true,
-                    headerTitle: "",
-                    headerBackButtonMenuEnabled: false,
-                    headerBackVisible: false,
-                    headerBackground: () => <BlurHeaderBackground />,
+                    headerShown: false,
                   }}
                 >
                   <Stack.Screen name="index" options={{ headerShown: false }} />
-                  <Stack.Screen name="(auth)/landing-page" options={{ headerShown: true }} />
-                  <Stack.Screen name="(auth)/login" options={{ headerShown: true }} />
-                  <Stack.Screen name="(auth)/register" options={{ headerShown: true }} />
-                  <Stack.Screen name="(members)/edit/:id" options={{ headerShown: true }} />
-                  <Stack.Screen name="(investment)/select-portfolio" options={{ headerShown: true }} />
-                  <Stack.Screen name="(portfolio)/member-investment" options={{ headerShown: true }} />
-                  <Stack.Screen name="(memories)/add-memory" options={{ headerShown: true }} />
-                  <Stack.Screen name="(memories)/memories-timeline" options={{ headerShown: true }} />
+                  <Stack.Screen name="(auth)/landing-page" options={{ headerShown: false }} />
+                  <Stack.Screen name="(auth)/login" options={{ headerShown: false }} />
+                  <Stack.Screen name="(auth)/register" options={{ headerShown: false }} />
+                  <Stack.Screen name="(members)/edit/:id" options={{ headerShown: false }} />
+                  <Stack.Screen name="(investment)/select-portfolio" options={{ headerShown: false }} />
+                  <Stack.Screen name="(portfolio)/member-investment" options={{ headerShown: false }} />
+                  <Stack.Screen name="(memories)/add-memory" options={{ headerShown: false }} />
+                  <Stack.Screen name="(memories)/memories-timeline" options={{ headerShown: false }} />
                   <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
                 </Stack>
               </AuthProvider>

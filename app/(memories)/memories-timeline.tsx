@@ -8,13 +8,14 @@ import { MemoryTimeline } from "@/components/memories/memory-timeline"
 export default function MemoriesTimelinePage() {
     return (
         <ImageBackground source={GRADIENT_BACKGROUND_2} className="flex-1" resizeMode="cover">
-            <ScreenLayout className="flex-1">
-                <MemberInfoBadgeContainer>
-                    <VStack space="xl">
-                        <MemoryTimeline />
-                    </VStack>
-                </MemberInfoBadgeContainer>
-            </ScreenLayout>
+            <ScreenLayout 
+        className="flex-1"
+        fixedHeader={<MemberInfoBadgeContainer />}
+      >
+        <VStack space="xl">
+          <MemoryTimeline />
+        </VStack>
+      </ScreenLayout>
         </ImageBackground>
     );
 }

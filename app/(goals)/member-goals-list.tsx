@@ -17,17 +17,18 @@ export default function MemberGoalsList() {
 
   return (
     <ImageBackground source={GRADIENT_BACKGROUND_2} className="flex-1" resizeMode="cover">
-      <ScreenLayout className="flex-1">
-        <MemberInfoBadgeContainer>
-          <VStack space="lg" >
-            <SectionHeader
-              title="Goals"
-              actionLabel="Add Goal"
-              onAction={handleAddGoal}
-            />
-            <MemberGoalsDetail />
-          </VStack>
-        </MemberInfoBadgeContainer>
+      <ScreenLayout 
+        className="flex-1"
+        fixedHeader={<MemberInfoBadgeContainer />}
+      >
+        <VStack space="lg" >
+          <SectionHeader
+            title="Goals"
+            actionLabel="Add Goal"
+            onAction={handleAddGoal}
+          />
+          <MemberGoalsDetail />
+        </VStack>
       </ScreenLayout>
     </ImageBackground>
   );
