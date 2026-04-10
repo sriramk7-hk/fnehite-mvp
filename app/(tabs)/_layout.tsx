@@ -1,7 +1,7 @@
 import { Tabs } from 'expo-router';
 import React from 'react';
 import { HapticTab } from '@/components/haptic-tab';
-import { Octicons, FontAwesome } from '@expo/vector-icons';
+import { Octicons, FontAwesome, MaterialIcons } from '@expo/vector-icons';
 import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
@@ -55,15 +55,29 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
+        name="(goals)"
+        options={{
+          title: 'Goals',
+          tabBarIcon: ({ focused }) => (
+            <Octicons name="goal" size={28} color={focused ? activeIcon : inactiveIcon} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="(memories)"
+        options={{
+          title: 'Memories',
+          tabBarIcon: ({ focused }) => (
+            <MaterialIcons name="photo-album" size={28} color={focused ? activeIcon : inactiveIcon} />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="(profile)"
         options={{
           title: 'Profile',
           tabBarIcon: ({ focused }) => (
-            <FontAwesome
-              size={28}
-              name="user-circle"
-              color={focused ? activeIcon : inactiveIcon}
-            />
+            <FontAwesome size={28} name="user-circle" color={focused ? activeIcon : inactiveIcon} />
           ),
         }}
       />

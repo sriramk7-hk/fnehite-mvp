@@ -14,6 +14,7 @@ import { Svg, Path } from 'react-native-svg';
 import constants from "@/constants/constants"
 import { Ionicons } from '@expo/vector-icons';
 import { getR2PublicUrl } from "@/utils/upload";
+import { formatWithCommas } from "@/utils/util";
 
 interface MemberTileProps {
   id: string;
@@ -52,14 +53,14 @@ export const MemberTile = ({ name, profileImage, age, investedAmount = 0, change
             </HStack>
 
             <VStack className="items-end">
-              <Text className="text-2xl font-semibold">{constants.CURRENCY_SYMBOL} {investedAmount}</Text>
+              <Text className="text-2xl font-semibold">{constants.CURRENCY_SYMBOL} {formatWithCommas(investedAmount)}</Text>
             </VStack>
           </HStack>
 
           <VStack className="items-end">
             <HStack space="sm" className="items-center">
               <Text className="text-sm text-typography-500">Today:</Text>
-              <Text className={`text-md ${positive ? 'text-success-600' : 'text-error-600'}`}>{changeText}</Text>
+              <Text className={`text-md ${positive ? 'text-success-600' : 'text-error-600'}`}>{positive ? '+' : '-'}{formatWithCommas(change)}</Text>
             </HStack>
           </VStack>
 
