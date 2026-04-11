@@ -42,22 +42,28 @@ export default function TheVaultDashboard() {
         }
     }, [isOverviewError, isSummaryError]);
 
-    const handleNavigateToTimeline = (memberData: any) => {
-        useMembersStore.getState().setCurrentMember({
-            id: memberData.investorId,
-            name: memberData.name,
-            profileImage: memberData.profileImage,
-        } as any);
-        router.push(`/(memories)/memories-timeline`);
+    const handleNavigateToTimeline = async (memberData: any) => {
+
+        let members = await useMembersStore.getState().getLocalMembersList()
+        let member = members.find((m: any) => m.id === memberData.investorId)
+        if (member) {
+            useMembersStore.getState().setCurrentMember(member as any);
+            router.push(`/(memories)/memories-timeline`);
+        } else {
+            showMessage({ type: 'error', message: 'Member not found' })
+        }
     };
 
-    const handleAddMemory = (memberData: any) => {
-        useMembersStore.getState().setCurrentMember({
-            id: memberData.investorId,
-            name: memberData.name,
-            profileImage: memberData.profileImage,
-        } as any);
-        router.push(`/(memories)/add-memory`);
+    const handleAddMemory = async (memberData: any) => {
+
+        let members = await useMembersStore.getState().getLocalMembersList()
+        let member = members.find((m: any) => m.id === memberData.investorId)
+        if (member) {
+            useMembersStore.getState().setCurrentMember(member as any);
+            router.push(`/(memories)/add-memory`);
+        } else {
+            showMessage({ type: 'error', message: 'Member not found' })
+        }
     };
 
     // Extract avatars for the Hero card
