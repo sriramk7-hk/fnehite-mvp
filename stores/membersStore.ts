@@ -1,21 +1,31 @@
 import { create } from 'zustand';
 import { Member } from '@/data/members';
 import { setInvestorProfileId, removeInvestorProfileId } from '@/utils/axios';
+import storage from '@/utils/storage';
+
+const MEMBERS_LIST_KEY = 'finhite_members_list';
 
 type MembersState = {
   currentMember: Member | null;
   membersList: Member[];
   setCurrentMember: (m: Member | null) => void;
   updateCurrentMember: (patch: Partial<Member>) => void;
+  getLocalMembersList: () => Promise<Member[]>;
   setMembersList: (list: Member[]) => void;
   clear: () => void;
 };
 
 // Use the generic on create directly for better type safety
-export const useMembersStore = create<MembersState>((set) => ({
+export const useMembersStore = create<MembersState>((set, get) => ({
   currentMember: null,
   membersList: [],
-  
+
+  getLocalMembersList: async () => {
+    const membersList = await storage.getItem(MEMBERS_LIST_KEY);
+    set({ membersList });
+    return membersList || []
+  },
+
   setCurrentMember: (m) => {
     if (m?.id) {
       setInvestorProfileId(m.id);
@@ -28,15 +38,19 @@ export const useMembersStore = create<MembersState>((set) => ({
   updateCurrentMember: (patch) =>
     set((state) => ({
       // Only update if currentMember actually exists to prevent crashes
-      currentMember: state.currentMember 
-        ? { ...state.currentMember, ...patch } 
+      currentMember: state.currentMember
+        ? { ...state.currentMember, ...patch }
         : null,
     })),
 
-  setMembersList: (list) => set({ membersList: list }),
+  setMembersList: (list) => {
+    storage.setItem(MEMBERS_LIST_KEY, list);
+    set({ membersList: list });
+  },
 
   clear: () => {
     removeInvestorProfileId();
+    storage.removeItem(MEMBERS_LIST_KEY);
     set({ currentMember: null, membersList: [] });
   },
 }));

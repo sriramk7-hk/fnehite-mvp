@@ -30,6 +30,10 @@ export function MembersListComponent({ externalQuery }: { externalQuery?: any } 
   const members: Member[] = data?.investors || [];
 
   React.useEffect(() => {
+    useMembersStore.getState().setMembersList(members);
+  }, [members]);
+
+  React.useEffect(() => {
     if (isError) {
       showMessage({ type: 'error', message: (error as any)?.message || 'Failed to load members' });
     }

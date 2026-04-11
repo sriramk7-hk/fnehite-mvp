@@ -42,13 +42,15 @@ export default function GoalsList() {
         }
     }, [isOverviewError, isSummaryError]);
 
-    const handleMemberPress = (investor: InvestorGoalSummary) => {
-        useMembersStore.getState().setCurrentMember({
-            id: investor.investorId,
-            name: investor.name,
-            profileImage: investor.profileImage,
-        } as any);
-        router.push(`/(goals)/member-goals-list`);
+    const handleMemberPress = async (investor: InvestorGoalSummary) => {
+        let members = await useMembersStore.getState().getLocalMembersList()
+        let member = members.find((m: any) => m.id === investor.investorId)
+        if (member) {
+            useMembersStore.getState().setCurrentMember(member as any);
+            router.push(`/(goals)/member-goals-list`);
+        } else {
+            showMessage({ type: 'error', message: 'Member not found' })
+        }
     };
 
     return (
@@ -56,9 +58,9 @@ export default function GoalsList() {
             navbarPage
             className="pb-24"
             refreshControl={
-                <RefreshControl 
-                    refreshing={refreshing} 
-                    onRefresh={onRefresh} 
+                <RefreshControl
+                    refreshing={refreshing}
+                    onRefresh={onRefresh}
                 />
             }
         >

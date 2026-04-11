@@ -19,6 +19,11 @@ import { useMutation } from '@tanstack/react-query';
 import { createMFLumpsumOrder, createMFSIP, createMFBatchLumpsumOrder } from '@/api/purchase';
 import { useMessage } from "@/context/MessageContext";
 import { router } from "expo-router";
+import { useGoalsStore } from "@/stores/goalsStore";
+import { LinkToGoalModal } from "@/components/goals/link-to-goal-modal";
+import { updateGoalOrders } from "@/api/goals";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { Button, ButtonText } from "@/components/ui/button";
 
 type ConfirmTransactionProps = {
   onConfirm?: () => void;
@@ -62,7 +67,27 @@ export function ConfirmTransaction({ onConfirm }: ConfirmTransactionProps) {
   const [showSuccess, setShowSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { showMessage } = useMessage()
+  const { showMessage } = useMessage();
+  const isFromGoalFlow = useGoalsStore(s => s.isFromGoalFlow);
+  const setLinkingOrderId = useGoalsStore(s => s.setLinkingOrderId);
+  const clearGoalDraft = useGoalsStore(s => s.clear);
+
+  const [selectedGoal, setSelectedGoal] = useState<any>(null);
+  const [showLinkModal, setShowLinkModal] = useState(false);
+
+  const handleLinkSuccess = async (orderId: string) => {
+    if (selectedGoal?.goalId && orderId) {
+      try {
+        await updateGoalOrders(selectedGoal.goalId, {
+          linkOrderIds: [orderId],
+          unlinkOrderIds: []
+        });
+        showMessage({ message: `Investment linked to ${selectedGoal.goalName}!`, type: 'success' });
+      } catch (err) {
+        console.error("Failed to link order to goal:", err);
+      }
+    }
+  };
 
   // Mutation for creating MF Lumpsum Order
   const lumpsumMutation = useMutation({
@@ -70,12 +95,14 @@ export function ConfirmTransaction({ onConfirm }: ConfirmTransactionProps) {
     onSuccess: (data: any) => {
       setShowSuccess(true);
       setLoading(false);
+      handleLinkSuccess(data.orderId);
       handleNavigatePayment({ orderId: data.orderId, transactionId: data.transactionId, investmentType: ORDER_TYPE.LUMPSUM });
       onConfirm && onConfirm();
     },
     onError: (error: any) => {
       setLoading(false);
       showMessage({ message: "Order failed", type: "error" });
+      if (isFromGoalFlow) clearGoalDraft();
     },
   });
 
@@ -85,12 +112,14 @@ export function ConfirmTransaction({ onConfirm }: ConfirmTransactionProps) {
     onSuccess: (data: any) => {
       setShowSuccess(true);
       setLoading(false);
+      handleLinkSuccess(data.uniqueBundleOrderId);
       handleNavigatePayment({ orderId: data.uniqueBundleOrderId, bundleId: data.bundleId, investmentType: ORDER_TYPE.PREMADE });
       onConfirm && onConfirm();
     },
     onError: (error: any) => {
       setLoading(false);
       showMessage({ message: "Order failed", type: "error" });
+      if (isFromGoalFlow) clearGoalDraft();
     },
   });
 
@@ -100,17 +129,30 @@ export function ConfirmTransaction({ onConfirm }: ConfirmTransactionProps) {
     onSuccess: (data: any) => {
       setShowSuccess(true);
       setLoading(false);
-      handleNavigateHome();
-      showMessage({ message: "SIP Order Created successfully", type: "success" });
+      if (isFromGoalFlow) {
+        setLinkingOrderId(data.orderId);
+        showMessage({ message: "SIP Created! Returning to Goal...", type: "success" });
+        handleNavigateHome()
+        router.push("/(goals)/add-member-goals");
+      } else {
+        handleLinkSuccess(data.orderId);
+        handleNavigateHome();
+        showMessage({ message: "SIP Order Created successfully", type: "success" });
+      }
       onConfirm && onConfirm();
     },
     onError: (error: any) => {
       setLoading(false);
       showMessage({ message: "SIP Order failed", type: "error" });
-      handleNavigateHome()
+      if (isFromGoalFlow) {
+        clearGoalDraft();
+        handleNavigateHome()
+      } else {
+        handleNavigateHome()
+      }
     },
   });
- 
+
   const handleConfirmOrder = () => {
     setLoading(true);
     setError(null);
@@ -155,7 +197,7 @@ export function ConfirmTransaction({ onConfirm }: ConfirmTransactionProps) {
   }
 
   const handleNavigatePayment = (data: { orderId: string, transactionId?: string, bundleId?: string, investmentType: string }) => {
-    let paramsObj =  { orderId: data.orderId, investmentType: data.investmentType } as any
+    let paramsObj = { orderId: data.orderId, investmentType: data.investmentType } as any
     if (data?.transactionId) paramsObj.transactionId = data.transactionId
     if (data?.bundleId) paramsObj.bundleId = data.bundleId
     router.push({ pathname: "/(payments)/confirm-payment", params: paramsObj })
@@ -181,11 +223,11 @@ export function ConfirmTransaction({ onConfirm }: ConfirmTransactionProps) {
                   {
                     it.investmentType === ORDER_TYPE.SIP ?
                       <SIPInfo data={it} />
-                    : it.investmentType === ORDER_TYPE.LUMPSUM ? 
-                      <LumpsumInfo data={it} />
-                    : it.investmentType === ORDER_TYPE.PREMADE ?
-                      <BundleConstituents constituents={it.bundleConstituents || []} totalAmount={Number(it.amount) || 0} />
-                    : null
+                      : it.investmentType === ORDER_TYPE.LUMPSUM ?
+                        <LumpsumInfo data={it} />
+                        : it.investmentType === ORDER_TYPE.PREMADE ?
+                          <BundleConstituents constituents={it.bundleConstituents || []} totalAmount={Number(it.amount) || 0} />
+                          : null
                   }
                 </VStack>
               </VStack>
@@ -213,8 +255,48 @@ export function ConfirmTransaction({ onConfirm }: ConfirmTransactionProps) {
         </VStack>
       </Surface>
 
-      {/* Use key to force remount and reset slider state */}
+      {!isFromGoalFlow && (
+        <Surface style={styles.linkSurface}>
+          <HStack className="justify-between items-center">
+            <VStack space="xs" className="flex-1">
+              <Text style={styles.linkTitle}>
+                {selectedGoal ? "Linked to Goal" : "Link to a Goal?"}
+              </Text>
+              <Text style={styles.linkSub}>
+                {selectedGoal
+                  ? `${selectedGoal.goalName}`
+                  : "Track progress by adding this to a goal."}
+              </Text>
+            </VStack>
+            <Button
+              variant="outline"
+              size="sm"
+              onPress={() => setShowLinkModal(true)}
+              className="border-blue-200"
+            >
+              <HStack space="xs" className="items-center">
+                <MaterialCommunityIcons
+                  name={selectedGoal ? "pencil" : "link-variant"}
+                  size={16}
+                  color="#2563eb"
+                />
+                <ButtonText className="text-blue-600 font-bold">
+                  {selectedGoal ? "Change" : "Add to Goal"}
+                </ButtonText>
+              </HStack>
+            </Button>
+          </HStack>
+        </Surface>
+      )}
+
       <SwipeToConfirm loading={loading} confirmed={loading ? loading : showSuccess} onConfirm={handleConfirmOrder} />
+
+      <LinkToGoalModal
+        isOpen={showLinkModal}
+        onClose={() => setShowLinkModal(false)}
+        onSelect={(goal) => setSelectedGoal(goal)}
+        selectedGoalId={selectedGoal?.goalId}
+      />
 
       <SuccessModal loading={loading} visible={showSuccess} durationSeconds={2} message="Transaction confirmed" onDismiss={() => setShowSuccess(false)} />
     </VStack>
@@ -290,4 +372,20 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 3,
   },
+  linkSurface: {
+    padding: 16,
+    borderWidth: 1,
+    borderColor: '#dbeafe',
+    backgroundColor: '#eff6ff',
+    borderRadius: 16,
+  },
+  linkTitle: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#1e3a8a',
+  },
+  linkSub: {
+    fontSize: 13,
+    color: '#1e40af',
+  }
 });

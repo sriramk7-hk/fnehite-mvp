@@ -8,9 +8,9 @@ import MemberInfoBadgeContainer from "@/components/members/member-info-badge-con
 
 export default function SelectPortfolio() {
 
-    return (
-        <ImageBackground source={GRADIENT_BACKGROUND_2} className="flex-1" resizeMode="cover">
-            <ScreenLayout 
+  return (
+    <ImageBackground source={GRADIENT_BACKGROUND_2} className="flex-1" resizeMode="cover">
+      <ScreenLayout
         className="pb-24"
         fixedHeader={<MemberInfoBadgeContainer noEdit />}
       >
@@ -18,6 +18,6 @@ export default function SelectPortfolio() {
           <ConfirmTransaction />
         </VStack>
       </ScreenLayout>
-        </ImageBackground>
-    );
+    </ImageBackground>
+  );
 }

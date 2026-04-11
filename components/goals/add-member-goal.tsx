@@ -17,6 +17,8 @@ import { Button, ButtonText } from '@/components/ui/button';
 import constants from '@/constants/constants';
 import { Input, InputField } from '@/components/ui/input';
 import { useForm, Controller } from 'react-hook-form';
+import { useGoalsStore } from '@/stores/goalsStore';
+import { useEffect } from 'react';
 
 interface GoalFormData {
     category: string;
@@ -39,7 +41,7 @@ export function AddMemberGoal() {
     const [step, setStep] = useState(1);
     const [showDatePicker, setShowDatePicker] = useState(false);
 
-    const { control, handleSubmit, setValue, watch } = useForm<GoalFormData>({
+    const { control, handleSubmit, setValue, watch, reset, formState } = useForm<GoalFormData>({
         defaultValues: {
             category: 'education',
             goalName: '',
@@ -48,6 +50,44 @@ export function AddMemberGoal() {
             orderIds: []
         }
     });
+
+    const draftGoal = useGoalsStore(s => s.draftGoal);
+    const clearDraft = useGoalsStore(s => s.clear);
+    const linkingOrderId = useGoalsStore(s => s.linkingOrderId);
+    const setDraftGoal = useGoalsStore(s => s.setDraftGoal);
+    const setIsFromGoalFlow = useGoalsStore(s => s.setIsFromGoalFlow);
+    const setLinkingOrderId = useGoalsStore(s => s.setLinkingOrderId);
+
+    useEffect(() => {
+        if (draftGoal) {
+            let updatedDraft = { ...draftGoal };
+            let hasChanges = false;
+
+            // If we just came back with a new SIP, merge it into the store's draft immediately
+            if (linkingOrderId) {
+                const currentOrderIds = updatedDraft.orderIds || [];
+                if (!currentOrderIds.includes(linkingOrderId)) {
+                    updatedDraft.orderIds = [...currentOrderIds, linkingOrderId];
+                    hasChanges = true;
+                }
+                setLinkingOrderId(null);
+            }
+
+            if (hasChanges) {
+                setDraftGoal(updatedDraft);
+                return; // Let the next effect run handle the reset with fresh store data
+            }
+
+            reset({
+                ...draftGoal,
+                targetDate: new Date(draftGoal.targetDate),
+                orderIds: draftGoal.orderIds || []
+            });
+            setStep(3);
+        }
+    }, [draftGoal, linkingOrderId]);
+
+
 
     const category = watch('category');
     const selectedOrderIds = watch('orderIds');
@@ -62,16 +102,32 @@ export function AddMemberGoal() {
         enabled: step === 3 && !!currentMember?.id,
     });
 
+    const handleSuccess = () => {
+        clearDraft()
+        router.dismissAll()
+    }
+
     const createMutation = useMutation({
         mutationFn: createGoal,
         onSuccess: () => {
             showMessage({ type: 'success', message: 'Goal created successfully!' });
-            router.canGoBack() && router.back();
+            handleSuccess()
         },
         onError: (err: any) => {
+            clearDraft();
             showMessage({ type: 'error', message: err.message || 'Failed to create goal' });
         }
     });
+
+    const handleCreateNewSIP = () => {
+        const formData = watch();
+        setDraftGoal({
+            ...formData,
+            targetDate: formData.targetDate.toISOString()
+        });
+        setIsFromGoalFlow(true);
+        router.push('/(investment)/select-fund');
+    };
 
     const onSubmit = (data: GoalFormData) => {
         if (!data.goalName || !data.targetAmount) {
@@ -233,6 +289,20 @@ export function AddMemberGoal() {
                 <VStack className="pl-12" space="md">
                     <Text style={styles.subtitle}>Link your existing successful orders to this goal.</Text>
 
+                    <Pressable style={styles.addSIPBtn} onPress={handleCreateNewSIP}>
+                        <HStack space="md" className="items-center">
+                            <View style={styles.addSIPIconBox}>
+                                <MaterialCommunityIcons name="plus" size={24} color="#2563eb" />
+                            </View>
+                            <VStack>
+                                <Text style={styles.addSIPTitle}>Set up a new SIP</Text>
+                                <Text style={styles.addSIPSub}>Create a new investment for this goal</Text>
+                            </VStack>
+                        </HStack>
+                    </Pressable>
+
+                    <Text style={[styles.subtitle, { marginTop: 10, fontWeight: '600' }]}>Recent Orders</Text>
+
                     {isLoadingOrders ? (
                         <FormSkeleton />
                     ) : linkableOrdersResp?.orders?.length > 0 ? (
@@ -240,11 +310,11 @@ export function AddMemberGoal() {
                             control={control}
                             name="orderIds"
                             render={({ field: { onChange, value } }) => (
-                                <ScrollView style={{ maxHeight: 300 }} showsVerticalScrollIndicator={false}>
-                                    {linkableOrdersResp.orders.map((order: any) => {
+                                <VStack>
+                                    {linkableOrdersResp.orders.map((order: any, index: number) => {
                                         const isSelected = value.includes(order.orderId);
                                         const amount = `${constants.CURRENCY_SYMBOL}${parseFloat(order.amount?.toString() || "0").toLocaleString()}`
-                                        
+
                                         const toggleOrder = () => {
                                             if (isSelected) {
                                                 onChange(value.filter((id: string) => id !== order.orderId));
@@ -255,7 +325,7 @@ export function AddMemberGoal() {
 
                                         return (
                                             <Pressable
-                                                key={order.orderId}
+                                                key={index}
                                                 style={[styles.orderTile, isSelected && styles.orderTileSelected]}
                                                 onPress={toggleOrder}
                                             >
@@ -275,7 +345,7 @@ export function AddMemberGoal() {
                                             </Pressable>
                                         );
                                     })}
-                                </ScrollView>
+                                </VStack>
                             )}
                         />
                     ) : (
@@ -466,5 +536,33 @@ const styles = StyleSheet.create({
         fontSize: 13,
         color: '#1e40af',
         lineHeight: 18,
+    },
+    addSIPBtn: {
+        backgroundColor: '#f1f5f9',
+        borderWidth: 1,
+        borderColor: '#e2e8f0',
+        borderRadius: 14,
+        padding: 16,
+        borderStyle: 'dashed',
+    },
+    addSIPIconBox: {
+        width: 44,
+        height: 44,
+        borderRadius: 22,
+        backgroundColor: '#fff',
+        alignItems: 'center',
+        justifyContent: 'center',
+        borderWidth: 1,
+        borderColor: '#e2e8f0',
+    },
+    addSIPTitle: {
+        fontSize: 15,
+        fontWeight: '700',
+        color: '#1e293b',
+    },
+    addSIPSub: {
+        fontSize: 13,
+        color: '#64748b',
+        width: '80%',
     }
 });
