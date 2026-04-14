@@ -143,4 +143,6 @@ api.interceptors.request.use(
     }
 );
 
+console.log("API", api.getUri())
+
 export default { api, setAuthToken, removeAuthToken, setInvestorProfileId, removeInvestorProfileId };

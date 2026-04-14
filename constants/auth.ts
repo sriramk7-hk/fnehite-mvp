@@ -1,13 +1,14 @@
 const LOCAL = "192.168.1.141"
-const PROD = "finhite.com"
-const TARGET = "LOCAL" // LOCAL || PROD
-const PORT = TARGET === "LOCAL" ? "3000" : ""
-const DOMAIN = TARGET === "LOCAL" ? LOCAL : PROD
-const HTTP_PREFIX = TARGET === "LOCAL" ? "http://" : "https://"
+const PROD = "api.finhite.com"
+const TARGET = "PROD" // LOCAL || PROD
+const IS_LOCAL = TARGET === "LOCAL"
+const PORT = IS_LOCAL ? "3000" : ""
+const DOMAIN = IS_LOCAL ? LOCAL : PROD
+const HTTP_PREFIX = IS_LOCAL ? "http://" : "https://"
 
 const API_VI = "api/v1"
 
-const BASE_URL = `${HTTP_PREFIX}${DOMAIN}:${PORT}/`
+const BASE_URL = `${HTTP_PREFIX}${DOMAIN}${IS_LOCAL ? `:${PORT}` : ""}/`
 
 // ASYNC STORAGE KEYS
 const AUTH_TOKEN = "AUTH_TOKEN"

@@ -51,41 +51,41 @@ export default function Login() {
     }
 
     return (
-        
-    <ImageBackground source={LOGIN_BACKGROUND} className="flex-1" resizeMode="cover">
-        <ScreenLayout sideAlone={true}>
-            <Center className="flex-1 px-2 pt-12">
-                <Box className="p-6 max-w-96 rounded-2xl w-11/12 bg-white/90 shadow-md">
-                    <VStack className="pb-2" space="xs">
-                        <Heading size="xl" className="leading-[30px]">Welcome Back</Heading>
-                        <Text className="text-sm text-foreground/70">
-                            Enter your credentials to continue.
-                        </Text>
-                    </VStack>
 
-                    <VStack className="py-4" space="xl">
-                        <Input>
-                            <InputField placeholder="Email" value={credentials.userId || ""} onChangeText={(data) => handleInputChange(data, "userId")} />
-                        </Input>
-                        <Input>
-                            <InputField placeholder="Password" type="password" onChangeText={(data) => handleInputChange(data, "password")} />
-                        </Input>
+        <ImageBackground source={LOGIN_BACKGROUND} className="flex-1" resizeMode="cover">
+            <ScreenLayout sideAlone={true}>
+                <Center className="px-2 pt-12">
+                    <Box className="p-6 max-w-96 rounded-2xl w-11/12 bg-white/90 shadow-md">
+                        <VStack className="pb-2" space="xs">
+                            <Heading size="xl" className="leading-[30px]">Welcome Back</Heading>
+                            <Text className="text-sm text-foreground/70">
+                                Enter your credentials to continue.
+                            </Text>
+                        </VStack>
 
-                        <Button onPress={() => loginMutation.mutate()} disabled={loginMutation.isPending} style={[{ backgroundColor: ACCENT_COLORS.finhite_green }, styles.buttonStyle]}>
-                            {loginMutation.isPending ? <ButtonSpinner animating={true} /> : null}
-                            <ButtonText className="text-white">Login</ButtonText>
-                        </Button>
+                        <VStack className="py-4" space="xl">
+                            <Input>
+                                <InputField placeholder="Email" value={credentials.userId || ""} onChangeText={(data) => handleInputChange(data, "userId")} />
+                            </Input>
+                            <Input>
+                                <InputField placeholder="Password" type="password" onChangeText={(data) => handleInputChange(data, "password")} />
+                            </Input>
 
-                        <HStack reversed>
-                            <Link onPress={() => handleRegisterRedirect()}>
-                                <LinkText>Don't have an account? Register</LinkText>
-                            </Link>
-                        </HStack>
-                    </VStack>
-                </Box>
-            </Center>
-        </ScreenLayout>
-    </ImageBackground>
+                            <Button onPress={() => loginMutation.mutate()} disabled={loginMutation.isPending} style={[{ backgroundColor: ACCENT_COLORS.finhite_green }, styles.buttonStyle]}>
+                                {loginMutation.isPending ? <ButtonSpinner animating={true} /> : null}
+                                <ButtonText className="text-white">Login</ButtonText>
+                            </Button>
+
+                            <HStack reversed>
+                                <Link onPress={() => handleRegisterRedirect()}>
+                                    <LinkText>Don't have an account? Register</LinkText>
+                                </Link>
+                            </HStack>
+                        </VStack>
+                    </Box>
+                </Center>
+            </ScreenLayout>
+        </ImageBackground>
     )
 }
 
