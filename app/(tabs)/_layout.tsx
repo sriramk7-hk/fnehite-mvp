@@ -6,10 +6,16 @@ import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { AddInvestmentTabButton } from '@/components/home/add-investment-tab-button';
 import { SelectInvestorDrawer } from '@/components/investment/select-investor-drawer';
+import { useMembersStore } from '@/stores';
+import { useEffect } from 'react';
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
   const [isDrawerOpen, setDrawerOpen] = useState(false);
+
+  useEffect(() => {
+    useMembersStore.getState().getLocalMembersList();
+  }, []);
 
   const inactiveIcon = colorScheme === 'dark' ? Colors.dark.tabIconDefault : Colors.light.tabIconDefault;
   const activeIcon = colorScheme === 'dark' ? Colors.dark.tabIconSelected : Colors.light.tabIconSelected;

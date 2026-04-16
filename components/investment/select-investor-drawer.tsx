@@ -20,18 +20,14 @@ interface SelectInvestorDrawerProps {
 
 export const SelectInvestorDrawer = ({ isOpen, onClose }: SelectInvestorDrawerProps) => {
   const [selectedMember, setSelectedMember] = useState<Member | null>(null);
-  const [members, setmembers] = useState<Member[]>([])
+  const members = useMembersStore((state) => state.membersList);
 
 
   useEffect(() => {
-    LoadInvestors()
-  }, [])
-
-  const LoadInvestors = async () => {
-    let members = await useMembersStore.getState().getLocalMembersList()
-    console.log("MEMBERS", members)
-    setmembers(members)
-  }
+    if (isOpen) {
+      useMembersStore.getState().getLocalMembersList();
+    }
+  }, [isOpen]);
 
   const handleProceed = () => {
     if (selectedMember) {
