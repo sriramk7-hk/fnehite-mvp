@@ -8,8 +8,8 @@ import SystemMessage from '@/components/system-message';
 
 const AuthContext = createContext<authType.AuthContextType>({
   user: null,
-  login: async () => {},
-  logout: () => {},
+  login: async () => { },
+  logout: () => { },
   isLoading: true,
   isLoggedIn: false,
 });
@@ -23,9 +23,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const fetchAndSetUser = async () => {
     try {
       const userDetails = await queryClient.fetchQuery({
-          queryKey: userKeys.details(),
-          queryFn: AuthApi.getUserDetailsByToken,
-          staleTime: Infinity
+        queryKey: userKeys.details(),
+        queryFn: AuthApi.getUserDetailsByToken,
+        staleTime: Infinity
       });
 
       setUser(userDetails?.user?.userInfo || null);
@@ -39,29 +39,29 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     try {
       await fetchAndSetUser();
     } catch (error) {
-      logout(); 
+      logout();
       throw new Error("Login failed to finalize session.");
     }
   };
-  
+
   useEffect(() => {
     const checkSession = async () => {
       try {
-        const token = await storage.getItem(authConstants.AUTH_TOKEN); 
+        const token = await storage.getItem(authConstants.AUTH_TOKEN);
         if (token) {
-          await fetchAndSetUser(); 
+          await fetchAndSetUser();
         }
       } catch (error) {
         console.warn('Existing token failed to validate. Clearing session.', error);
-        AuthApi.logout(); 
+        AuthApi.logout();
         setUser(null);
       } finally {
         setIsLoading(false);
       }
     };
-    
+
     checkSession();
-  }, [queryClient]); 
+  }, [queryClient]);
 
   const logout = async () => {
     setIsloggingOut(true);
@@ -69,6 +69,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       try {
         await AuthApi.logout();
         setUser(null);
+        await storage.clearStorage();
         queryClient.removeQueries({ queryKey: userKeys.all });
       } finally {
         setIsloggingOut(false);
@@ -79,8 +80,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   return (
     <AuthContext.Provider value={{ user, login, logout, isLoading, isLoggedIn: !!user }}>
       {
-          isLoggingOut ? 
-              <SystemMessage type="info" message={"Logging Out..."} position="slide-down" />
+        isLoggingOut ?
+          <SystemMessage type="info" message={"Logging Out..."} position="slide-down" />
           : null
       }
       {children}

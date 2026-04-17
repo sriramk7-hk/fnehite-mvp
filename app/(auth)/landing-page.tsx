@@ -16,7 +16,7 @@ export default function LandingPage() {
 
   return (
     <ImageBackground source={LANDING_BACKGROUND} className="flex-1" resizeMode="cover">
-      <ScreenLayout sideAlone={true} scrollable={false}>
+      <ScreenLayout sideAlone={true} scrollable={false} className="flex-1">
         <BackgroundGradient style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, opacity: 0.12 }} />
         <View className="flex-1 justify-end">
           <Box className="p-6 pb-16">

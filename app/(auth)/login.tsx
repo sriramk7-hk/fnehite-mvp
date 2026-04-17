@@ -1,7 +1,8 @@
 import { Text } from "@/components/ui/text"
 import { Heading } from "@/components/ui/heading"
 import { VStack } from "@/components/ui/vstack"
-import { Input, InputField } from "@/components/ui/input"
+import { Input, InputField, InputSlot, InputIcon } from "@/components/ui/input"
+import { EyeIcon, EyeOffIcon } from "@/components/ui/icon"
 import { Button, ButtonSpinner, ButtonText } from "@/components/ui/button"
 import { useState } from "react"
 import * as AuthType from "@/types/auth"
@@ -25,6 +26,7 @@ export default function Login() {
     const { login, isLoggedIn } = useAuth();
     const { showMessage } = useMessage();
     const [credentials, setCredentials] = useState<AuthType.LoginCredentials>({ userId: "", password: "" })
+    const [showPassword, setShowPassword] = useState(false)
 
     const handleInputChange = (value: string, field: string) => {
         setCredentials((prev) => ({ ...prev, [field]: value }))
@@ -53,8 +55,8 @@ export default function Login() {
     return (
 
         <ImageBackground source={LOGIN_BACKGROUND} className="flex-1" resizeMode="cover">
-            <ScreenLayout sideAlone={true}>
-                <Center className="px-2 pt-12">
+            <ScreenLayout sideAlone={true} className="flex-1">
+                <Center className="flex-1 px-2">
                     <Box className="p-6 max-w-96 rounded-2xl w-11/12 bg-white/90 shadow-md">
                         <VStack className="pb-2" space="xs">
                             <Heading size="xl" className="leading-[30px]">Welcome Back</Heading>
@@ -68,7 +70,10 @@ export default function Login() {
                                 <InputField placeholder="Email" value={credentials.userId || ""} onChangeText={(data) => handleInputChange(data, "userId")} />
                             </Input>
                             <Input>
-                                <InputField placeholder="Password" type="password" onChangeText={(data) => handleInputChange(data, "password")} />
+                                <InputField placeholder="Password" type={showPassword ? "text" : "password"} onChangeText={(data) => handleInputChange(data, "password")} />
+                                <InputSlot className="pr-3" onPress={() => setShowPassword((showState) => !showState)}>
+                                    <InputIcon as={showPassword ? EyeIcon : EyeOffIcon} />
+                                </InputSlot>
                             </Input>
 
                             <Button onPress={() => loginMutation.mutate()} disabled={loginMutation.isPending} style={[{ backgroundColor: ACCENT_COLORS.finhite_green }, styles.buttonStyle]}>

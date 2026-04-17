@@ -104,6 +104,7 @@ export const ScreenLayout = ({
       <ScrollView
         ref={scrollRef}
         className="flex-1"
+        contentContainerStyle={{ flexGrow: 1 }}
         refreshControl={refreshControl}
         onScroll={onScrollEvent}
         scrollEventThrottle={16}

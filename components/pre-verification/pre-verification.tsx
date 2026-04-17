@@ -3,7 +3,7 @@ import { postPreVerification } from "@/api/preverfication";
 import { useMembersStore } from "@/stores";
 import TouchableOpacityLink from "@/components/ui/touchableopacitylink";
 import SuccessModal from "../ui/success-modal";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 
 export function PreVerification({
     isPanVerified = false,
@@ -22,6 +22,15 @@ export function PreVerification({
 
     const [showSuccess, setShowSuccess] = useState(false);
     const [loading, setLoading] = useState(false)
+    const hasFetched = useRef(false);
+
+    useEffect(() => {
+        if (!hasFetched.current) {
+            hasFetched.current = true;
+            handleVerification();
+        }
+    }, []);
+
     const handleVerification = async () => {
         setLoading(true)
         // Prepare API body
