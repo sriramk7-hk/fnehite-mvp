@@ -4,7 +4,7 @@ import { Text } from '@/components/ui/text';
 import { HStack } from '@/components/ui/hstack';
 
 interface ScrollButtonMenuProps {
-  options: Array<{ name: string; value: string }>;
+  options: Array<{ name: string; value: string, inactive?: boolean }>;
   selectedValue: string;
   onSelect: (id: string) => void;
 }
@@ -24,7 +24,7 @@ const ScrollButtonMenu: React.FC<ScrollButtonMenuProps> = ({ options, selectedVa
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false}>
         <HStack space="md">
-            {options.map((option) => (
+            {options.map((option) => !option.inactive && (
                 <Pressable
                 key={option.value}
                 onPress={() => onSelect(option.value)}
