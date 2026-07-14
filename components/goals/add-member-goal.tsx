@@ -129,6 +129,16 @@ export function AddMemberGoal() {
         router.push('/(investment)/select-fund');
     };
 
+    const handleCreateNewLumpsum = () => {
+        const formData = watch();
+        setDraftGoal({
+            ...formData,
+            targetDate: formData.targetDate.toISOString()
+        });
+        setIsFromGoalFlow(true);
+        router.push('/(investment)/select-fund');
+    };
+
     const onSubmit = (data: GoalFormData) => {
         if (!data.goalName || !data.targetAmount) {
             showMessage({ type: 'error', message: 'Please provide a name and target amount.' });
@@ -297,6 +307,18 @@ export function AddMemberGoal() {
                             <VStack>
                                 <Text style={styles.addSIPTitle}>Set up a new SIP</Text>
                                 <Text style={styles.addSIPSub}>Create a new investment for this goal</Text>
+                            </VStack>
+                        </HStack>
+                    </Pressable>
+
+                    <Pressable style={styles.addSIPBtn} onPress={handleCreateNewLumpsum}>
+                        <HStack space="md" className="items-center">
+                            <View style={styles.addSIPIconBox}>
+                                <MaterialCommunityIcons name="cash-multiple" size={24} color="#2563eb" />
+                            </View>
+                            <VStack>
+                                <Text style={styles.addSIPTitle}>Set up a new lumpsum</Text>
+                                <Text style={styles.addSIPSub}>Fund this goal with a one-time investment</Text>
                             </VStack>
                         </HStack>
                     </Pressable>

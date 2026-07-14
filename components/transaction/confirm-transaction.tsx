@@ -72,7 +72,8 @@ export function ConfirmTransaction({ onConfirm }: ConfirmTransactionProps) {
   const setLinkingOrderId = useGoalsStore(s => s.setLinkingOrderId);
   const clearGoalDraft = useGoalsStore(s => s.clear);
 
-  const [selectedGoal, setSelectedGoal] = useState<any>(null);
+  const preLinkedGoal = orders?.[0]?.linkedGoal ?? null;
+  const [selectedGoal, setSelectedGoal] = useState<any>(preLinkedGoal);
   const [showLinkModal, setShowLinkModal] = useState(false);
 
   const handleLinkSuccess = async (orderId: string) => {

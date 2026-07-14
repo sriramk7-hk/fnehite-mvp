@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, Pressable, FlatList, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, FlatList, ActivityIndicator } from 'react-native';
 import { Image } from 'expo-image';
 import { HStack } from '@/components/ui/hstack';
 import { VStack } from '@/components/ui/vstack';
@@ -8,14 +8,10 @@ import { NoData } from '@/components/ui/no-data';
 import { useTimeline, useGoalTimeline } from '@/hooks/useMemories';
 import { useMembersStore } from '@/stores/membersStore';
 import { useRouter } from 'expo-router';
-import { useQuery } from '@tanstack/react-query';
-import { goalKeys, fetchGoalById } from '@/api/goals';
-import { CircularProgress } from '@/components/ui/CircularProgress';
-import constants from '@/constants/constants';
-import { Surface } from '@/components/ui/surface';
-import { ArrowLeft } from 'lucide-react-native';
 import { getR2PublicUrl } from '@/utils/upload';
 import { SectionHeader } from '@/components/ui/section-header';
+import { usePaginatedList } from '@/hooks/usePaginatedList';
+import { ACCENT_COLORS } from '@/constants/theme';
 
 const getTypeIcon = (type: string) => {
 	switch (type) {
@@ -87,9 +83,10 @@ const TimelineItem: React.FC<TimelineItemProps> = ({ item, isLast }) => {
 interface MemoryTimelineProps {
 	investorId?: string;
 	goalId?: string;
+	onEndReachedRef?: React.MutableRefObject<(() => void) | null>;
 }
 
-export function MemoryTimeline({ investorId, goalId }: MemoryTimelineProps) {
+export function MemoryTimeline({ investorId, goalId, onEndReachedRef }: MemoryTimelineProps) {
 	const currentMember = useMembersStore(s => s.currentMember);
 	const resolvedId = investorId || currentMember?.id || '';
 	const router = useRouter();
@@ -100,6 +97,17 @@ export function MemoryTimeline({ investorId, goalId }: MemoryTimelineProps) {
 
 	const { data: timelineResp, isLoading } = goalId ? goalTimeline : generalTimeline;
 	const timeline = timelineResp?.data || [];
+
+	const { visible, hasMore, loadMore } = usePaginatedList(timeline);
+
+	// Expose loadMore to the outer ScreenLayout via ref
+	React.useEffect(() => {
+		if (!onEndReachedRef) return;
+		onEndReachedRef.current = loadMore;
+		return () => {
+			onEndReachedRef.current = null;
+		};
+	}, [onEndReachedRef, loadMore]);
 
 	const handleAddMemory = () => {
 		router.push({
@@ -127,18 +135,23 @@ export function MemoryTimeline({ investorId, goalId }: MemoryTimelineProps) {
 			/>
 
 			{/* Timeline List */}
-			{timeline.length === 0 ? (
+			{visible.length === 0 ? (
 				<NoData message="No memories or milestones yet" />
 			) : (
-				<FlatList
-					data={timeline}
-					keyExtractor={(item: any) => item.id}
-					renderItem={({ item, index }) => (
-						<TimelineItem item={item} isLast={index === timeline.length - 1} />
-					)}
-					scrollEnabled={false}
-					contentContainerStyle={styles.listContent}
-				/>
+				<>
+					<FlatList
+						data={visible}
+						keyExtractor={(item: any) => String(item.id)}
+						renderItem={({ item, index }) => (
+							<TimelineItem item={item} isLast={index === visible.length - 1 && !hasMore} />
+						)}
+						scrollEnabled={false}
+						contentContainerStyle={styles.listContent}
+					/>
+					{hasMore ? (
+						<ActivityIndicator color={ACCENT_COLORS.finhite_blue} style={{ paddingVertical: 12 }} />
+					) : null}
+				</>
 			)}
 		</VStack>
 	);

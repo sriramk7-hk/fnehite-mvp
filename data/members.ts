@@ -57,23 +57,3 @@ export interface Member {
     endDate: string;
   }>;
 }
-
-const MEMBER_PORTFOLIO_MENU_ITEMS = {
-  ORDERS: "orders",
-  HOLDINGS: "holdings",
-  ACTIVE_SIP: "activeSip",
-  TRANSACTIONS: "transactions"
-}
-
-const MEMBER_PORTFOLIO_PAGE_MENU = [
-  {
-    name: "Pending Orders", value: MEMBER_PORTFOLIO_MENU_ITEMS.ORDERS
-  },
-  { name: "Holdings", value: MEMBER_PORTFOLIO_MENU_ITEMS.HOLDINGS, inactive: true}
-  , {
-    name: "SIPs", value: MEMBER_PORTFOLIO_MENU_ITEMS.ACTIVE_SIP,
-  }, {
-    name: "Transactions", value: MEMBER_PORTFOLIO_MENU_ITEMS.TRANSACTIONS,
-  }]
-
-export { MEMBER_PORTFOLIO_MENU_ITEMS, MEMBER_PORTFOLIO_PAGE_MENU }

@@ -79,10 +79,51 @@ const MUTUAL_FUNDS_ANALYTICS_TIMELINE = {
 	ONE_WEEK: "1_week",
 } as const;
 
+const SIP_PLAN_STATUS = {
+	CREATED: "created",
+	ACTIVE: "active",
+	CANCELLED: "cancelled",
+	COMPLETED: "completed",
+	FAILED: "failed",
+	REVIEW_COMPLETED: "review_completed",
+	CONFIRMED: "confirmed",
+	SUBMITTED: "submitted",
+} as const;
+
+const SIP_CANCELLATION_CODE = {
+	AMOUNT_NOT_AVAILABLE: "amount_not_available",
+	INVESTMENT_RETURNS_NOT_AS_EXPECTED: "investment_returns_not_as_expected",
+	EXIT_LOAD_NOT_AS_EXPECTED: "exit_load_not_as_expected",
+	SWITCH_TO_OTHER_SCHEME: "switch_to_other_scheme",
+	FUND_MANAGER_CHANGED: "fund_manager_changed",
+	INVESTMENT_GOAL_COMPLETE: "investment_goal_complete",
+	MANDATE_NOT_READY: "mandate_not_ready",
+	INVEST_LATER: "invest_later",
+	CUSTOMER_SUPPORT_NOT_SATISFACTORY: "customer_support_not_satisfactory",
+	AMC_SUPPORT_NOT_SATISFACTORY: "amc_support_not_satisfactory",
+	CUSTOM_REASON: "custom_reason",
+} as const;
+
 export type FundCategoryValue = (typeof FUND_CATEGORY)[keyof typeof FUND_CATEGORY];
 export type FundSubCategoryValue = (typeof FUND_SUB_CATEGORY)[keyof typeof FUND_SUB_CATEGORY];
 export type MutualFundsAnalyticsTimelineValue =
 	(typeof MUTUAL_FUNDS_ANALYTICS_TIMELINE)[keyof typeof MUTUAL_FUNDS_ANALYTICS_TIMELINE];
+export type SipPlanStatusValue = (typeof SIP_PLAN_STATUS)[keyof typeof SIP_PLAN_STATUS];
+export type SipCancellationCodeValue = (typeof SIP_CANCELLATION_CODE)[keyof typeof SIP_CANCELLATION_CODE];
+
+const SIP_CANCELLATION_CODE_LABELS: Record<SipCancellationCodeValue, string> = {
+	[SIP_CANCELLATION_CODE.AMOUNT_NOT_AVAILABLE]: "I don't have the funds right now",
+	[SIP_CANCELLATION_CODE.INVESTMENT_RETURNS_NOT_AS_EXPECTED]: "Returns are not as expected",
+	[SIP_CANCELLATION_CODE.EXIT_LOAD_NOT_AS_EXPECTED]: "Exit load is not as expected",
+	[SIP_CANCELLATION_CODE.SWITCH_TO_OTHER_SCHEME]: "Switching to another scheme",
+	[SIP_CANCELLATION_CODE.FUND_MANAGER_CHANGED]: "Fund manager change",
+	[SIP_CANCELLATION_CODE.INVESTMENT_GOAL_COMPLETE]: "Investment goal already met",
+	[SIP_CANCELLATION_CODE.MANDATE_NOT_READY]: "Mandate is not ready",
+	[SIP_CANCELLATION_CODE.INVEST_LATER]: "Want to invest later",
+	[SIP_CANCELLATION_CODE.CUSTOMER_SUPPORT_NOT_SATISFACTORY]: "Distributor support not satisfactory",
+	[SIP_CANCELLATION_CODE.AMC_SUPPORT_NOT_SATISFACTORY]: "AMC support not satisfactory",
+	[SIP_CANCELLATION_CODE.CUSTOM_REASON]: "Other (specify reason)",
+};
 
 export {
 	FUND_PACKAGE,
@@ -94,4 +135,7 @@ export {
 	FUND_OPTION,
 	TRANSACTION_TYPE,
 	SIP_FREQUENCY,
+	SIP_PLAN_STATUS,
+	SIP_CANCELLATION_CODE,
+	SIP_CANCELLATION_CODE_LABELS,
 };

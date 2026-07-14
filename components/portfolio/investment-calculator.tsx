@@ -13,10 +13,11 @@ import { INVESTMENT_OPTIONS } from '@/constants/menu';
 
 interface InvestmentCalculatorProps {
   onInvestmentTypeChange: (id: string) => void;
+  initialMode?: string;
 }
 
-const InvestmentCalculator = ({ onInvestmentTypeChange }: InvestmentCalculatorProps) => {
-  const [mode, setMode] = useState(INVESTMENT_OPTIONS.SIP);
+const InvestmentCalculator = ({ onInvestmentTypeChange, initialMode }: InvestmentCalculatorProps) => {
+  const [mode, setMode] = useState(initialMode ?? INVESTMENT_OPTIONS.SIP);
   const [monthlyInvestment, setMonthlyInvestment] = useState(8000);
   const [lumpSumInvestment, setLumpSumInvestment] = useState(80000);
   const [annualReturn, setAnnualReturn] = useState(15);

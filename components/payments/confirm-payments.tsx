@@ -4,7 +4,7 @@ import { PAYMENT_METHODS } from '@/constants/transaction'
 import { ACCENT_COLORS } from '@/constants/theme'
 import { Text } from '@/components/ui/text'
 import { useMutation } from '@tanstack/react-query'
-import { getMFOrderReviewStatus, OrderConsentUpdation, CreatePayment, completeMFOrder } from '@/api/purchase'
+import { getMFOrderReviewStatus, OrderConsentUpdation, CreatePayment, completeMFOrder, retryMFPurchase } from '@/api/purchase'
 import { useMessage } from '@/context/MessageContext'
 import { useRouter, useLocalSearchParams } from 'expo-router'
 import SuccessModal from '@/components/ui/success-modal'
@@ -13,6 +13,9 @@ import * as WebBrowser from 'expo-web-browser';
 import constants from '@/constants/constants'
 import storage from '@/utils/storage'
 import { getOrderStatus } from '@/api/fund'
+import { ORDER_TYPE } from '@/constants/fund'
+import { LumpsumProcessingSteps, type LumpsumStep } from '@/components/payments/lumpsum-processing-steps'
+import { useGoalsStore } from '@/stores/goalsStore'
 
 type PaymentFlowStep = 'init' | 'processing' | 'gateway' | 'complete'
 const PAYMENT_FLOW_STORAGE_KEY = 'payment-flow:current'
@@ -41,7 +44,10 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
   const [flowOrderId, setFlowOrderId] = useState<string>(orderId)
   const [flowTransactionId, setFlowTransactionId] = useState<string>(transactionId)
   const [flowInvestmentType, setFlowInvestmentType] = useState<string>(investmentType)
-  const [method, setMethod] = useState<string>(PAYMENT_METHODS.ACH)
+  const isLumpsum = (flowInvestmentType || investmentType) === ORDER_TYPE.LUMPSUM
+  const isRetryVal = String(isRetry || '').toLowerCase() === 'true'
+  const [method, setMethod] = useState<string>(isLumpsum ? PAYMENT_METHODS.UPI : PAYMENT_METHODS.ACH)
+  const hasAutoInitiatedRef = useRef(false)
   const [amount, setAmount] = useState<string>('')
   const [loading, setLoading] = useState(false)
   const [step, setStep] = useState<PaymentFlowStep>('init')
@@ -65,12 +71,14 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
   const amountNumber = parseFloat(amount || '0')
 
   const showLoadingModal = (message: string) => {
+    if (isLumpsum) return
     setModalMessage(message)
     setModalLoading(true)
     setModalVisible(true)
   }
 
   const showSuccessModal = (message: string) => {
+    if (isLumpsum) return
     setModalMessage(message)
     setModalLoading(false)
     setModalVisible(true)
@@ -115,6 +123,16 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
       if (completeResp?.isOrderComplete) {
         setStep('complete')
         await clearPersistedFlowState()
+        const { isFromGoalFlow, setLinkingOrderId } = useGoalsStore.getState()
+        if (isFromGoalFlow) {
+          setLinkingOrderId(effectiveOrderId)
+          showSuccessModal('Investment created! Returning to goal...')
+          setTimeout(() => {
+            router.dismissAll()
+            router.push('/(goals)/add-member-goals')
+          }, 1200)
+          return
+        }
         showSuccessModal('Payment successful!')
         setTimeout(() => {
           router.replace('/(payments)/payment-success')
@@ -142,8 +160,13 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
         throw new Error('Missing order context for payment')
       }
 
-      // Check if consent needs updation
-      if (!isConsentUpdated) {
+      if (isRetryVal) {
+        // Retry re-places the order at the AMC (assigns a fresh mfPurchaseReferenceId)
+        // before we create a new payment. Consent was captured on the original order.
+        showLoadingModal('Retrying your order...')
+        const retryResp = await retryMFPurchase({ orderId: effectiveOrderId })
+        if (!retryResp?.status) throw new Error('Retry failed')
+      } else if (!isConsentUpdated) {
         showLoadingModal('Updating order consent...')
         const consentResp = await OrderConsentUpdation({ orderId: effectiveOrderId })
         if (!consentResp?.status) throw new Error('Consent update failed')
@@ -229,7 +252,6 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
           return
         }
 
-        const isRetryVal = String(isRetry || '').toLowerCase() === 'true';
         if (isRetryVal && amountProp) {
           setAmount(amountProp);
           setStep('processing');
@@ -360,6 +382,27 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paymentCompletedValue, step, isHydrated]);
 
+  // LUMPSUM auto-flow: once we've hydrated into 'processing', fire consent + payment.
+  useEffect(() => {
+    if (!isHydrated || !isLumpsum || step !== 'processing') return
+    if (hasAutoInitiatedRef.current) return
+    if (initiatePaymentMutation.isPending) return
+    hasAutoInitiatedRef.current = true
+    setMethod(PAYMENT_METHODS.UPI)
+    initiatePaymentMutation.mutate()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isHydrated, isLumpsum, step]);
+
+  // For LUMPSUM auto-flow, never surface the fallback buttons. If the browser
+  // was dismissed or polling timed out, silently resume polling instead.
+  useEffect(() => {
+    if (!isLumpsum) return
+    if (step !== 'gateway') return
+    if (waitingReason !== 'awaiting-user') return
+    hasAutoFinalizeTriggered.current = false
+    setWaitingReason('polling')
+  }, [isLumpsum, step, waitingReason]);
+
   // Main payment flow
   const handleCompletePayment = () => {
     initiatePaymentMutation.mutate()
@@ -389,6 +432,65 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
     await clearPersistedFlowState()
     router.dismissAll()
   };
+
+  if (isLumpsum) {
+    const confirmStatus: LumpsumStep['status'] =
+      step === 'processing' && !initiatePaymentMutation.isPending && !hasAutoInitiatedRef.current
+        ? 'pending'
+        : step === 'processing' && initiatePaymentMutation.isPending
+          ? 'active'
+          : 'done'
+
+    const paymentStatus: LumpsumStep['status'] =
+      step === 'gateway' && !finalizeMutation.isPending && step !== 'complete'
+        ? 'active'
+        : step === 'complete' || finalizeMutation.isPending || finalizeMutation.isSuccess
+          ? 'done'
+          : 'pending'
+
+    const finalizeStatus: LumpsumStep['status'] =
+      step === 'complete' || finalizeMutation.isSuccess
+        ? 'done'
+        : finalizeMutation.isPending
+          ? 'active'
+          : 'pending'
+
+    const lumpsumSteps: LumpsumStep[] = [
+      {
+        id: 'confirm',
+        title: 'Confirming order',
+        subtitle: `Preparing ${constants.CURRENCY_SYMBOL}${amount || '0'} investment`,
+        status: confirmStatus,
+      },
+      {
+        id: 'payment',
+        title: 'Processing UPI payment',
+        subtitle:
+          paymentStatus === 'active'
+            ? 'Complete the UPI request in your browser.'
+            : 'Waiting for payment authorisation.',
+        status: paymentStatus,
+      },
+      {
+        id: 'finalize',
+        title: 'Finalizing investment',
+        subtitle: 'Confirming your order with the AMC.',
+        status: finalizeStatus,
+      },
+    ]
+
+    return (
+      <View>
+        <LumpsumProcessingSteps steps={lumpsumSteps} />
+        <SuccessModal
+          visible={modalVisible}
+          loading={modalLoading}
+          durationSeconds={modalLoading ? 0 : 2}
+          message={modalMessage}
+        />
+      </View>
+    )
+  }
 
   return (
     <View>

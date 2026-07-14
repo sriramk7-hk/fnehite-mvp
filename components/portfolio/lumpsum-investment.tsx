@@ -1,12 +1,14 @@
 import React, { useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Info } from 'lucide-react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { HStack } from '@/components/ui/hstack';
 import { VStack } from '@/components/ui/vstack';
 import { Text } from '@/components/ui/text';
 import { useFundStore, useOrdersStore, useMembersStore } from '@/stores';
 import { NumPad } from '@/components/ui/numpad';
 import { ORDER_TYPE } from '@/constants/fund';
+import { INVESTMENT_OPTIONS } from '@/constants/menu';
 import { useCartStore } from '@/stores/cart-store';
 import { CART_MODE, CART_ITEM_TYPE, CART_COPY, type CartAddErrorType } from '@/constants/cart';
 import CartModeConflictDrawer from '@/components/cart/cart-mode-conflict-drawer';
@@ -15,6 +17,15 @@ import { PaymentEntryHeader } from '@/components/payments/payment-entry-header';
 import { AmountDisplay } from '@/components/payments/amount-display';
 import { AmountQuickAddChips } from '@/components/payments/amount-quick-add-chips';
 import { PaymentEntryFooter } from '@/components/payments/payment-entry-footer';
+import { LinkToGoalModal } from '@/components/goals/link-to-goal-modal';
+import InvestmentCalculator from '@/components/portfolio/investment-calculator';
+import {
+	Actionsheet,
+	ActionsheetBackdrop,
+	ActionsheetContent,
+	ActionsheetDragIndicator,
+	ActionsheetDragIndicatorWrapper,
+} from '@/components/ui/actionsheet';
 
 const PRESET_ADDS = [5000, 10000, 30000];
 
@@ -35,6 +46,9 @@ function formatDayMonth(d: Date) {
 export default function LumpsumInvestment({ onProceed }: { onProceed: () => void }) {
 	const [amountStr, setAmountStr] = useState('');
 	const [conflict, setConflict] = useState<CartAddErrorType | null>(null);
+	const [selectedGoal, setSelectedGoal] = useState<any>(null);
+	const [showLinkModal, setShowLinkModal] = useState(false);
+	const [showCalculator, setShowCalculator] = useState(false);
 	const { showMessage } = useMessage();
 	const addToCart = useCartStore((s) => s.addItem);
 	const clearCart = useCartStore((s) => s.clear);
@@ -102,6 +116,7 @@ export default function LumpsumInvestment({ onProceed }: { onProceed: () => void
 				investmentType: ORDER_TYPE.LUMPSUM,
 				fund,
 				amount,
+				linkedGoal: selectedGoal ?? null,
 			},
 		]);
 		onProceed();
@@ -121,6 +136,30 @@ export default function LumpsumInvestment({ onProceed }: { onProceed: () => void
 					<Text style={styles.navText}>Expected NAV date: {navLabel}</Text>
 					<Info size={12} color="#94a3b8" />
 				</HStack>
+
+				<HStack space="sm" style={styles.optionsRow}>
+					<Pressable
+						onPress={() => setShowLinkModal(true)}
+						style={[styles.optionPill, selectedGoal && styles.optionPillActive]}
+					>
+						<MaterialCommunityIcons
+							name={selectedGoal ? 'link-variant' : 'link-variant-plus'}
+							size={14}
+							color="#2563eb"
+						/>
+						<Text style={styles.optionPillText} numberOfLines={1}>
+							{selectedGoal ? selectedGoal.goalName : 'Link to Goal'}
+						</Text>
+					</Pressable>
+
+					<Pressable
+						onPress={() => setShowCalculator(true)}
+						style={styles.optionPill}
+					>
+						<MaterialCommunityIcons name="calculator-variant" size={14} color="#2563eb" />
+						<Text style={styles.optionPillText}>Analyse & plan</Text>
+					</Pressable>
+				</HStack>
 			</VStack>
 
 			<View style={styles.bottom}>
@@ -138,6 +177,29 @@ export default function LumpsumInvestment({ onProceed }: { onProceed: () => void
 				onCancel={() => setConflict(null)}
 				onClearAndRetry={handleClearAndRetry}
 			/>
+
+			<LinkToGoalModal
+				isOpen={showLinkModal}
+				onClose={() => setShowLinkModal(false)}
+				onSelect={(goal) => setSelectedGoal(goal)}
+				selectedGoalId={selectedGoal?.goalId}
+			/>
+
+			<Actionsheet isOpen={showCalculator} onClose={() => setShowCalculator(false)}>
+				<ActionsheetBackdrop />
+				<ActionsheetContent className="pb-6 px-4 bg-white rounded-t-3xl">
+					<ActionsheetDragIndicatorWrapper>
+						<ActionsheetDragIndicator />
+					</ActionsheetDragIndicatorWrapper>
+					<Text style={styles.sheetTitle}>Analyse & plan</Text>
+					<ScrollView style={styles.sheetScroll} showsVerticalScrollIndicator={false}>
+						<InvestmentCalculator
+							initialMode={INVESTMENT_OPTIONS.LUMPSUM}
+							onInvestmentTypeChange={() => {}}
+						/>
+					</ScrollView>
+				</ActionsheetContent>
+			</Actionsheet>
 		</View>
 	);
 }
@@ -161,9 +223,46 @@ const styles = StyleSheet.create({
 		fontSize: 12,
 		color: '#94a3b8',
 	},
+	optionsRow: {
+		marginTop: 12,
+		justifyContent: 'center',
+	},
+	optionPill: {
+		flexDirection: 'row',
+		alignItems: 'center',
+		gap: 6,
+		paddingHorizontal: 12,
+		paddingVertical: 8,
+		borderRadius: 999,
+		borderWidth: 1,
+		borderColor: '#dbeafe',
+		backgroundColor: '#eff6ff',
+		maxWidth: '48%',
+	},
+	optionPillActive: {
+		borderColor: '#93c5fd',
+		backgroundColor: '#dbeafe',
+	},
+	optionPillText: {
+		fontSize: 12,
+		fontWeight: '600',
+		color: '#1d4ed8',
+	},
 	bottom: {
 		marginTop: 'auto',
 		paddingHorizontal: 12,
 		paddingBottom: 16,
+	},
+	sheetTitle: {
+		fontSize: 16,
+		fontWeight: '800',
+		color: '#0f172a',
+		alignSelf: 'center',
+		marginTop: 8,
+		marginBottom: 8,
+	},
+	sheetScroll: {
+		width: '100%',
+		maxHeight: 520,
 	},
 });

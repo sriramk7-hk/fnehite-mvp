@@ -141,7 +141,10 @@ export type PendingOrder = {
   date: string;
   statusText: number;
   isPending: boolean;
+  isFailed?: boolean;
   isPaymentCompleted: boolean;
+  isPaymentPending?: boolean;
+  isPaymentFailed?: boolean;
   investmentType: string;
   isLinkedToGoal?: boolean;
   goalName?: string;

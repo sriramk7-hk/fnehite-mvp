@@ -1,6 +1,7 @@
 
 import { HStack } from "@/components/ui/hstack";
 import React from "react";
+import { View } from "react-native";
 import { router } from "expo-router";
 import { MemberTile } from "@/components/members/member-tile";
 import { Member } from "@/data/members";
@@ -40,15 +41,9 @@ export function MembersListComponent({ externalQuery }: { externalQuery?: any } 
   }, [isError, error]);
 
   const handleMemberPress = (m: Member) => {
-
     useMembersStore.getState().setCurrentMember(m);
     router.push(`/(portfolio)/member-investment`);
   };
-
-  const handleAddInvestment = (m: Member) => {
-    useMembersStore.getState().setCurrentMember(m);
-    router.push(`/(investment)/select-fund`);
-  }
 
 
   if (isLoading) {
@@ -60,15 +55,17 @@ export function MembersListComponent({ externalQuery }: { externalQuery?: any } 
       {
         members.length === 0 && (<NoData message="No members found. Add a new member pressing the + button." />)
       }
-      <VStack space={"md"}>
+      <View className="flex-row flex-wrap -m-1">
         {members?.map((member, index) => (
-          <MemberTile
-            key={index} {...member}
-            onAddInvestmentPress={() => handleAddInvestment(member)}
-            onPress={() => handleMemberPress(member)}
-          />
+          <View key={index} className="w-1/2 p-1">
+            <MemberTile
+              {...member}
+              index={index}
+              onPress={() => handleMemberPress(member)}
+            />
+          </View>
         ))}
-      </VStack>
+      </View>
     </VStack>
   );
 }

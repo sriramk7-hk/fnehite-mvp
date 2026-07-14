@@ -1,31 +1,101 @@
-import React from 'react';
-import { View, StyleSheet, ScrollView, Dimensions } from 'react-native';
+import React, { useMemo, useState } from 'react';
+import { View, StyleSheet, ScrollView, Dimensions, Pressable, ActivityIndicator } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { VStack } from '@/components/ui/vstack';
 import { HStack } from '@/components/ui/hstack';
 import { Divider } from '@/components/ui/divider';
-import { ProgressBar } from '@/components/ui/progress-bar';
 import { ACCENT_COLORS } from '@/constants/theme';
 import constants from '@/constants/constants';
 import { formatDateWithTime, getStatusColor } from '@/utils/util';
 import { Image } from '@/components/ui/image';
 import type { SIPOrder } from './sip-card';
 import { Button, ButtonText } from '../ui/button';
+import {
+  Modal,
+  ModalBackdrop,
+  ModalContent,
+  ModalHeader,
+  ModalBody,
+  ModalFooter,
+} from '@/components/ui/modal';
+import { Input, InputField } from '@/components/ui/input';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import {
+  SIP_PLAN_STATUS,
+  SIP_CANCELLATION_CODE,
+  SIP_CANCELLATION_CODE_LABELS,
+  type SipPlanStatusValue,
+  type SipCancellationCodeValue,
+} from '@/enums/funds';
+import type { CancelSIPPayload } from '@/api/fund';
 
 type Props = {
   sipOrder: SIPOrder;
   onClose: () => void;
   onOrderComplete: () => void;
+  onCancelSIP: (payload: CancelSIPPayload) => void;
+  cancelling?: boolean;
 };
 
 const drawerHeight = Dimensions.get('window').height - 280;
 
+const CANCELLABLE_STATUSES: SipPlanStatusValue[] = [
+  SIP_PLAN_STATUS.CREATED,
+  SIP_PLAN_STATUS.ACTIVE,
+  SIP_PLAN_STATUS.CONFIRMED,
+  SIP_PLAN_STATUS.SUBMITTED,
+  SIP_PLAN_STATUS.REVIEW_COMPLETED,
+];
+
+const CUSTOM_REASON_MIN = 3;
+const CUSTOM_REASON_MAX = 140;
+
+const formatInstallmentDate = (date: string | Date | undefined) => {
+  if (!date) return 'Not scheduled';
+  const parsed = new Date(date);
+  if (Number.isNaN(parsed.getTime())) return 'Not scheduled';
+  return formatDateWithTime(date);
+};
 
 
 
-const SIPDetails: React.FC<Props> = ({ sipOrder, onClose, onOrderComplete }) => {
-  const progress = sipOrder.numberOfInstallments > 0 ? (sipOrder.completedInstallments / sipOrder.numberOfInstallments) : 0;
+
+const SIPDetails: React.FC<Props> = ({ sipOrder, onClose, onOrderComplete, onCancelSIP, cancelling }) => {
   const totalInvested = sipOrder.funds.reduce((sum, f) => sum + (f.amount || 0), 0);
+
+  const canCancel = CANCELLABLE_STATUSES.includes(sipOrder.status);
+
+  const [cancelModalOpen, setCancelModalOpen] = useState(false);
+  const [selectedCode, setSelectedCode] = useState<SipCancellationCodeValue | null>(null);
+  const [customReason, setCustomReason] = useState('');
+
+  const cancellationOptions = useMemo(
+    () => Object.entries(SIP_CANCELLATION_CODE_LABELS) as [SipCancellationCodeValue, string][],
+    []
+  );
+
+  const isCustom = selectedCode === SIP_CANCELLATION_CODE.CUSTOM_REASON;
+  const trimmedReason = customReason.trim();
+  const customReasonValid = trimmedReason.length >= CUSTOM_REASON_MIN && trimmedReason.length <= CUSTOM_REASON_MAX;
+  const canConfirm = Boolean(selectedCode) && (!isCustom || customReasonValid);
+
+  const openCancelModal = () => {
+    setSelectedCode(null);
+    setCustomReason('');
+    setCancelModalOpen(true);
+  };
+  const closeCancelModal = () => {
+    if (cancelling) return;
+    setCancelModalOpen(false);
+  };
+
+  const handleConfirmCancel = () => {
+    if (!selectedCode || !canConfirm) return;
+    onCancelSIP({
+      cancellationCode: selectedCode,
+      ...(isCustom ? { cancellationReason: trimmedReason } : {}),
+    });
+  };
 
   return (
     <View style={[styles.container, { height: drawerHeight }]}>
@@ -66,15 +136,6 @@ const SIPDetails: React.FC<Props> = ({ sipOrder, onClose, onOrderComplete }) => 
             </HStack>
           </VStack>
 
-          {/* Progress */}
-          <VStack space="sm" style={styles.card}>
-            <HStack style={styles.progressHeader}>
-              <ThemedText style={styles.cardTitle}>Installment Progress</ThemedText>
-              <ThemedText style={styles.progressCount}>{sipOrder.completedInstallments} / {sipOrder.numberOfInstallments}</ThemedText>
-            </HStack>
-            <ProgressBar percent={progress * 100} width={undefined} height={8} style={styles.progressBarFull} />
-          </VStack>
-
           {/* Schedule Details */}
           <VStack space="sm" style={styles.card}>
             <ThemedText style={styles.cardTitle}>Schedule</ThemedText>
@@ -95,11 +156,11 @@ const SIPDetails: React.FC<Props> = ({ sipOrder, onClose, onOrderComplete }) => 
             <HStack style={styles.scheduleRow}>
               <VStack style={styles.scheduleItem}>
                 <ThemedText style={styles.scheduleLabel}>Next Installment</ThemedText>
-                <ThemedText style={[styles.scheduleValue, styles.scheduleHighlight]}>{formatDateWithTime(sipOrder.nextInstallmentDate)}</ThemedText>
+                <ThemedText style={[styles.scheduleValue, styles.scheduleHighlight]}>{formatInstallmentDate(sipOrder.nextInstallmentDate)}</ThemedText>
               </VStack>
               <VStack style={styles.scheduleItem}>
                 <ThemedText style={styles.scheduleLabel}>Last Installment</ThemedText>
-                <ThemedText style={styles.scheduleValue}>{formatDateWithTime(sipOrder.lastInstallmentDate)}</ThemedText>
+                <ThemedText style={styles.scheduleValue}>{formatInstallmentDate(sipOrder.lastInstallmentDate)}</ThemedText>
               </VStack>
             </HStack>
           </VStack>
@@ -139,8 +200,88 @@ const SIPDetails: React.FC<Props> = ({ sipOrder, onClose, onOrderComplete }) => 
             </Button>
           )}
 
+          {canCancel && (
+            <Button onPress={openCancelModal} style={styles.cancelButton}>
+              <ButtonText style={styles.cancelButtonText}>Cancel SIP</ButtonText>
+            </Button>
+          )}
+
         </VStack>
       </ScrollView>
+
+      <Modal isOpen={cancelModalOpen} onClose={closeCancelModal} size="md">
+        <ModalBackdrop />
+        <ModalContent className="rounded-3xl bg-white">
+          <ModalHeader className="border-b border-slate-100 pb-4">
+            <VStack>
+              <ThemedText style={styles.modalTitle}>Cancel this SIP?</ThemedText>
+              <ThemedText style={styles.modalSubtitle}>Future installments will stop. Pick a reason to continue.</ThemedText>
+            </VStack>
+          </ModalHeader>
+
+          <ModalBody style={{ maxHeight: 380 }}>
+            <ScrollView showsVerticalScrollIndicator={false}>
+              <VStack space="sm">
+                {cancellationOptions.map(([code, label]) => {
+                  const isSelected = selectedCode === code;
+                  return (
+                    <Pressable
+                      key={code}
+                      onPress={() => setSelectedCode(code)}
+                      style={[styles.reasonItem, isSelected && styles.reasonItemSelected]}
+                    >
+                      <HStack style={styles.reasonRow}>
+                        <ThemedText style={[styles.reasonLabel, isSelected && styles.reasonLabelSelected]}>{label}</ThemedText>
+                        <MaterialCommunityIcons
+                          name={isSelected ? 'check-circle' : 'circle-outline'}
+                          size={22}
+                          color={isSelected ? ACCENT_COLORS.finhite_red : '#cbd5e1'}
+                        />
+                      </HStack>
+                    </Pressable>
+                  );
+                })}
+
+                {isCustom && (
+                  <VStack space="xs" style={styles.customReasonWrap}>
+                    <ThemedText style={styles.customReasonLabel}>Tell us more</ThemedText>
+                    <Input variant="outline" size="md">
+                      <InputField
+                        placeholder="Type your reason..."
+                        value={customReason}
+                        onChangeText={setCustomReason}
+                        maxLength={CUSTOM_REASON_MAX}
+                        multiline
+                      />
+                    </Input>
+                    <ThemedText style={styles.customReasonHint}>
+                      {trimmedReason.length}/{CUSTOM_REASON_MAX} (min {CUSTOM_REASON_MIN})
+                    </ThemedText>
+                  </VStack>
+                )}
+              </VStack>
+            </ScrollView>
+          </ModalBody>
+
+          <ModalFooter className="mt-4">
+            <Button variant="outline" action="secondary" onPress={closeCancelModal} isDisabled={cancelling} className="flex-1">
+              <ButtonText>Keep SIP</ButtonText>
+            </Button>
+            <Button
+              onPress={handleConfirmCancel}
+              isDisabled={!canConfirm || cancelling}
+              style={[styles.confirmCancelButton, (!canConfirm || cancelling) && styles.confirmCancelDisabled]}
+              className="flex-1"
+            >
+              {cancelling ? (
+                <ActivityIndicator color="#fff" />
+              ) : (
+                <ButtonText style={styles.buttonText}>Cancel SIP</ButtonText>
+              )}
+            </Button>
+          </ModalFooter>
+        </ModalContent>
+      </Modal>
     </View>
   );
 };
@@ -365,9 +506,78 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     marginTop: 4,
   },
+  cancelButton: {
+    backgroundColor: ACCENT_COLORS.finhite_red,
+    borderRadius: 14,
+    paddingVertical: 20,
+    marginTop: 8,
+    minHeight: 60,
+  },
+  cancelButtonText: {
+    color: '#fff',
+    fontWeight: '700',
+    fontSize: 17,
+  },
   buttonText: {
     color: '#fff',
     fontWeight: '700',
     fontSize: 15,
+  },
+
+  // Cancel modal
+  modalTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#111827',
+  },
+  modalSubtitle: {
+    fontSize: 13,
+    color: '#64748b',
+    marginTop: 2,
+  },
+  reasonItem: {
+    padding: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#f1f5f9',
+    backgroundColor: '#f8fafc',
+  },
+  reasonItemSelected: {
+    borderColor: '#fecaca',
+    backgroundColor: '#fef2f2',
+  },
+  reasonRow: {
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 12,
+  },
+  reasonLabel: {
+    fontSize: 14,
+    color: '#334155',
+    flex: 1,
+  },
+  reasonLabelSelected: {
+    color: '#7f1d1d',
+    fontWeight: '600',
+  },
+  customReasonWrap: {
+    marginTop: 6,
+  },
+  customReasonLabel: {
+    fontSize: 12,
+    color: '#64748b',
+    fontWeight: '600',
+  },
+  customReasonHint: {
+    fontSize: 11,
+    color: '#94a3b8',
+    alignSelf: 'flex-end',
+  },
+  confirmCancelButton: {
+    backgroundColor: ACCENT_COLORS.finhite_red,
+    borderRadius: 12,
+  },
+  confirmCancelDisabled: {
+    opacity: 0.5,
   },
 });

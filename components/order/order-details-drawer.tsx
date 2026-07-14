@@ -69,10 +69,10 @@ const OrderCardDetails: React.FC<Props> = ({ order, onClose, onCompleteOrder, lo
                 <View style={styles.infoSeparator} />
                 <HStack style={styles.infoRow}>
                   <Text style={styles.infoLabel}>Payment</Text>
-                  <View style={[styles.statusPill, { backgroundColor: order?.isPaymentCompleted ? '#dcfce7' : order?.isPaymentPending ? '#fef3c7' : '#fef2f2' }]}>
-                    <View style={[styles.statusDot, { backgroundColor: order?.isPaymentCompleted ? '#16a34a' : order?.isPaymentPending ? '#f59e0b' : ACCENT_COLORS.finhite_red }]} />
-                    <Text style={[styles.statusPillText, { color: order?.isPaymentCompleted ? '#16a34a' : order?.isPaymentPending ? '#f59e0b' : ACCENT_COLORS.finhite_red }]}>
-                      {order?.isPaymentCompleted ? 'Completed' : order?.isPaymentPending ? 'Pending' : 'Not Paid'}
+                  <View style={[styles.statusPill, { backgroundColor: order?.isPaymentCompleted ? '#dcfce7' : order?.isPaymentFailed ? '#fef2f2' : order?.isPaymentPending ? '#fef3c7' : '#fef2f2' }]}>
+                    <View style={[styles.statusDot, { backgroundColor: order?.isPaymentCompleted ? '#16a34a' : order?.isPaymentFailed ? ACCENT_COLORS.finhite_red : order?.isPaymentPending ? '#f59e0b' : ACCENT_COLORS.finhite_red }]} />
+                    <Text style={[styles.statusPillText, { color: order?.isPaymentCompleted ? '#16a34a' : order?.isPaymentFailed ? ACCENT_COLORS.finhite_red : order?.isPaymentPending ? '#f59e0b' : ACCENT_COLORS.finhite_red }]}>
+                      {order?.isPaymentCompleted ? 'Completed' : order?.isPaymentFailed ? 'Failed' : order?.isPaymentPending ? 'Pending' : 'Not Paid'}
                     </Text>
                   </View>
                 </HStack>
@@ -113,24 +113,30 @@ const OrderCardDetails: React.FC<Props> = ({ order, onClose, onCompleteOrder, lo
               </VStack>
             )}
           </VStack>
-          {
-            order.isPaymentPending && (
-              <Button onPress={handleCompletePayment} disabled={loading} style={styles.completeButton}>
-                <ButtonText style={styles.buttonText}>
-                  {loading ? 'Processing...' : 'Complete Payment'}
-                </ButtonText>
-              </Button>
-            )
-          }
-          {
-            !order?.isSIPPlanOrder && (
-              <Button onPress={handleCompleteOrder} disabled={loading} style={styles.completeButton}>
-                <ButtonText style={styles.buttonText}>
-                  {loading ? 'Processing...' : 'Complete Order'}
-                </ButtonText>
-              </Button>
-            )
-          }
+          {order?.isFailed && order?.isPaymentFailed ? (
+            <Button onPress={handleCompletePayment} disabled={loading} style={[styles.completeButton, styles.singleButton]}>
+              <ButtonText style={styles.buttonText}>
+                {loading ? 'Processing...' : 'Retry Purchase'}
+              </ButtonText>
+            </Button>
+          ) : (order?.isPaymentPending || order?.isPaymentFailed || !order?.isSIPPlanOrder) && (
+            <HStack space="md" style={styles.buttonRow}>
+              {(order?.isPaymentPending || order?.isPaymentFailed) && (
+                <Button onPress={handleCompletePayment} disabled={loading} style={[styles.completeButton, styles.buttonFlex]}>
+                  <ButtonText style={styles.buttonText}>
+                    {loading ? 'Processing...' : order?.isPaymentFailed ? 'Retry Payment' : 'Complete Payment'}
+                  </ButtonText>
+                </Button>
+              )}
+              {!order?.isSIPPlanOrder && (
+                <Button onPress={handleCompleteOrder} disabled={loading} style={[styles.completeButton, styles.buttonFlex]}>
+                  <ButtonText style={styles.buttonText}>
+                    {loading ? 'Processing...' : 'Complete Order'}
+                  </ButtonText>
+                </Button>
+              )}
+            </HStack>
+          )}
         </VStack>
       </ScrollView>
     </View>
@@ -280,6 +286,14 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.2,
     shadowRadius: 8,
     elevation: 4,
+  },
+  buttonRow: {
+    marginTop: 20,
+  },
+  buttonFlex: {
+    flex: 1,
+  },
+  singleButton: {
     marginTop: 20,
   },
   buttonText: {

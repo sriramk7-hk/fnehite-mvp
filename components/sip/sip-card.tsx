@@ -5,17 +5,18 @@ import { VStack } from '@/components/ui/vstack';
 import { HStack } from '@/components/ui/hstack';
 import { Actionsheet, ActionsheetBackdrop, ActionsheetContent, ActionsheetDragIndicatorWrapper, ActionsheetDragIndicator } from '@/components/ui/actionsheet';
 import { SIPDetails } from './sip-details';
-import { updateSIPOrderConsent, fundKeys } from '@/api/fund';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { updateSIPOrderConsent, cancelSIP, fundKeys, type CancelSIPPayload } from '@/api/fund';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMessage } from '@/context/MessageContext';
 import { IndividualFundHeader } from '@/components/portfolio/individual-fund-header';
+import type { SipPlanStatusValue } from '@/enums/funds';
 
 export type SIPOrder = {
   id: string,
   isActive: boolean;
   funds: { id: string; name: string; amount: number; logo: string }[];
   statusText: string;
-  status: string;
+  status: SipPlanStatusValue;
   lastInstallmentDate?: string;
   nextInstallmentDate?: string;
   numberOfInstallments: number;
@@ -35,6 +36,7 @@ type Props = {
 export default function SIPCard({ sipOrder, onPress }: Props) {
   const [drawerVisible, setDrawerVisible] = useState(false);
   const { showMessage } = useMessage()
+  const queryClient = useQueryClient();
 
   const handlePress = () => {
     setDrawerVisible(true);
@@ -58,8 +60,25 @@ export default function SIPCard({ sipOrder, onPress }: Props) {
     }
   })
 
+  const cancelSIPMutation = useMutation({
+    mutationKey: fundKeys.sipCancel,
+    mutationFn: cancelSIP,
+    onSuccess() {
+      showMessage({ type: "success", message: "SIP cancelled successfully" });
+      queryClient.invalidateQueries({ queryKey: fundKeys.sipLists });
+      handleClose();
+    },
+    onError(err: any) {
+      showMessage({ type: "error", message: err?.message || "Failed to cancel SIP" });
+    },
+  })
+
   const handleSIPOrderConsentUpdate = () => {
     SIPOrderConsentMutation.mutate(sipOrder?.id)
+  }
+
+  const handleCancelSIP = (payload: CancelSIPPayload) => {
+    cancelSIPMutation.mutate({ orderId: sipOrder.id, ...payload });
   }
 
   return (
@@ -72,10 +91,6 @@ export default function SIPCard({ sipOrder, onPress }: Props) {
             ))}
           </VStack>
           <View style={styles.row}>
-            <View style={styles.col}>
-              <ThemedText type="small" style={styles.label}>Installments</ThemedText>
-              <ThemedText type="defaultSemiBold">{sipOrder.completedInstallments} / {sipOrder.numberOfInstallments}</ThemedText>
-            </View>
             <View style={styles.col}>
               <ThemedText type="small" style={styles.label}>Status</ThemedText>
               <ThemedText type="defaultSemiBold">{sipOrder.statusText}</ThemedText>
@@ -97,7 +112,13 @@ export default function SIPCard({ sipOrder, onPress }: Props) {
           <ActionsheetDragIndicatorWrapper>
             <ActionsheetDragIndicator />
           </ActionsheetDragIndicatorWrapper>
-          <SIPDetails sipOrder={sipOrder} onClose={handleClose} onOrderComplete={handleSIPOrderConsentUpdate} />
+          <SIPDetails
+            sipOrder={sipOrder}
+            onClose={handleClose}
+            onOrderComplete={handleSIPOrderConsentUpdate}
+            onCancelSIP={handleCancelSIP}
+            cancelling={cancelSIPMutation.isPending}
+          />
         </ActionsheetContent>
       </Actionsheet>
     </>

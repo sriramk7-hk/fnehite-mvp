@@ -1,6 +1,6 @@
 import axios from "@/utils/axios";
 import { AxiosError } from "axios";
-import type { FundSubCategoryValue } from "@/enums/funds";
+import type { FundSubCategoryValue, SipCancellationCodeValue } from "@/enums/funds";
 import type { PaginatedFundsResponse } from "@/types/fund";
 
 export type PaginatedFundsParams = {
@@ -12,12 +12,18 @@ export type PaginatedFundsParams = {
   sortDir?: 'asc' | 'desc';
 };
 
+export type CancelSIPPayload = {
+  cancellationCode: SipCancellationCodeValue;
+  cancellationReason?: string;
+};
+
 export const fundKeys = {
   individual: ['individual'] as const,
   bundle: ['bundle'] as const,
   sipLists: ['sipLists'] as const,
   pendingOrders: ['pendingOrders'] as const,
   sipUpdateConsent: ['sipUpdateConsent'] as const,
+  sipCancel: ['sipCancel'] as const,
   paginated: (params: Omit<PaginatedFundsParams, 'page'>) => ['funds', 'paginated', params] as const,
 };
 
@@ -81,5 +87,14 @@ export const updateSIPOrderConsent = async (orderId: string) => {
     return response.data;
   } catch (error: AxiosError | any) {
     throw new Error(error.response?.data?.message || 'Transactions failed')
+  }
+}
+
+export const cancelSIP = async ({ orderId, ...payload }: CancelSIPPayload & { orderId: string }) => {
+  try {
+    const response = await axios.api.post(`/sip/cancel/${orderId}`, payload);
+    return response.data;
+  } catch (error: AxiosError | any) {
+    throw new Error(error.response?.data?.message || 'SIP cancel failed');
   }
 }

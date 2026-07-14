@@ -7,6 +7,7 @@ import { HStack } from '@/components/ui/hstack';
 import { Divider } from '@/components/ui/divider';
 import { Center } from '@/components/ui/center';
 import constants from '@/constants/constants'
+import { MUTUAL_FUNDS_ANALYTICS_TIMELINE } from '@/enums/funds';
 import { useFundStore } from '@/stores';
 import InvestmentCalculator from './investment-calculator';
 import { useRouter } from "expo-router"
@@ -18,17 +19,17 @@ const drawerHeight = Dimensions.get('window').height - 32;
 const chartHeight = 180;
 
 const GRAPH_TIME_LINE = [
-  { name: "5Y", id: constants.MUTUAL_FUNDS_ANALYTICS_TIMELINE.FIVE_YEAR },
-  { name: "1Y", id: constants.MUTUAL_FUNDS_ANALYTICS_TIMELINE.ONE_YEAR },
-  { name: "6M", id: constants.MUTUAL_FUNDS_ANALYTICS_TIMELINE.SIX_MONTH },
-  { name: "1M", id: constants.MUTUAL_FUNDS_ANALYTICS_TIMELINE.ONE_MONTH },
-  { name: "1W", id: constants.MUTUAL_FUNDS_ANALYTICS_TIMELINE.ONE_WEEK },
+  { name: "5Y", id: MUTUAL_FUNDS_ANALYTICS_TIMELINE.FIVE_YEAR },
+  { name: "1Y", id: MUTUAL_FUNDS_ANALYTICS_TIMELINE.ONE_YEAR },
+  { name: "6M", id: MUTUAL_FUNDS_ANALYTICS_TIMELINE.SIX_MONTH },
+  { name: "1M", id: MUTUAL_FUNDS_ANALYTICS_TIMELINE.ONE_MONTH },
+  { name: "1W", id: MUTUAL_FUNDS_ANALYTICS_TIMELINE.ONE_WEEK },
 ]
 
 const FundDetailDrawer = ({ onFundClose }: { onFundClose: () => void }) => {
   const router = useRouter()
   const [selectedInvestmentType, setSelectedInvestmentType] = useState()
-  const [selectedGraphTimeLine, setSelectedGraphTimeLine] = useState<any | null>(constants.MUTUAL_FUNDS_ANALYTICS_TIMELINE.ONE_WEEK)
+  const [selectedGraphTimeLine, setSelectedGraphTimeLine] = useState<any | null>(MUTUAL_FUNDS_ANALYTICS_TIMELINE.ONE_WEEK)
 
   const handlePressTimeTime = (timeline: string) => {
     setSelectedGraphTimeLine(timeline)
