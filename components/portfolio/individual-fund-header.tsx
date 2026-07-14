@@ -12,10 +12,19 @@ type IndividualFundHeaderProps = {
 		riskLevel?: string;
 		category?: string;
 	},
-	titleSize?: number
+	titleSize?: number,
+	variant?: 'default' | 'compact'
 }
 
-const IndividualFundHeader = ({ fund, titleSize = 14 }: IndividualFundHeaderProps) => {
+const IndividualFundHeader = ({ fund, titleSize = 14, variant = 'default' }: IndividualFundHeaderProps) => {
+
+	if (variant === 'compact') {
+		return (
+			<Text style={styles.compactSubtitle} numberOfLines={2}>
+				{fund?.name}
+			</Text>
+		);
+	}
 
 	return (
 		<HStack space="md">
@@ -49,5 +58,10 @@ const styles = StyleSheet.create({
 	title: {
 		fontWeight: 700,
 		color: '#222',
+	},
+	compactSubtitle: {
+		fontSize: 13,
+		color: '#64748b',
+		fontWeight: '400',
 	},
 })

@@ -12,9 +12,11 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { View, StyleSheet } from 'react-native';
 import { Svg, Path } from 'react-native-svg';
 import constants from "@/constants/constants"
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { getR2PublicUrl } from "@/utils/upload";
 import { formatWithCommas } from "@/utils/util";
+import { useCartStore } from "@/stores/cart-store";
+import { CART_COPY } from "@/constants/cart";
 
 interface MemberTileProps {
   id: string;
@@ -28,9 +30,10 @@ interface MemberTileProps {
   onAddInvestmentPress: () => void;
 }
 
-export const MemberTile = ({ name, profileImage, age, investedAmount = 0, change = 0, onPress, onAddInvestmentPress }: MemberTileProps) => {
+export const MemberTile = ({ id, name, profileImage, age, investedAmount = 0, change = 0, onPress, onAddInvestmentPress }: MemberTileProps) => {
   const positive = change >= 0;
   const changeText = `${positive ? '+' : ''}${change}%`;
+  const cartCount = useCartStore((s) => (s.investorId === id ? s.items.length : 0));
   return (
     <Pressable onPress={onPress} className="flex-1">
       <Surface className="rounded-2xl overflow-hidden">
@@ -50,6 +53,12 @@ export const MemberTile = ({ name, profileImage, age, investedAmount = 0, change
               <VStack>
                 <ThemedText type="subtitle" themed>{name}</ThemedText>
                 {typeof age === 'number' && <Text className="text-xs text-typography-500">Age {age}</Text>}
+                {cartCount > 0 && (
+                  <HStack space="xs" style={styles.cartChip}>
+                    <MaterialCommunityIcons name="cart" size={12} color="#4338ca" />
+                    <Text style={styles.cartChipText}>{cartCount} {CART_COPY.MEMBER_CART_CHIP}</Text>
+                  </HStack>
+                )}
               </VStack>
             </HStack>
 
@@ -86,5 +95,19 @@ export const MemberTile = ({ name, profileImage, age, investedAmount = 0, change
 const styles = StyleSheet.create({
   gradient: {
     padding: 12,
+  },
+  cartChip: {
+    alignSelf: 'flex-start',
+    marginTop: 4,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 999,
+    backgroundColor: '#e0e7ff',
+    alignItems: 'center',
+  },
+  cartChipText: {
+    color: '#4338ca',
+    fontSize: 10,
+    fontWeight: '700',
   },
 });

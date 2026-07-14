@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { addEmail, addPhone, memberKeys } from '@/api/member';
+import { addEmail, addPhone, memberKeys, setPrimaryEmail, setPrimaryPhone } from '@/api/member';
 import { useMessage } from '@/context/MessageContext';
 import { useMembersStore } from '@/stores/membersStore';
 import {
@@ -32,29 +32,64 @@ export function AddContactModal({ isOpen, onClose, member, type }: AddContactMod
   const { showMessage } = useMessage();
   const updateCurrentMember = useMembersStore((s) => s.updateCurrentMember);
 
+  const normalize = (v: string) => (type === 'email' ? v.trim().toLowerCase() : v.replace(/\D/g, ''));
+
   const mutation = useMutation({
     mutationFn: async (val: string) => {
-      const params = {
-        investorProfileId: member.id,
-        ...(type === 'email' ? { email: val } : { mobileNumber: val }),
-      };
-      return type === 'email' ? addEmail(params as any) : addPhone(params as any);
+      const normalized = normalize(val);
+
+      const existing = type === 'email'
+        ? (member?.emails || []).find((e: any) => normalize(e.email || '') === normalized)
+        : (member?.phones || []).find((p: any) => normalize(p.phoneNumber || '') === normalized);
+
+      let recordId: string | undefined = existing?.id;
+      let created: any = null;
+
+      if (!recordId) {
+        const params = {
+          investorProfileId: member.id,
+          ...(type === 'email' ? { email: val } : { mobileNumber: val }),
+        };
+        created = type === 'email' ? await addEmail(params as any) : await addPhone(params as any);
+        recordId = type === 'email' ? created.email._id : created.phone._id;
+      }
+
+      await (type === 'email'
+        ? setPrimaryEmail(recordId!, member.id)
+        : setPrimaryPhone(recordId!, member.id));
+
+      return { recordId: recordId!, created, reused: !!existing };
     },
-    onSuccess: (data, val) => {
+    onSuccess: ({ recordId, created, reused }, val) => {
       showMessage({
-        message: `${type === 'email' ? 'Email' : 'Phone'} added successfully`,
+        message: reused
+          ? `${type === 'email' ? 'Email' : 'Phone'} set as primary`
+          : `${type === 'email' ? 'Email' : 'Phone'} added and set as primary`,
         type: 'success',
       });
 
       if (member) {
         if (type === 'email') {
-          updateCurrentMember({
-            emails: [...(member.emails || []), { id: data.email._id, email: val, isVerified: false }]
-          });
+          const base = (member.emails || []).map((e: any) => ({ ...e, isPrimary: e.id === recordId }));
+          const emails = reused
+            ? base
+            : [...base, { id: recordId, email: val, isVerified: false, isPrimary: true }];
+          updateCurrentMember({ emails });
         } else {
-          updateCurrentMember({
-            phones: [...(member.phones || []), { id: data.phone._id, isd: data.phone.isd, phoneNumber: val, isVerified: false }]
-          });
+          const base = (member.phones || []).map((p: any) => ({ ...p, isPrimary: p.id === recordId }));
+          const phones = reused
+            ? base
+            : [
+                ...base,
+                {
+                  id: recordId,
+                  isd: created?.phone?.isd,
+                  phoneNumber: val,
+                  isVerified: false,
+                  isPrimary: true,
+                },
+              ];
+          updateCurrentMember({ phones });
         }
       }
 
@@ -64,7 +99,7 @@ export function AddContactModal({ isOpen, onClose, member, type }: AddContactMod
     },
     onError: (error: any) => {
       showMessage({
-        message: error.message || `Failed to add ${type}`,
+        message: error.message || `Failed to update ${type}`,
         type: 'error',
       });
     },

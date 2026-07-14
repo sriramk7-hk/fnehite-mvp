@@ -51,7 +51,7 @@ export default function MandateCard({
             {isActive ? <Landmark color="#333" size={24} /> : <Clock color="#888" size={24} />}
           </View>
           <VStack>
-            <Text className="text-lg font-bold text-slate-800">{mandateName || 'Mandate'}</Text>
+            <Text className="text-lg font-bold text-slate-800">{mandateName || 'AutoPay'}</Text>
             <Text className="text-sm text-slate-500">{bankAccountName}</Text>
           </VStack>
         </HStack>
@@ -86,11 +86,11 @@ export default function MandateCard({
           {isActive && onCancel ? (
             <Button size="sm" onPress={onCancel} isDisabled={isPending} className="px-6 rounded-lg border-red-100 bg-red-400">
               {isPending && <ButtonSpinner color={badgeColor} />}
-              <ButtonText className="text-red-600 font-bold">Cancel Mandate</ButtonText>
+              <ButtonText className="text-red-600 font-bold">Cancel AutoPay</ButtonText>
             </Button>
           ) : (
             <Button variant="outline" size="sm" isDisabled className="px-6 rounded-lg border-gray-200">
-              <ButtonText className="text-gray-500 font-bold">Cancel Mandate</ButtonText>
+              <ButtonText className="text-gray-500 font-bold">Cancel AutoPay</ButtonText>
             </Button>
           )}
         </HStack>

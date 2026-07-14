@@ -18,6 +18,9 @@ import { MediaPicker } from "@/components/ui/media-picker";
 import * as ImagePicker from "expo-image-picker";
 import { uploadToR2, getR2PublicUrl } from "@/utils/upload";
 import { Image } from "expo-image";
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useCartStore } from "@/stores/cart-store";
+import { CART_COPY } from "@/constants/cart";
 
 export default function MemberDetailsCard({ member }: { member: any }) {
     const [isEditing, setIsEditing] = React.useState(false);
@@ -42,6 +45,7 @@ export default function MemberDetailsCard({ member }: { member: any }) {
     const queryClient = useQueryClient();
 
     const memberId = member?.id || member?._id;
+    const cartCount = useCartStore((s) => (s.investorId === memberId ? s.items.length : 0));
 
     // --- Name-only update ---
     const nameMutation = useMutation({
@@ -147,6 +151,12 @@ export default function MemberDetailsCard({ member }: { member: any }) {
                                     <Heading style={styles.nameStyle} size="xl">
                                         {member?.name || member?.userName}
                                     </Heading>
+                                    {cartCount > 0 && (
+                                        <HStack space="xs" style={styles.cartChip}>
+                                            <MaterialCommunityIcons name="cart" size={12} color="#4338ca" />
+                                            <Text style={styles.cartChipText}>{cartCount} {CART_COPY.MEMBER_CART_CHIP}</Text>
+                                        </HStack>
+                                    )}
                                 </VStack>
 
                             </VStack>
@@ -286,5 +296,19 @@ const styles = StyleSheet.create({
     },
     nameStyle: {
         color: THEME_COLORS["500"],
+    },
+    cartChip: {
+        alignSelf: 'flex-start',
+        marginTop: 4,
+        paddingHorizontal: 6,
+        paddingVertical: 2,
+        borderRadius: 999,
+        backgroundColor: '#e0e7ff',
+        alignItems: 'center',
+    },
+    cartChipText: {
+        color: '#4338ca',
+        fontSize: 10,
+        fontWeight: '700',
     },
 });

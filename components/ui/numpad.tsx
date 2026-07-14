@@ -1,13 +1,12 @@
-import React, { useState } from 'react';
-import { StyleSheet, View, Text } from 'react-native';
-import { THEME_COLORS } from '@/constants/theme';
-import { Pressable } from '@/components/ui/pressable';
+import React from 'react';
+import { StyleSheet, View, Text, Pressable } from 'react-native';
+import { Delete } from 'lucide-react-native';
 
 type NumPadProps = {
 	onKey: (key: string) => void;
 };
 
-const ROWS = [
+const ROWS: string[][] = [
 	['1', '2', '3'],
 	['4', '5', '6'],
 	['7', '8', '9'],
@@ -15,46 +14,33 @@ const ROWS = [
 ];
 
 export function NumPad({ onKey }: NumPadProps) {
-	const [pressedKey, setPressedKey] = useState<string | null>(null);
-
 	return (
 		<View style={styles.container}>
 			{ROWS.map((row, ri) => (
 				<View key={ri} style={styles.row}>
-					{row.map((key, ki) => {
+					{row.map((key) => {
 						const isDecimal = key === '.';
-						const isPressed = pressedKey === key;
+						const isBackspace = key === '⌫';
 						return (
-							<View
+							<Pressable
 								key={key}
-								style={[
-									styles.cell,
-									ki === 0 && styles.firstCell,
-									ki === 2 && styles.lastCell,
-								]}
+								style={styles.key}
+								android_ripple={{ color: '#e2e8f0', borderless: true }}
+								onPress={() => onKey(key)}
 							>
-								<Pressable
-									style={[
-										styles.key,
-										isDecimal && styles.keyGhost,
-										isPressed && !isDecimal && styles.keyPressed,
-									]}
-									onPressIn={() => setPressedKey(key)}
-									onPressOut={() => setPressedKey(null)}
-									onPress={() => onKey(key)}
-								>
+								{isBackspace ? (
+									<Delete size={26} color="#0f172a" strokeWidth={2} />
+								) : (
 									<Text
 										style={[
 											styles.keyLabel,
 											isDecimal && styles.keyLabelMuted,
-											key === '⌫' && styles.keyLabelAccent,
-											isPressed && !isDecimal && styles.keyLabelOnPressed,
 										]}
 									>
 										{key}
 									</Text>
-								</Pressable>
-							</View>
+								)}
+							</Pressable>
 						);
 					})}
 				</View>
@@ -66,60 +52,28 @@ export function NumPad({ onKey }: NumPadProps) {
 const styles = StyleSheet.create({
 	container: {
 		width: '100%',
+		backgroundColor: '#ffffff',
+		paddingVertical: 6,
 	},
 	row: {
 		flexDirection: 'row',
+		alignItems: 'stretch',
 		width: '100%',
-		marginBottom: 8,
-	},
-	cell: {
-		flex: 1,
-		paddingHorizontal: 4,
-	},
-	firstCell: {
-		paddingLeft: 0,
-	},
-	lastCell: {
-		paddingRight: 0,
 	},
 	key: {
-		backgroundColor: THEME_COLORS[50],
-		borderRadius: 12,
-		height: 56,
+		width: '33.3333%',
+		height: 60,
 		alignItems: 'center',
 		justifyContent: 'center',
-		borderWidth: 1.5,
-		borderColor: THEME_COLORS[300],
-		shadowColor: THEME_COLORS[500],
-		shadowOffset: { width: 0, height: 2 },
-		shadowOpacity: 0.15,
-		shadowRadius: 3,
-		elevation: 2,
-	},
-	keyGhost: {
-		backgroundColor: 'transparent',
-		borderColor: 'transparent',
-		shadowOpacity: 0,
-		elevation: 0,
-	},
-	keyPressed: {
-		backgroundColor: THEME_COLORS[500],
-		borderColor: THEME_COLORS[500],
 	},
 	keyLabel: {
-		fontSize: 24,
+		fontSize: 28,
 		fontWeight: '600',
-		color: THEME_COLORS[500],
+		color: '#0f172a',
 		textAlign: 'center',
-		lineHeight: 30,
+		includeFontPadding: false,
 	},
 	keyLabelMuted: {
 		color: '#94a3b8',
-	},
-	keyLabelAccent: {
-		color: THEME_COLORS[500],
-	},
-	keyLabelOnPressed: {
-		color: '#ffffff',
 	},
 });

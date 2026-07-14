@@ -9,6 +9,8 @@ import { AddIcon } from "@/components/ui/icon";
 import { useRouter } from "expo-router"
 import { useQuery } from '@tanstack/react-query';
 import { getInvestors, investorKeys } from '@/api/investors';
+import { HStack } from "@/components/ui/hstack";
+import CartBadge from "@/components/cart/cart-badge";
 
 export default function MembersList() {
   const router = useRouter()
@@ -43,7 +45,10 @@ export default function MembersList() {
         }
       >
         <VStack space="lg" className="pb-24">
-          <ThemedText type="title" themed>Members List</ThemedText>
+          <HStack className="justify-between items-center">
+            <ThemedText type="title" themed>Members List</ThemedText>
+            <CartBadge hideWhenEmpty />
+          </HStack>
           <MembersListComponent externalQuery={{ data, isLoading, isError, error, refetch }} />
         </VStack>
       </ScreenLayout>

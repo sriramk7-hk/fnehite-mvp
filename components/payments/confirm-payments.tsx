@@ -29,8 +29,11 @@ type PersistedPaymentState = {
 }
 
 const POLLING_M_SEC = 3000
+const POLLING_MAX_MS = 60000
+const REVIEW_POLL_INTERVAL_MS = 1000
+const REVIEW_POLL_MAX_MS = 8000
 
-let pollInterval: any;
+type WaitingReason = 'polling' | 'awaiting-user'
 
 export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string, transactionId: string, bundleId?: string | null, isRetry?: string | boolean, amountProp?: string }> = ({ investmentType, orderId, transactionId, bundleId = null, isRetry, amountProp }) => {
   const { showMessage } = useMessage();
@@ -49,6 +52,10 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
   const [modalLoading, setModalLoading] = useState(false)
   const [modalMessage, setModalMessage] = useState('Processing payment...')
   const hasAutoFinalizeTriggered = useRef(false)
+  const pollIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const pollStartRef = useRef<number>(0)
+  const lastStatusPendingRef = useRef<boolean | null>(null)
+  const [waitingReason, setWaitingReason] = useState<WaitingReason>('polling')
   const { paymentCompleted } = useLocalSearchParams();
   const paymentCompletedValue = String(paymentCompleted || '').toLowerCase() === 'true'
   const effectiveOrderId = useMemo(() => flowOrderId || orderId, [flowOrderId, orderId])
@@ -89,6 +96,13 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
     }
   }
 
+  const stopPolling = () => {
+    if (pollIntervalRef.current) {
+      clearInterval(pollIntervalRef.current)
+      pollIntervalRef.current = null
+    }
+  }
+
   const finalizeMutation = useMutation({
     mutationFn: async () => {
       if (!effectiveOrderId) {
@@ -107,7 +121,7 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
         }, 1200)
       } else {
         hideModal()
-        clearInterval(pollInterval)
+        stopPolling()
         showMessage({ type: 'error', message: 'Order completion failed' })
         await clearPersistedFlowState()
         router.dismissAll()
@@ -115,7 +129,7 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
     },
     onError: async (err: any) => {
       hideModal()
-      clearInterval(pollInterval)
+      stopPolling()
       showMessage({ type: 'error', message: err.message || 'Order completion failed' })
       await clearPersistedFlowState()
       router.dismissAll()
@@ -143,6 +157,9 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
     },
     onSuccess: async (paymentResp: any) => {
       setStep('gateway')
+      setWaitingReason('polling')
+      hasAutoFinalizeTriggered.current = false
+      lastStatusPendingRef.current = null
       await persistFlowState({
         orderId: effectiveOrderId,
         transactionId: effectiveTransactionId,
@@ -154,8 +171,16 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
         isConsentUpdated: true,
       })
       hideModal()
-      await WebBrowser.openBrowserAsync(paymentResp.tokenUrl)
-      showMessage({ type: 'info', message: 'Complete payment in browser. You will be redirected back automatically.' })
+      const result = await WebBrowser.openBrowserAsync(paymentResp.tokenUrl)
+      // If finalize already fired via the poller, do nothing.
+      if (hasAutoFinalizeTriggered.current) return
+      // Browser closed without a confirmed finalize. Stop polling and let the user
+      // decide via the fallback buttons on the gateway step.
+      if (result?.type === 'cancel' || result?.type === 'dismiss') {
+        stopPolling()
+        hideModal()
+        setWaitingReason('awaiting-user')
+      }
     },
     onError: async (err: any) => {
       hideModal()
@@ -180,8 +205,8 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
       try {
         const persisted = await storage.getItem<PersistedPaymentState>(PAYMENT_FLOW_STORAGE_KEY)
 
-        if (persisted?.step && persisted?.method) {
-          setFlowOrderId(persisted.orderId || orderId)
+        if (persisted?.step && persisted?.method && persisted.orderId === orderId) {
+          setFlowOrderId(persisted.orderId)
           setFlowTransactionId(persisted.transactionId || transactionId)
           setFlowInvestmentType(persisted.investmentType || investmentType)
           setStep(persisted.step)
@@ -191,6 +216,10 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
           setIsConsentUpdated(Boolean(persisted.isConsentUpdated))
           setIsHydrated(true)
           return
+        }
+
+        if (persisted?.orderId && persisted.orderId !== orderId) {
+          await clearPersistedFlowState()
         }
 
         // If returning from payment gateway, skip review-status fetch and move to finalize path.
@@ -220,7 +249,14 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
           return;
         }
 
-        const review = await getMFOrderReviewStatus(effectiveOrderId);
+        showLoadingModal('Preparing your order...')
+        const start = Date.now()
+        let review = await getMFOrderReviewStatus(effectiveOrderId);
+        while (!review?.isReviewCompleted && Date.now() - start < REVIEW_POLL_MAX_MS) {
+          await new Promise((resolve) => setTimeout(resolve, REVIEW_POLL_INTERVAL_MS))
+          review = await getMFOrderReviewStatus(effectiveOrderId);
+        }
+        hideModal()
         if (!review?.isReviewCompleted) {
           showMessage({ type: 'error', message: 'Order review not completed.' });
           await clearPersistedFlowState()
@@ -272,44 +308,47 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
   }, [step, method, amount, isHydrated, loading, initiatePaymentMutation.isPending, finalizeMutation.isPending, effectiveOrderId, effectiveTransactionId, effectiveInvestmentType, isConsentUpdated])
 
   useEffect(() => {
+    if (step !== 'gateway' || !isHydrated || waitingReason !== 'polling') return
+    if (hasAutoFinalizeTriggered.current) return
 
-    const checkStatusAndFinalize = async () => {
-      // Only poll if we are in the gateway step (waiting for user to return/finish)
-      if (step !== 'gateway' || !isHydrated || hasAutoFinalizeTriggered.current) return;
+    setIsPolling(true)
+    showLoadingModal('Fetching Payment Status..')
+    pollStartRef.current = Date.now()
 
-      // If redirected back with paymentCompleted=true, or just naturally polling
-      if (paymentCompletedValue || step === 'gateway') {
-        setIsPolling(true);
-        showLoadingModal("Fetching Payment Status..")
-
-        pollInterval = setInterval(async () => {
-          try {
-            // Poll the review status or a specific payment status API
-            const status = await getOrderStatus(effectiveOrderId);
-
-            console.log("ORDER STATUS", status)
-
-            // Logic: If backend says payment is verified/captured
-            if (status && !status?.isPaymentPending && !hasAutoFinalizeTriggered.current) {
-              hasAutoFinalizeTriggered.current = true;
-              clearInterval(pollInterval);
-              setIsPolling(false);
-              finalizeMutation.mutate();
-            }
-          } catch (err) {
-            clearInterval(pollInterval);
-            console.error("Polling error:", err);
-          }
-        }, POLLING_M_SEC); // Poll every 3 seconds
+    const tick = async () => {
+      if (hasAutoFinalizeTriggered.current) {
+        stopPolling()
+        return
       }
-    };
+      if (Date.now() - pollStartRef.current > POLLING_MAX_MS) {
+        stopPolling()
+        setIsPolling(false)
+        hideModal()
+        setWaitingReason('awaiting-user')
+        return
+      }
+      try {
+        const status = await getOrderStatus(effectiveOrderId)
+        lastStatusPendingRef.current = Boolean(status?.isPaymentPending)
+        if (status && !status.isPaymentPending && !hasAutoFinalizeTriggered.current) {
+          hasAutoFinalizeTriggered.current = true
+          stopPolling()
+          setIsPolling(false)
+          finalizeMutation.mutate()
+        }
+      } catch (err) {
+        console.error('Polling error:', err)
+      }
+    }
 
-    checkStatusAndFinalize();
+    pollIntervalRef.current = setInterval(tick, POLLING_M_SEC)
 
     return () => {
-      if (pollInterval) clearInterval(pollInterval);
-    };
-  }, [step, isHydrated, paymentCompletedValue, effectiveOrderId]);
+      stopPolling()
+      setIsPolling(false)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, isHydrated, waitingReason, effectiveOrderId])
 
   // Auto-complete payment if paymentCompleted param is present
   useEffect(() => {
@@ -324,6 +363,31 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
   // Main payment flow
   const handleCompletePayment = () => {
     initiatePaymentMutation.mutate()
+  };
+
+  const handleAlreadyPaid = () => {
+    if (lastStatusPendingRef.current === false && !hasAutoFinalizeTriggered.current) {
+      hasAutoFinalizeTriggered.current = true
+      finalizeMutation.mutate()
+      return
+    }
+    hasAutoFinalizeTriggered.current = false
+    setWaitingReason('polling')
+  }
+
+  const handleTryAgain = () => {
+    stopPolling()
+    hideModal()
+    hasAutoFinalizeTriggered.current = false
+    lastStatusPendingRef.current = null
+    initiatePaymentMutation.mutate()
+  }
+
+  const handleCancelAndExit = async () => {
+    stopPolling()
+    hideModal()
+    await clearPersistedFlowState()
+    router.dismissAll()
   };
 
   return (
@@ -359,7 +423,34 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
           </TouchableOpacity>
         )}
 
-        {/* No button for 'gateway' step, auto-completion handled by effect above */}
+        {step === 'gateway' && waitingReason === 'awaiting-user' && (
+          <View style={styles.fallbackBlock}>
+            <Text style={styles.fallbackHint}>
+              Waiting for payment confirmation. If you&rsquo;ve completed payment in the browser,
+              tap below. Otherwise you can try again or cancel.
+            </Text>
+            <TouchableOpacity
+              style={styles.addButton}
+              onPress={handleAlreadyPaid}
+              disabled={finalizeMutation.isPending}
+            >
+              <Text style={styles.addButtonText}>I&rsquo;ve completed payment</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.secondaryButton}
+              onPress={handleTryAgain}
+              disabled={initiatePaymentMutation.isPending}
+            >
+              <Text style={styles.secondaryButtonText}>Try again</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.ghostButton}
+              onPress={handleCancelAndExit}
+            >
+              <Text style={styles.ghostButtonText}>Cancel & go back</Text>
+            </TouchableOpacity>
+          </View>
+        )}
       </Surface>
       <SuccessModal
         visible={modalVisible}
@@ -423,6 +514,37 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontWeight: '600',
     fontSize: 16,
+  },
+  fallbackBlock: {
+    marginTop: 16,
+    gap: 10,
+  } as any,
+  fallbackHint: {
+    fontSize: 13,
+    color: '#475569',
+    marginBottom: 4,
+  },
+  secondaryButton: {
+    borderWidth: 1,
+    borderColor: ACCENT_COLORS.finhite_green,
+    paddingVertical: 12,
+    borderRadius: 10,
+    alignItems: 'center',
+    backgroundColor: '#fff',
+  },
+  secondaryButtonText: {
+    color: ACCENT_COLORS.finhite_green,
+    fontWeight: '600',
+    fontSize: 15,
+  },
+  ghostButton: {
+    paddingVertical: 10,
+    alignItems: 'center',
+  },
+  ghostButtonText: {
+    color: '#64748b',
+    fontWeight: '600',
+    fontSize: 14,
   },
 })
 

@@ -8,9 +8,14 @@ import { Divider } from "@/components/ui/divider";
 import BundleConstituents from './bundle-constituents';
 import { Button, ButtonText } from '@/components/ui/button';
 import { Center } from '@/components/ui/center';
-import { useOrdersStore } from '@/stores';
+import { useOrdersStore, useMembersStore } from '@/stores';
 import { ORDER_TYPE } from '@/constants/fund';
 import { router } from "expo-router";
+import { HStack } from '@/components/ui/hstack';
+import { useCartStore } from '@/stores/cart-store';
+import { CART_MODE, CART_ITEM_TYPE, CART_COPY, type CartAddErrorType } from '@/constants/cart';
+import CartModeConflictDrawer from '@/components/cart/cart-mode-conflict-drawer';
+import { useMessage } from '@/context/MessageContext';
 
 type Props = {
     bundle: any;
@@ -22,7 +27,39 @@ const drawerHeight = Dimensions.get('window').height - 32;
 export default function BundleDetailDrawer({ bundle, onClose }: Props) {
     const [amount, setAmount] = useState<string>('');
     const [amountNumeric, setAmountNumeric] = useState<number>(0);
+    const [conflict, setConflict] = useState<CartAddErrorType | null>(null);
     const constituents = bundle?.bundle || [];
+    const { showMessage } = useMessage();
+    const addToCart = useCartStore((s) => s.addItem);
+    const clearCart = useCartStore((s) => s.clear);
+    const currentMember = useMembersStore((s) => s.currentMember);
+
+    const handleAddToCart = () => {
+        if (!currentMember?.id || amountNumeric <= 0) return;
+        const result = addToCart(
+            {
+                itemId: '',
+                mode: CART_MODE.LUMPSUM,
+                type: CART_ITEM_TYPE.BUNDLE,
+                displayName: bundle.name || 'Portfolio',
+                bundleId: String(bundle.id || ''),
+                amount: amountNumeric
+            },
+            String(currentMember.id)
+        );
+        if (result.ok) {
+            showMessage({ message: CART_COPY.ADDED_TOAST, type: 'success' });
+            onClose();
+        } else {
+            setConflict(result.reason);
+        }
+    };
+
+    const handleClearAndRetry = () => {
+        clearCart();
+        setConflict(null);
+        handleAddToCart();
+    };
 
     useEffect(() => {
         // initialize current order with bundle (amount will be updated when user types)
@@ -80,16 +117,37 @@ export default function BundleDetailDrawer({ bundle, onClose }: Props) {
                     {/* Render constituents grouped using reusable component (pass total amount) */}
                     <BundleConstituents constituents={constituents} totalAmount={amountNumeric} />
 
-                    <Center>
-                        <Button size="lg" action="primary" onPress={handleConfirm} style={{ width: '100%', borderRadius: 10 }}>
-                            <ButtonText className="text-white">Confirm & Continue</ButtonText>
+                    <HStack space="sm">
+                        <Button
+                            variant="outline"
+                            size="lg"
+                            onPress={handleAddToCart}
+                            isDisabled={amountNumeric <= 0}
+                            style={{ flex: 1, borderRadius: 10 }}
+                        >
+                            <ButtonText>Add to Cart</ButtonText>
                         </Button>
-                    </Center>
+                        <Button
+                            size="lg"
+                            action="primary"
+                            onPress={handleConfirm}
+                            isDisabled={amountNumeric <= 0}
+                            style={{ flex: 1, borderRadius: 10 }}
+                        >
+                            <ButtonText className="text-white">Invest Now</ButtonText>
+                        </Button>
+                    </HStack>
                 </VStack>
             </ScrollView>
+
+            <CartModeConflictDrawer
+                reason={conflict}
+                onCancel={() => setConflict(null)}
+                onClearAndRetry={handleClearAndRetry}
+            />
         </View>
     )
-}   
+}
 
 const styles = StyleSheet.create({
     scrollContent: {

@@ -1,23 +1,16 @@
-import { ScrollView, ImageBackground } from "react-native";
-import { GRADIENT_BACKGROUND_2 } from "@/constants/images";
-import { VStack } from "@/components/ui/vstack";
-import { ScreenLayout } from "@/components/ui/screen-layout";
-import { ThemedText } from "@/components/themed-text";
-import { InvestmentDetails } from "@/components/portfolio/investment-details"
+import { View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { InvestmentDetails } from "@/components/portfolio/investment-details";
 import { useLocalSearchParams } from 'expo-router';
 
 export default function SelectFund() {
-	const { investmentType } = useLocalSearchParams()
-	
-	return (
+	const { investmentType } = useLocalSearchParams();
 
-		<ImageBackground source={GRADIENT_BACKGROUND_2} className="flex-1" resizeMode="cover">
-			<ScreenLayout className="pb-24">
-				<VStack space="lg">
-					<ThemedText type="title" themed>Investment Details</ThemedText>
-					<InvestmentDetails type={investmentType || ""} />
-				</VStack>
-			</ScreenLayout>
-		</ImageBackground>
-	)
+	return (
+		<SafeAreaView style={{ flex: 1, backgroundColor: '#ffffff' }} edges={['top', 'bottom']}>
+			<View style={{ flex: 1 }}>
+				<InvestmentDetails type={(investmentType as string) || ""} />
+			</View>
+		</SafeAreaView>
+	);
 }

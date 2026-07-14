@@ -29,7 +29,7 @@ export default function MandatesList() {
 	const cancelMutation = useMutation({
 		mutationFn: (mandateId: string) => cancelMandate(mandateId),
 		onSuccess: (_, mandateId) => {
-			showMessage({ message: "Mandate cancelled successfully", type: "success" });
+			showMessage({ message: "AutoPay cancelled successfully", type: "success" });
 			if (currentMember) {
 				updateCurrentMember({
 					mandates: currentMember.mandates?.filter(m => m.id !== mandateId)
@@ -38,14 +38,14 @@ export default function MandatesList() {
 			queryClient.invalidateQueries({ queryKey: investorKeys.all });
 		},
 		onError: (error: any) => {
-			showMessage({ message: error.message || "Failed to cancel mandate", type: "error" });
+			showMessage({ message: error.message || "Failed to cancel AutoPay", type: "error" });
 		}
 	});
 
 	const handleCancel = (mandateId: string, mandateName?: string) => {
 		Alert.alert(
-			"Cancel Mandate",
-			`Are you sure you want to cancel the mandate ${mandateName ? `"${mandateName}"` : ""}? This action cannot be undone.`,
+			"Cancel AutoPay",
+			`Are you sure you want to cancel the AutoPay ${mandateName ? `"${mandateName}"` : ""}? This action cannot be undone.`,
 			[
 				{ text: "No", style: "cancel" },
 				{ text: "Yes, Cancel", style: "destructive", onPress: () => cancelMutation.mutate(mandateId) }
@@ -57,12 +57,12 @@ export default function MandatesList() {
 		<Surface className="p-4">
 			<VStack space="lg">
 				<HStack className="items-center justify-between">
-					<ThemedText type="subtitle" themed>Mandates</ThemedText>
-					<TouchableOpacityLink badge text={mandates.length > 0 ? 'Add another mandate' : 'Add mandate'} onPress={handleNavigateAddMandate} />
+					<ThemedText type="subtitle" themed>AutoPays</ThemedText>
+					<TouchableOpacityLink badge text={mandates.length > 0 ? 'Add another AutoPay' : 'Add AutoPay'} onPress={handleNavigateAddMandate} />
 				</HStack>
 				<VStack space="sm">
 					{mandates.length === 0 ? (
-						<NoData message="No mandates found. Press the Add mandate button to create your first mandate." />
+						<NoData message="No AutoPays found. Press the Add AutoPay button to create your first AutoPay." />
 					) : (
 						mandates.map((m, i) => (
 							<MandateCard

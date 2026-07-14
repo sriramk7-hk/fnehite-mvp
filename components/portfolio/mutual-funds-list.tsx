@@ -1,6 +1,7 @@
 
 import React, { useState } from 'react';
 import { View, FlatList, StyleSheet, TouchableOpacity } from 'react-native';
+import { useRouter } from 'expo-router';
 import { Text } from '@/components/ui/text';
 import { Image as UIImage } from '@/components/ui/image';
 import { InitialAvatar } from '@/components/ui/InitialsAvatar';
@@ -8,6 +9,7 @@ import FundDetailDrawer from '@/components/portfolio/fund-detail-drawer';
 import { Surface } from "@/components/ui/surface"
 import { Heading } from "@/components/ui/heading"
 import { VStack } from "@/components/ui/vstack"
+import { HStack } from "@/components/ui/hstack"
 import { getIndividualFunds, fundKeys } from "@/api/fund"
 import { useQuery } from "@tanstack/react-query";
 import { useMessage } from "@/context/MessageContext";
@@ -15,8 +17,10 @@ import { useFundStore } from '@/stores';
 import { Actionsheet, ActionsheetBackdrop, ActionsheetContent, ActionsheetDragIndicatorWrapper, ActionsheetDragIndicator } from "@/components/ui/actionsheet"
 import { ListSkeleton } from "@/components/ui/loader-skeleton"
 import { Divider } from '@/components/ui/divider';
+import TouchableOpacityLink from '@/components/ui/touchableopacitylink';
 
 const MutualFundsList: React.FC = () => {
+	const router = useRouter();
 	const [selectedFund, setSelectedFund] = useState<any | null>(null);
 	const [drawerVisible, setDrawerVisible] = useState(false);
 	const { showMessage } = useMessage();
@@ -50,7 +54,14 @@ const MutualFundsList: React.FC = () => {
 	return (
 		<Surface className='p-4'>
 			<VStack space="md">
-				<Heading size="xl">Funds</Heading>
+				<HStack className="items-center justify-between">
+					<Heading size="xl">Funds</Heading>
+					<TouchableOpacityLink
+						badge
+						text="View All"
+						onPress={() => router.push('/(investment)/all-funds')}
+					/>
+				</HStack>
 				{
 					isLoading && <ListSkeleton />
 				}

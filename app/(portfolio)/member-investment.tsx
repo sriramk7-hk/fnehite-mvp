@@ -29,7 +29,7 @@ import { PendingOrders } from "@/components/order/pending-orders";
 import { fetchInvestmentAccountReturns, reportKeys } from "@/api/reports";
 
 export default function SelectPortfolio() {
-  const [selectedMenu, setSelectedMenu] = useState(MEMBER_PORTFOLIO_MENU_ITEMS.HOLDINGS);
+  const [selectedMenu, setSelectedMenu] = useState(MEMBER_PORTFOLIO_MENU_ITEMS.ORDERS);
 
   const currentMember = useMembersStore((state: any) => state.currentMember);
   const updateCurrentMember = useMembersStore((state) => state.updateCurrentMember);

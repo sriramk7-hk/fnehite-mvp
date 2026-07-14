@@ -1,178 +1,169 @@
-import React, { useState } from 'react';
-import { StyleSheet, Pressable, View, Text as RNText } from 'react-native';
-import { Text } from '@/components/ui/text';
+import React, { useMemo, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { Info } from 'lucide-react-native';
 import { HStack } from '@/components/ui/hstack';
-import { Divider } from '@/components/ui/divider';
-import { useFundStore, useOrdersStore } from '@/stores';
-import { Surface } from "@/components/ui/surface";
-import { Button, ButtonText } from "@/components/ui/button";
-import { IndividualFundHeader } from "@/components/portfolio/individual-fund-header";
-import { NumPad } from "@/components/ui/numpad";
+import { VStack } from '@/components/ui/vstack';
+import { Text } from '@/components/ui/text';
+import { useFundStore, useOrdersStore, useMembersStore } from '@/stores';
+import { NumPad } from '@/components/ui/numpad';
 import { ORDER_TYPE } from '@/constants/fund';
-import constants from "@/constants/constants";
+import { useCartStore } from '@/stores/cart-store';
+import { CART_MODE, CART_ITEM_TYPE, CART_COPY, type CartAddErrorType } from '@/constants/cart';
+import CartModeConflictDrawer from '@/components/cart/cart-mode-conflict-drawer';
+import { useMessage } from '@/context/MessageContext';
+import { PaymentEntryHeader } from '@/components/payments/payment-entry-header';
+import { AmountDisplay } from '@/components/payments/amount-display';
+import { AmountQuickAddChips } from '@/components/payments/amount-quick-add-chips';
+import { PaymentEntryFooter } from '@/components/payments/payment-entry-footer';
 
-const PRESET_AMOUNTS = [500, 1000, 5000];
+const PRESET_ADDS = [5000, 10000, 30000];
+
+function nextBusinessDay(from: Date) {
+	const d = new Date(from);
+	do {
+		d.setDate(d.getDate() + 1);
+	} while (d.getDay() === 0 || d.getDay() === 6);
+	return d;
+}
+
+function formatDayMonth(d: Date) {
+	const day = d.getDate();
+	const month = d.toLocaleString('en-US', { month: 'short' });
+	return `${day} ${month}`;
+}
 
 export default function LumpsumInvestment({ onProceed }: { onProceed: () => void }) {
 	const [amountStr, setAmountStr] = useState('');
+	const [conflict, setConflict] = useState<CartAddErrorType | null>(null);
+	const { showMessage } = useMessage();
+	const addToCart = useCartStore((s) => s.addItem);
+	const clearCart = useCartStore((s) => s.clear);
+	const currentMember = useMembersStore((s) => s.currentMember);
 
-	const fund = useFundStore.getState().currentFund;
-	const lumpsum = fund.lumpsum || {};
+	const fund = useFundStore((s) => s.currentFund);
 	const amount = parseFloat(amountStr) || 0;
+
+	const navLabel = useMemo(() => formatDayMonth(nextBusinessDay(new Date())), []);
+
+	const handleAddDelta = (delta: number) => {
+		const next = (parseFloat(amountStr) || 0) + delta;
+		setAmountStr(String(next));
+	};
 
 	const handleKey = (key: string) => {
 		if (key === '⌫') {
-			setAmountStr(prev => prev.slice(0, -1));
-		} else if (key === '.') {
-			if (!amountStr.includes('.')) {
-				setAmountStr(prev => (prev || '0') + '.');
-			}
+			setAmountStr((prev) => prev.slice(0, -1));
+			return;
+		}
+		if (key === '.') {
+			setAmountStr((prev) => (prev.includes('.') ? prev : (prev || '0') + '.'));
+			return;
+		}
+		setAmountStr((prev) => {
+			const next = prev + key;
+			const parts = next.split('.');
+			if (parts[1]?.length > 2) return prev;
+			return next;
+		});
+	};
+
+	const handleAddToCart = () => {
+		if (!currentMember?.id || amount <= 0) return;
+		const result = addToCart(
+			{
+				itemId: '',
+				mode: CART_MODE.LUMPSUM,
+				type: CART_ITEM_TYPE.FUND,
+				displayName: fund?.name || 'Fund',
+				amcLogo: fund?.amcLogo,
+				isin: fund.isin,
+				amount,
+			},
+			String(currentMember.id)
+		);
+		if (result.ok) {
+			showMessage({ message: CART_COPY.ADDED_TOAST, type: 'success' });
+			setAmountStr('');
 		} else {
-			setAmountStr(prev => {
-				const next = prev + key;
-				const parts = next.split('.');
-				if (parts[1]?.length > 2) return prev;
-				return next;
-			});
+			setConflict(result.reason);
 		}
 	};
 
-	const handlePreset = (val: number) => setAmountStr(String(val));
+	const handleClearAndRetry = () => {
+		clearCart();
+		setConflict(null);
+		handleAddToCart();
+	};
 
-	const displayAmount = amountStr
-		? `${constants.CURRENCY_SYMBOL}${amountStr}`
-		: `${constants.CURRENCY_SYMBOL}0`;
-
-	const handleNavigateConfirmOrder = () => {
-		useOrdersStore.getState().setCurrentOrders([{
-			investmentType: ORDER_TYPE.LUMPSUM,
-			fund,
-			amount,
-		}]);
+	const handleProceed = () => {
+		if (amount <= 0) return;
+		useOrdersStore.getState().setCurrentOrders([
+			{
+				investmentType: ORDER_TYPE.LUMPSUM,
+				fund,
+				amount,
+			},
+		]);
 		onProceed();
 	};
 
 	return (
-		<Surface style={styles.container}>
-			<IndividualFundHeader fund={fund} />
-			<Divider style={styles.divider} />
+		<View style={styles.screen}>
+			<VStack space="lg" style={styles.top}>
+				<PaymentEntryHeader title="One-time" fund={fund} />
 
-			{/* Amount display */}
-			<View style={styles.amountCard}>
-				<RNText style={styles.amountText} numberOfLines={1} adjustsFontSizeToFit>
-					{displayAmount}
-				</RNText>
-				{lumpsum.min_investment ? (
-					<Text style={styles.minLabel}>
-						Min {constants.CURRENCY_SYMBOL}{lumpsum.min_investment}
-					</Text>
-				) : null}
+				<View style={styles.spacer} />
+
+				<AmountDisplay amount={amountStr} />
+				<AmountQuickAddChips values={PRESET_ADDS} onAdd={handleAddDelta} />
+
+				<HStack space="xs" className="items-center justify-center" style={styles.navRow}>
+					<Text style={styles.navText}>Expected NAV date: {navLabel}</Text>
+					<Info size={12} color="#94a3b8" />
+				</HStack>
+			</VStack>
+
+			<View style={styles.bottom}>
+				<NumPad onKey={handleKey} />
+				<PaymentEntryFooter
+					onAddToCart={handleAddToCart}
+					onProceed={handleProceed}
+					proceedLabel="Invest"
+					disabled={amount <= 0}
+				/>
 			</View>
 
-			{/* Preset chips + +500 */}
-			<View style={styles.presetsRow}>
-				{PRESET_AMOUNTS.map(val => (
-					<Pressable
-						key={val}
-						style={[styles.preset, amount === val && styles.presetActive]}
-						onPress={() => handlePreset(val)}
-					>
-						<Text style={[styles.presetText, amount === val && styles.presetTextActive]}>
-							{constants.CURRENCY_SYMBOL}{val}
-						</Text>
-					</Pressable>
-				))}
-			</View>
-
-			<NumPad onKey={handleKey} />
-
-			<Button
-				style={styles.proceedBtn}
-				onPress={handleNavigateConfirmOrder}
-				isDisabled={amount <= 0}
-			>
-				<ButtonText>Proceed To Buy</ButtonText>
-			</Button>
-		</Surface>
+			<CartModeConflictDrawer
+				reason={conflict}
+				onCancel={() => setConflict(null)}
+				onClearAndRetry={handleClearAndRetry}
+			/>
+		</View>
 	);
 }
 
 const styles = StyleSheet.create({
-	container: {
-		padding: 16,
+	screen: {
+		flex: 1,
+		backgroundColor: '#ffffff',
 	},
-	divider: {
-		marginVertical: 10,
+	top: {
+		paddingHorizontal: 16,
+		paddingTop: 12,
 	},
-	amountCard: {
-		backgroundColor: '#f8fafc',
-		borderRadius: 16,
-		paddingVertical: 24,
-		paddingHorizontal: 24,
-		alignItems: 'center',
-		justifyContent: 'center',
-		width: '100%',
-		borderWidth: 1,
-		borderColor: '#e2e8f0',
-		marginVertical: 12,
-		minHeight: 110,
+	spacer: {
+		height: 24,
 	},
-	amountText: {
-		fontSize: 44,
-		fontWeight: '700',
-		color: '#0f172a',
-		letterSpacing: -1,
-		lineHeight: 54,
-		textAlign: 'center',
+	navRow: {
+		marginTop: 16,
 	},
-	minLabel: {
-		fontSize: 13,
+	navText: {
+		fontSize: 12,
 		color: '#94a3b8',
-		marginTop: 6,
 	},
-	presetsRow: {
-		flexDirection: 'row',
-		flexWrap: 'wrap',
-		justifyContent: 'center',
-		gap: 8,
-		marginBottom: 16,
-	},
-	preset: {
-		borderWidth: 1.5,
-		borderColor: '#cbd5e1',
-		borderRadius: 10,
-		paddingHorizontal: 14,
-		paddingVertical: 9,
-		backgroundColor: '#fff',
-	},
-	presetActive: {
-		borderColor: '#0f172a',
-		backgroundColor: '#f1f5f9',
-	},
-	presetText: {
-		fontSize: 14,
-		color: '#64748b',
-		fontWeight: '500',
-	},
-	presetTextActive: {
-		color: '#0f172a',
-		fontWeight: '700',
-	},
-	addChip: {
-		borderWidth: 1.5,
-		borderColor: '#0f172a',
-		borderRadius: 10,
-		paddingHorizontal: 14,
-		paddingVertical: 9,
-		backgroundColor: '#fff',
-	},
-	addChipText: {
-		fontSize: 14,
-		color: '#0f172a',
-		fontWeight: '600',
-	},
-	proceedBtn: {
-		borderRadius: 32,
-		marginTop: 14,
+	bottom: {
+		marginTop: 'auto',
+		paddingHorizontal: 12,
+		paddingBottom: 16,
 	},
 });

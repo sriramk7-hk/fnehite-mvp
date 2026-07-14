@@ -45,6 +45,29 @@ export const getMaskedAccount = (acct?: string, masked?: boolean) => {
     return `**** **** ${last}`;
   };
 
+export const getMaskedPhone = (phone?: string) => {
+  if (!phone) return '—';
+  const s = String(phone);
+  if (s.length <= 5) return s;
+  return `${'*'.repeat(s.length - 5)}${s.slice(-5)}`;
+};
+
+export const getMaskedEmail = (email?: string) => {
+  if (!email) return '—';
+  const [local, domain] = String(email).split('@');
+  if (!domain || !local) return email;
+  const visible = local.slice(0, 3);
+  const stars = '*'.repeat(Math.max(1, local.length - visible.length));
+  return `${visible}${stars}@${domain}`;
+};
+
+export const getMaskedDob = (dob?: string) => {
+  if (!dob) return '—';
+  const d = new Date(dob);
+  if (Number.isNaN(d.getTime())) return dob;
+  return `**/**/${d.getFullYear()}`;
+};
+
 /**
  * Returns a foreground color for a given status string.
  * Covers success/fail/pending and their common synonyms.
