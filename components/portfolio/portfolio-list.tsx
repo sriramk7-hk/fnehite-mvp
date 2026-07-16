@@ -15,6 +15,7 @@ import { Actionsheet, ActionsheetBackdrop, ActionsheetContent, ActionsheetDragIn
 import BundleDetailDrawer from '@/components/portfolio/bundle-detail-drawer'
 import { VStack } from '@/components/ui/vstack';
 import { FormSkeleton } from '@/components/ui/loader-skeleton';
+import { CART_COPY } from '@/constants/cart';
 
 const WINDOW_WIDTH = Dimensions.get('window').width;
 const WINDOW_HEIGHT = Dimensions.get('window').height;
@@ -122,6 +123,7 @@ export default function PortfolioList({ }) {
                         <BundleDetailDrawer
                             bundle={selectedBundle}
                             onClose={handleCloseBundleModal}
+                            onAddedToCart={() => showMessage({ message: CART_COPY.ADDED_TOAST, type: 'success' })}
                         />
                     )}
                 </ActionsheetContent>

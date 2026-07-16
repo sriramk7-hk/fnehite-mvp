@@ -7,7 +7,7 @@ import { VStack } from "@/components/ui/vstack";
 import { useQuery } from '@tanstack/react-query';
 import { fetchFamilyGoalsOverview, fetchInvestorsWithGoalsSummary, goalKeys } from '@/api/goals';
 import { useRouter } from 'expo-router';
-import { useMembersStore } from '@/stores';
+import { useMembersStore, useGoalsStore } from '@/stores';
 import { ListSkeleton, FormSkeleton } from '@/components/ui/loader-skeleton';
 import { useMessage } from '@/context/MessageContext';
 
@@ -42,16 +42,44 @@ export default function GoalsList() {
         }
     }, [isOverviewError, isSummaryError]);
 
+    const resolveMember = async (investorId: string) => {
+        const members = await useMembersStore.getState().getLocalMembersList();
+        return members.find((m: any) => m.id === investorId);
+    };
+
     const handleMemberPress = async (investor: InvestorGoalSummary) => {
-        let members = await useMembersStore.getState().getLocalMembersList()
-        let member = members.find((m: any) => m.id === investor.investorId)
+        const member = await resolveMember(investor.investorId);
         if (member) {
             useMembersStore.getState().setCurrentMember(member as any);
             router.push(`/(goals)/member-goals-list`);
         } else {
-            showMessage({ type: 'error', message: 'Member not found' })
+            showMessage({ type: 'error', message: 'Member not found' });
         }
     };
+
+    const handleFirstGoal = async (investor: InvestorGoalSummary) => {
+        const member = await resolveMember(investor.investorId);
+        if (member) {
+            useMembersStore.getState().setCurrentMember(member as any);
+            useGoalsStore.getState().clear();
+            router.push(`/(goals)/add-member-goals`);
+        } else {
+            showMessage({ type: 'error', message: 'Member not found' });
+        }
+    };
+
+    const handleAddInvestment = async (investor: InvestorGoalSummary, goal: any) => {
+        const member = await resolveMember(investor.investorId);
+        if (member) {
+            useMembersStore.getState().setCurrentMember(member as any);
+            useGoalsStore.getState().setPreselectedGoalIdForInvestment(goal.goalId);
+            router.push('/(investment)/select-fund');
+        } else {
+            showMessage({ type: 'error', message: 'Member not found' });
+        }
+    };
+
+    const investors: InvestorGoalSummary[] = investorsSummary?.investors ?? [];
 
     return (
         <ScreenLayout
@@ -68,17 +96,22 @@ export default function GoalsList() {
                 {isOverviewLoading ? (
                     <View className="mx-4 mt-4"><FormSkeleton /></View>
                 ) : familyOverview?.overview ? (
-                    <FamilyMilestoneCard {...familyOverview.overview} />
+                    <FamilyMilestoneCard
+                        {...familyOverview.overview}
+                        totalMembers={investors.length}
+                    />
                 ) : null}
 
                 <VStack space="md">
                     {isSummaryLoading ? (
                         <View className="mx-4"><ListSkeleton count={3} /></View>
-                    ) : investorsSummary?.investors?.map((investor: InvestorGoalSummary) => (
+                    ) : investors.map((investor) => (
                         <InvestorGoalTile
                             key={investor.investorId}
                             summary={investor}
                             onPress={() => handleMemberPress(investor)}
+                            onFirstGoal={() => handleFirstGoal(investor)}
+                            onAddInvestment={(goal) => handleAddInvestment(investor, goal)}
                         />
                     ))}
                 </VStack>

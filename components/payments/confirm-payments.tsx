@@ -16,6 +16,8 @@ import { getOrderStatus } from '@/api/fund'
 import { ORDER_TYPE } from '@/constants/fund'
 import { LumpsumProcessingSteps, type LumpsumStep } from '@/components/payments/lumpsum-processing-steps'
 import { useGoalsStore } from '@/stores/goalsStore'
+import { updateGoalOrders, goalKeys } from '@/api/goals'
+import { useQueryClient } from '@tanstack/react-query'
 
 type PaymentFlowStep = 'init' | 'processing' | 'gateway' | 'complete'
 const PAYMENT_FLOW_STORAGE_KEY = 'payment-flow:current'
@@ -41,6 +43,7 @@ type WaitingReason = 'polling' | 'awaiting-user'
 export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string, transactionId: string, bundleId?: string | null, isRetry?: string | boolean, amountProp?: string }> = ({ investmentType, orderId, transactionId, bundleId = null, isRetry, amountProp }) => {
   const { showMessage } = useMessage();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [flowOrderId, setFlowOrderId] = useState<string>(orderId)
   const [flowTransactionId, setFlowTransactionId] = useState<string>(transactionId)
   const [flowInvestmentType, setFlowInvestmentType] = useState<string>(investmentType)
@@ -123,7 +126,22 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
       if (completeResp?.isOrderComplete) {
         setStep('complete')
         await clearPersistedFlowState()
-        const { isFromGoalFlow, setLinkingOrderId } = useGoalsStore.getState()
+        const { isFromGoalFlow, setLinkingOrderId, preselectedGoalIdForInvestment, setPreselectedGoalIdForInvestment } = useGoalsStore.getState()
+        if (preselectedGoalIdForInvestment && effectiveOrderId) {
+          try {
+            await updateGoalOrders(preselectedGoalIdForInvestment, { linkOrderIds: [effectiveOrderId], unlinkOrderIds: [] })
+            queryClient.invalidateQueries({ queryKey: goalKeys.all })
+          } catch (linkErr: any) {
+            showMessage({ type: 'error', message: linkErr?.message || 'Order created but failed to link to goal' })
+          }
+          setPreselectedGoalIdForInvestment(null)
+          showSuccessModal('Invested and linked to goal!')
+          setTimeout(() => {
+            router.dismissAll()
+            router.push('/(tabs)/(goals)')
+          }, 1200)
+          return
+        }
         if (isFromGoalFlow) {
           setLinkingOrderId(effectiveOrderId)
           showSuccessModal('Investment created! Returning to goal...')

@@ -15,21 +15,20 @@ import { HStack } from '@/components/ui/hstack';
 import { useCartStore } from '@/stores/cart-store';
 import { CART_MODE, CART_ITEM_TYPE, CART_COPY, type CartAddErrorType } from '@/constants/cart';
 import CartModeConflictDrawer from '@/components/cart/cart-mode-conflict-drawer';
-import { useMessage } from '@/context/MessageContext';
 
 type Props = {
     bundle: any;
     onClose: () => void;
+    onAddedToCart?: () => void;
 };
 
 const drawerHeight = Dimensions.get('window').height - 32;
 
-export default function BundleDetailDrawer({ bundle, onClose }: Props) {
+export default function BundleDetailDrawer({ bundle, onClose, onAddedToCart }: Props) {
     const [amount, setAmount] = useState<string>('');
     const [amountNumeric, setAmountNumeric] = useState<number>(0);
     const [conflict, setConflict] = useState<CartAddErrorType | null>(null);
     const constituents = bundle?.bundle || [];
-    const { showMessage } = useMessage();
     const addToCart = useCartStore((s) => s.addItem);
     const clearCart = useCartStore((s) => s.clear);
     const currentMember = useMembersStore((s) => s.currentMember);
@@ -48,7 +47,7 @@ export default function BundleDetailDrawer({ bundle, onClose }: Props) {
             String(currentMember.id)
         );
         if (result.ok) {
-            showMessage({ message: CART_COPY.ADDED_TOAST, type: 'success' });
+            onAddedToCart?.();
             onClose();
         } else {
             setConflict(result.reason);

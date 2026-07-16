@@ -21,7 +21,8 @@ import { useMessage } from "@/context/MessageContext";
 import { router } from "expo-router";
 import { useGoalsStore } from "@/stores/goalsStore";
 import { LinkToGoalModal } from "@/components/goals/link-to-goal-modal";
-import { updateGoalOrders } from "@/api/goals";
+import { updateGoalOrders, goalKeys } from "@/api/goals";
+import { useQueryClient } from '@tanstack/react-query';
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { Button, ButtonText } from "@/components/ui/button";
 
@@ -71,6 +72,21 @@ export function ConfirmTransaction({ onConfirm }: ConfirmTransactionProps) {
   const isFromGoalFlow = useGoalsStore(s => s.isFromGoalFlow);
   const setLinkingOrderId = useGoalsStore(s => s.setLinkingOrderId);
   const clearGoalDraft = useGoalsStore(s => s.clear);
+  const preselectedGoalIdForInvestment = useGoalsStore(s => s.preselectedGoalIdForInvestment);
+  const setPreselectedGoalIdForInvestment = useGoalsStore(s => s.setPreselectedGoalIdForInvestment);
+  const queryClient = useQueryClient();
+
+  const linkOrderToPreselectedGoal = async (orderId: string) => {
+    if (!preselectedGoalIdForInvestment || !orderId) return false;
+    try {
+      await updateGoalOrders(preselectedGoalIdForInvestment, { linkOrderIds: [orderId], unlinkOrderIds: [] });
+      queryClient.invalidateQueries({ queryKey: goalKeys.all });
+    } catch (err: any) {
+      showMessage({ message: err?.message || 'Order created but failed to link to goal', type: 'error' });
+    }
+    setPreselectedGoalIdForInvestment(null);
+    return true;
+  };
 
   const preLinkedGoal = orders?.[0]?.linkedGoal ?? null;
   const [selectedGoal, setSelectedGoal] = useState<any>(preLinkedGoal);
@@ -127,10 +143,15 @@ export function ConfirmTransaction({ onConfirm }: ConfirmTransactionProps) {
   // Mutation for creating MF SIP Order
   const sipMutation = useMutation({
     mutationFn: createMFSIP,
-    onSuccess: (data: any) => {
+    onSuccess: async (data: any) => {
       setShowSuccess(true);
       setLoading(false);
-      if (isFromGoalFlow) {
+      if (preselectedGoalIdForInvestment) {
+        await linkOrderToPreselectedGoal(data.orderId);
+        showMessage({ message: "SIP created and linked to goal!", type: "success" });
+        handleNavigateHome();
+        router.push("/(tabs)/(goals)");
+      } else if (isFromGoalFlow) {
         setLinkingOrderId(data.orderId);
         showMessage({ message: "SIP Created! Returning to Goal...", type: "success" });
         handleNavigateHome()

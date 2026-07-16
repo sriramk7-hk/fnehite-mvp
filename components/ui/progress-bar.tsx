@@ -3,7 +3,7 @@ import { View, StyleSheet, ViewStyle } from 'react-native';
 
 interface ProgressBarProps {
   percent: number; // 0-100
-  width?: number;
+  width?: number | 'fluid';
   height?: number;
   backgroundColor?: string;
   fillColor?: string;
@@ -18,8 +18,9 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
   fillColor = '#4ade80',
   style
 }) => {
+  const widthStyle: ViewStyle = width === 'fluid' ? { alignSelf: 'stretch' } : { width };
   return (
-    <View style={[styles.bg, { width, height, backgroundColor }, style]}>
+    <View style={[styles.bg, widthStyle, { height, backgroundColor }, style]}>
       <View style={[styles.fill, { width: `${Math.min(100, Math.max(0, percent))}%`, height, backgroundColor: fillColor }]} />
     </View>
   );

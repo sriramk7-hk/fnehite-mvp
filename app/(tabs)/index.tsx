@@ -18,7 +18,7 @@ export default function HomeScreen() {
   return (
     <ImageBackground source={GRADIENT_BACKGROUND_2} className="flex-1" resizeMode="cover">
       <ScreenLayout navbarPage={true}>
-        <VStack space="lg" className="pb-24">
+        <VStack space="2xl" className="pt-2 pb-24">
           <GreetingsCard />
           <HomeCard
             currentValue={data?.stats?.totalCurrentValue || 0}

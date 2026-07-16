@@ -1,18 +1,17 @@
 import React from 'react';
-import { View, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { Surface } from "@/components/ui/surface";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 import { HStack } from "@/components/ui/hstack";
-import { LinearGradient } from 'expo-linear-gradient';
 import { formatWithCommas } from '@/utils/util';
 import constants from '@/constants/constants';
 import { ProgressBar } from '@/components/ui/progress-bar';
-import BackgroundGradient from '@/components/ui/background-gradient';
 import { ACCENT_COLORS } from '@/constants/theme';
 
 interface FamilyMilestoneCardProps {
   totalGoals: number;
+  totalMembers: number;
   totalTargetAmount: number;
   totalInvested: number;
   totalCurrentValue: number;
@@ -21,10 +20,10 @@ interface FamilyMilestoneCardProps {
 
 export const FamilyMilestoneCard = ({
   totalGoals = 0,
+  totalMembers = 0,
   totalTargetAmount = 0,
-  totalInvested = 0,
   totalCurrentValue = 0,
-  yoyChangePercent = 0
+  yoyChangePercent = 0,
 }: FamilyMilestoneCardProps) => {
   const progressPercent = totalTargetAmount > 0 ? (totalCurrentValue / totalTargetAmount) * 100 : 0;
   const displayProgress = Math.min(progressPercent, 100).toFixed(0);
@@ -32,34 +31,54 @@ export const FamilyMilestoneCard = ({
 
   return (
     <Surface isGradient>
-      <VStack style={styles.gradient} space="md">
-        <VStack space="none">
-          <Text className="text-white text-3xl font-bold font-heading">The Family</Text>
-          <Text className="text-white text-3xl font-bold font-heading -mt-1">Milestone</Text>
+      <VStack style={styles.container} space="lg">
+        <VStack space="xs">
+          <Text className="text-white text-2xl font-bold font-heading">The Family Milestone</Text>
+          <Text className="text-[#a0d2eb] text-sm">
+            {totalGoals} active {totalGoals === 1 ? 'goal' : 'goals'} · {totalMembers} {totalMembers === 1 ? 'member' : 'members'}
+          </Text>
         </VStack>
 
-        <Text className="text-[#a0d2eb] text-sm mt-1">
-          Your collective aspirations are manifesting. You have surpassed {displayProgress}% of your total target across all {totalGoals} active goals.
-        </Text>
+        <HStack className="justify-between items-end">
+          <VStack space="xs" className="flex-1">
+            <Text className="text-[#a0d2eb] text-[10px] font-bold uppercase tracking-widest">
+              Combined Net Value
+            </Text>
+            <HStack space="sm" className="items-end">
+              <Text className="text-white text-3xl font-bold">
+                {constants.CURRENCY_SYMBOL}{formatWithCommas(totalCurrentValue)}
+              </Text>
+              <Text
+                className="text-xs font-bold pb-1"
+                style={{ color: positive ? '#4ade80' : '#f87171' }}
+              >
+                {positive ? '▲' : '▼'} {positive ? '+' : ''}{yoyChangePercent.toFixed(1)}%
+              </Text>
+            </HStack>
+          </VStack>
 
-        <VStack className="items-end mt-4">
-          <Text className="text-[#a0d2eb] text-[10px] font-bold uppercase tracking-wider mb-1">Combined Net Value</Text>
-          <Text className="text-white text-3xl font-bold mb-1">{constants.CURRENCY_SYMBOL}{formatWithCommas(totalCurrentValue)}</Text>
-          <HStack space="xs" className="items-center">
-            <Text className={`text-xs font-bold ${positive ? `text-success-50` : 'text-error-500'}`}>~ {positive ? '+' : ''}{yoyChangePercent.toFixed(1)}% YoY</Text>
-          </HStack>
-        </VStack>
+          <VStack className="items-end">
+            <Text className="text-white text-xl font-bold">{displayProgress}%</Text>
+            <Text className="text-[#a0d2eb] text-xs">
+              of {constants.CURRENCY_SYMBOL}{formatWithCommas(totalTargetAmount)} target
+            </Text>
+          </VStack>
+        </HStack>
 
-        {/* Progress Bar Container */}
-        <ProgressBar backgroundColor='#002f4b' fillColor={ACCENT_COLORS.finhite_green} percent={Number(displayProgress)} />
-
+        <ProgressBar
+          backgroundColor='#002f4b'
+          fillColor={ACCENT_COLORS.finhite_green}
+          percent={Number(displayProgress)}
+          width="fluid"
+          height={5}
+        />
       </VStack>
     </Surface>
   );
 };
 
 const styles = StyleSheet.create({
-  gradient: {
+  container: {
     padding: 20,
   },
 });

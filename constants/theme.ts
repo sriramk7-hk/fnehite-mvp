@@ -16,6 +16,9 @@ export const THEME_COLORS_2 = {
   b: "#E6FCF7"
 }
 
+export const PILL_DARK_TEAL = "#0d3b3f"
+export const PILL_ACTIVE_TEAL = "#12a3ad"
+
 export const THEME_TITLE_COLOR = "#48cae4"
 export const WHITE = "#ffffff"
 
