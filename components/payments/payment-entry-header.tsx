@@ -9,11 +9,12 @@ import { IndividualFundHeader } from '@/components/portfolio/individual-fund-hea
 
 type Props = {
 	title: string;
-	fund: any;
+	fund?: any;
+	subtitle?: string;
 	onBack?: () => void;
 };
 
-export function PaymentEntryHeader({ title, fund, onBack }: Props) {
+export function PaymentEntryHeader({ title, fund, subtitle, onBack }: Props) {
 	const router = useRouter();
 	const handleBack = () => {
 		if (onBack) return onBack();
@@ -27,7 +28,13 @@ export function PaymentEntryHeader({ title, fund, onBack }: Props) {
 			</Pressable>
 			<VStack className="flex-1" space="xs">
 				<Text style={styles.title}>{title}</Text>
-				<IndividualFundHeader fund={fund || {}} variant="compact" />
+				{fund ? (
+					<IndividualFundHeader fund={fund} variant="compact" />
+				) : subtitle ? (
+					<Text style={styles.subtitle} numberOfLines={2}>
+						{subtitle}
+					</Text>
+				) : null}
 			</VStack>
 		</HStack>
 	);
@@ -52,5 +59,10 @@ const styles = StyleSheet.create({
 		fontWeight: '800',
 		color: '#0f172a',
 		lineHeight: 24,
+	},
+	subtitle: {
+		fontSize: 13,
+		color: '#64748b',
+		fontWeight: '400',
 	},
 });

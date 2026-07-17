@@ -10,6 +10,7 @@ import { formatWithCommas } from "@/utils/util";
 export type FundHolding = {
 	fund?: string;
 	isin?: string;
+	amcLogo?: string;
 	category?: string;
 	subCategory?: string;
 	invested?: number;

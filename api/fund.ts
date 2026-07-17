@@ -2,6 +2,7 @@ import axios from "@/utils/axios";
 import { AxiosError } from "axios";
 import type { FundSubCategoryValue, SipCancellationCodeValue } from "@/enums/funds";
 import type { PaginatedFundsResponse } from "@/types/fund";
+import type { PremadeBundlesResponse } from "@/types/premade";
 
 export type PaginatedFundsParams = {
   page: number;
@@ -45,7 +46,7 @@ export const getPaginatedFunds = async (params: PaginatedFundsParams): Promise<P
   }
 }
 
-export const getBundledFunds = async () => {
+export const getBundledFunds = async (): Promise<PremadeBundlesResponse> => {
   try {
     const response = await axios.api.get('/fetch/bundled/funds');
     return response.data;

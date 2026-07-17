@@ -19,6 +19,7 @@ import { AmountQuickAddChips } from '@/components/payments/amount-quick-add-chip
 import { PaymentEntryFooter } from '@/components/payments/payment-entry-footer';
 import { LinkToGoalModal } from '@/components/goals/link-to-goal-modal';
 import InvestmentCalculator from '@/components/portfolio/investment-calculator';
+import { useAmountInput } from '@/hooks/use-amount-input';
 import {
 	Actionsheet,
 	ActionsheetBackdrop,
@@ -44,7 +45,7 @@ function formatDayMonth(d: Date) {
 }
 
 export default function LumpsumInvestment({ onProceed }: { onProceed: () => void }) {
-	const [amountStr, setAmountStr] = useState('');
+	const { amountStr, amount, handleKey, handleAddDelta, reset } = useAmountInput('');
 	const [conflict, setConflict] = useState<CartAddErrorType | null>(null);
 	const [selectedGoal, setSelectedGoal] = useState<any>(null);
 	const [showLinkModal, setShowLinkModal] = useState(false);
@@ -55,31 +56,8 @@ export default function LumpsumInvestment({ onProceed }: { onProceed: () => void
 	const currentMember = useMembersStore((s) => s.currentMember);
 
 	const fund = useFundStore((s) => s.currentFund);
-	const amount = parseFloat(amountStr) || 0;
 
 	const navLabel = useMemo(() => formatDayMonth(nextBusinessDay(new Date())), []);
-
-	const handleAddDelta = (delta: number) => {
-		const next = (parseFloat(amountStr) || 0) + delta;
-		setAmountStr(String(next));
-	};
-
-	const handleKey = (key: string) => {
-		if (key === '⌫') {
-			setAmountStr((prev) => prev.slice(0, -1));
-			return;
-		}
-		if (key === '.') {
-			setAmountStr((prev) => (prev.includes('.') ? prev : (prev || '0') + '.'));
-			return;
-		}
-		setAmountStr((prev) => {
-			const next = prev + key;
-			const parts = next.split('.');
-			if (parts[1]?.length > 2) return prev;
-			return next;
-		});
-	};
 
 	const handleAddToCart = () => {
 		if (!currentMember?.id || amount <= 0) return;
@@ -97,7 +75,7 @@ export default function LumpsumInvestment({ onProceed }: { onProceed: () => void
 		);
 		if (result.ok) {
 			showMessage({ message: CART_COPY.ADDED_TOAST, type: 'success' });
-			setAmountStr('');
+			reset();
 		} else {
 			setConflict(result.reason);
 		}
