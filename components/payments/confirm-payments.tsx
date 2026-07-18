@@ -153,7 +153,14 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
         }
         showSuccessModal('Payment successful!')
         setTimeout(() => {
-          router.replace('/(payments)/payment-success')
+          router.replace({
+            pathname: '/(payments)/payment-success',
+            params: {
+              orderId: effectiveOrderId,
+              investmentType: effectiveInvestmentType,
+              ...(bundleId ? { bundleId } : {}),
+            },
+          })
         }, 1200)
       } else {
         hideModal()

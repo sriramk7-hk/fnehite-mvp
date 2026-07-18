@@ -1,268 +1,449 @@
-import React from 'react';
-import { View, Text, StyleSheet, FlatList, ActivityIndicator } from 'react-native';
+import React, { useMemo } from 'react';
+import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
 import { Image } from 'expo-image';
+import { Ionicons } from '@expo/vector-icons';
 import { HStack } from '@/components/ui/hstack';
 import { VStack } from '@/components/ui/vstack';
 import { ListSkeleton } from '@/components/ui/loader-skeleton';
 import { NoData } from '@/components/ui/no-data';
-import { useTimeline, useGoalTimeline } from '@/hooks/useMemories';
+import { ProgressBar } from '@/components/ui/progress-bar';
+import { useTimeline, useGoalTimeline, useFamilyTimeline } from '@/hooks/useMemories';
 import { useMembersStore } from '@/stores/membersStore';
-import { useRouter } from 'expo-router';
 import { getR2PublicUrl } from '@/utils/upload';
-import { SectionHeader } from '@/components/ui/section-header';
 import { usePaginatedList } from '@/hooks/usePaginatedList';
 import { ACCENT_COLORS } from '@/constants/theme';
+import { TIMELINE_ENTRY_TYPE, MEMORY_FILTER, type MemoryFilter } from '@/enums/memory';
+import { TIMELINE_DOT_COLOR } from '@/constants/memory';
+import {
+  groupByMonth,
+  filterTimeline,
+  formatShortDate,
+  formatFullDate,
+  formatSpent,
+  type MonthGroup,
+} from '@/utils/memory';
+import type {
+  TimelineEntry,
+  MemoryEntry,
+  AutoMilestoneEntry,
+  EventEntry,
+  MemberJoinedEntry,
+  GoalWonEntry,
+} from '@/api/memories';
+import { MemoryCreatorBadge } from './memory-creator-badge';
+import { GoalLinkedChip } from './goal-linked-chip';
+import { MemberJoinedCard } from './member-joined-card';
+import { GoalWonCard } from './goal-won-card';
 
-const getTypeIcon = (type: string) => {
-	switch (type) {
-		case 'MEMORY': return '📷';
-		case 'MILESTONE': return '💰';
-		default: return '📌';
-	}
+const SPINE_LEFT = 11;
+const DOT_SIZE = 14;
+const GUTTER_WIDTH = 32;
+
+type Variant = 'spine' | 'flat';
+
+// ---------- Card variants ----------
+
+const MemoryPhotoCard: React.FC<{ entry: MemoryEntry }> = ({ entry }) => {
+  const attachment = entry.attachments?.[0];
+  const uri = attachment?.storageKey ? getR2PublicUrl(attachment.storageKey) : null;
+
+  return (
+    <View style={styles.card}>
+      {uri ? (
+        <View style={styles.imageWrap}>
+          <Image source={{ uri }} style={styles.image} contentFit="cover" />
+          <View style={styles.datePill}>
+            <Text style={styles.datePillText}>{formatShortDate(entry.date)}</Text>
+          </View>
+        </View>
+      ) : null}
+      <VStack style={styles.cardBody} space="xs">
+        <Text style={styles.cardTitle}>{entry.title}</Text>
+        {entry.description ? (
+          <Text style={styles.cardDesc}>{entry.description}</Text>
+        ) : null}
+        {(entry.goal || entry.spentAmount != null) ? (
+          <HStack style={styles.chipRow} space="sm">
+            {entry.goal ? <GoalLinkedChip goalName={entry.goal.goalName} variant="via" /> : null}
+            {entry.spentAmount != null ? (
+              <View style={styles.spentChip}>
+                <Text style={styles.spentChipText}>{formatSpent(entry.spentAmount)}</Text>
+              </View>
+            ) : null}
+          </HStack>
+        ) : null}
+        {entry.investor ? (
+          <View style={{ marginTop: 6 }}>
+            <MemoryCreatorBadge investor={entry.investor} />
+          </View>
+        ) : null}
+      </VStack>
+    </View>
+  );
 };
 
-const formatDate = (dateStr: string) => {
-	const date = new Date(dateStr);
-	const day = date.getDate();
-	const month = date.toLocaleString('default', { month: 'short' });
-	const year = date.getFullYear();
-	return { day: String(day), month, year: String(year) };
+const MemoryTextCard: React.FC<{ entry: MemoryEntry }> = ({ entry }) => (
+  <View style={[styles.card, styles.cardPadded]}>
+    <Text style={styles.cardTitle}>{entry.title}</Text>
+    {entry.description ? (
+      <Text style={[styles.cardDesc, { marginTop: 4 }]}>{entry.description}</Text>
+    ) : null}
+    {entry.investor ? (
+      <View style={{ marginTop: 8 }}>
+        <MemoryCreatorBadge investor={entry.investor} />
+      </View>
+    ) : null}
+    <Text style={styles.footerDate}>{formatFullDate(entry.date)}</Text>
+  </View>
+);
+
+const AutoMilestoneCard: React.FC<{ entry: AutoMilestoneEntry }> = ({ entry }) => (
+  <View style={[styles.card, styles.cardPadded]}>
+    <HStack space="md" style={{ alignItems: 'center' }}>
+      <View style={styles.tile}>
+        <Ionicons name="trophy-outline" size={20} color="#d97706" />
+      </View>
+      <VStack style={{ flex: 1 }} space="xs">
+        <Text style={styles.cardTitle}>{entry.title}</Text>
+        <Text style={styles.subMuted}>Auto-milestone · {formatFullDate(entry.date)}</Text>
+      </VStack>
+    </HStack>
+    <View style={{ marginTop: 10 }}>
+      <ProgressBar
+        percent={entry.progressPercent}
+        width="fluid"
+        height={6}
+        backgroundColor="#fef3c7"
+        fillColor="#f59e0b"
+      />
+    </View>
+    {entry.investor ? (
+      <View style={{ marginTop: 10 }}>
+        <MemoryCreatorBadge investor={entry.investor} />
+      </View>
+    ) : null}
+  </View>
+);
+
+const EventCard: React.FC<{ entry: EventEntry }> = ({ entry }) => (
+  <View style={[styles.card, styles.cardPadded]}>
+    <Text style={styles.cardTitle}>{entry.title}</Text>
+    {entry.description ? (
+      <Text style={[styles.cardDesc, { marginTop: 4 }]}>{entry.description}</Text>
+    ) : null}
+    <Text style={styles.footerDate}>{formatFullDate(entry.date)}</Text>
+  </View>
+);
+
+const renderCard = (entry: TimelineEntry) => {
+  switch (entry.type) {
+    case TIMELINE_ENTRY_TYPE.MEMORY: {
+      const hasImage = !!entry.attachments?.[0]?.storageKey;
+      return hasImage ? <MemoryPhotoCard entry={entry} /> : <MemoryTextCard entry={entry} />;
+    }
+    case TIMELINE_ENTRY_TYPE.AUTO_MILESTONE:
+      return <AutoMilestoneCard entry={entry} />;
+    case TIMELINE_ENTRY_TYPE.EVENT:
+      return <EventCard entry={entry} />;
+    case TIMELINE_ENTRY_TYPE.MEMBER_JOINED:
+      return <MemberJoinedCard entry={entry as MemberJoinedEntry} />;
+    case TIMELINE_ENTRY_TYPE.GOAL_WON:
+      return <GoalWonCard entry={entry as GoalWonEntry} />;
+    default:
+      return null;
+  }
 };
 
-interface TimelineItemProps {
-	item: any;
-	isLast: boolean;
-}
+// ---------- Row / group / list ----------
 
-const TimelineItem: React.FC<TimelineItemProps> = ({ item, isLast }) => {
-	const { day, month, year } = formatDate(item.date);
-	const isMemory = item.type === 'MEMORY';
-	const hasAttachments = isMemory && item.attachments && item.attachments.length > 0;
-
-	return (
-		<HStack style={styles.timelineRow}>
-			{/* Date Column */}
-			<VStack style={styles.dateColumn}>
-				<Text style={styles.dateDay}>{day}</Text>
-				<Text style={styles.dateMonth}>{month}</Text>
-				<Text style={styles.dateYear}>{year}</Text>
-			</VStack>
-
-			{/* Line & Dot */}
-			<View style={styles.lineColumn}>
-				<View style={[styles.dot, isMemory ? styles.dotMemory : styles.dotMilestone]} />
-				{!isLast && <View style={styles.line} />}
-			</View>
-
-			{/* Content Card */}
-			<VStack style={[styles.card, isMemory ? styles.cardMemory : styles.cardMilestone]} space="sm">
-				<HStack style={styles.cardHeader}>
-					<Text style={styles.cardIcon}>{getTypeIcon(item.type)}</Text>
-					<Text style={[styles.cardType, isMemory ? styles.cardTypeMemory : styles.cardTypeMilestone]}>
-						{isMemory ? 'Memory' : 'Investment'}
-					</Text>
-				</HStack>
-				<Text style={styles.cardTitle}>{item.title}</Text>
-				{item.description ? (
-					<Text style={styles.cardDesc}>{item.description}</Text>
-				) : null}
-				{hasAttachments && item.attachments[0]?.storageKey ? (
-					<View style={styles.imageContainer}>
-						<Image
-							source={{ uri: getR2PublicUrl(item.attachments[0].storageKey) }}
-							style={styles.attachmentImage}
-							contentFit="cover"
-						/>
-					</View>
-				) : null}
-			</VStack>
-		</HStack>
-	);
+const TimelineRow: React.FC<{ entry: TimelineEntry; variant: Variant }> = ({ entry, variant }) => {
+  if (variant === 'flat') {
+    return <View style={styles.flatRow}>{renderCard(entry)}</View>;
+  }
+  const dotColor = TIMELINE_DOT_COLOR[entry.type];
+  return (
+    <View style={styles.row}>
+      <View style={styles.gutter}>
+        <View style={[styles.dot, { backgroundColor: '#fff', borderColor: dotColor }]}>
+          <View style={[styles.dotInner, { backgroundColor: dotColor }]} />
+        </View>
+      </View>
+      <View style={styles.cardWrap}>{renderCard(entry)}</View>
+    </View>
+  );
 };
+
+const MonthSection: React.FC<{ group: MonthGroup; variant: Variant }> = ({ group, variant }) => (
+  <View>
+    <View style={styles.monthRow}>
+      <Text style={styles.monthLabel}>{group.label}</Text>
+      <View style={styles.monthRule} />
+    </View>
+    {group.entries.map((entry) => (
+      <TimelineRow key={entry.id} entry={entry} variant={variant} />
+    ))}
+  </View>
+);
 
 interface MemoryTimelineProps {
-	investorId?: string;
-	goalId?: string;
-	onEndReachedRef?: React.MutableRefObject<(() => void) | null>;
+  // Data source: exactly one of these should apply.
+  investorId?: string;
+  goalId?: string;
+  familyScope?: boolean;
+  filter?: MemoryFilter;
+  variant?: Variant;
+  // When set, cap the number of entries shown (used by the family preview on the tab home).
+  limit?: number;
+  onEndReachedRef?: React.MutableRefObject<(() => void) | null>;
 }
 
-export function MemoryTimeline({ investorId, goalId, onEndReachedRef }: MemoryTimelineProps) {
-	const currentMember = useMembersStore(s => s.currentMember);
-	const resolvedId = investorId || currentMember?.id || '';
-	const router = useRouter();
+export function MemoryTimeline({
+  investorId,
+  goalId,
+  familyScope = false,
+  filter = MEMORY_FILTER.ALL,
+  variant = 'spine',
+  limit,
+  onEndReachedRef,
+}: MemoryTimelineProps) {
+  const currentMember = useMembersStore(s => s.currentMember);
+  const resolvedId = investorId || currentMember?.id || '';
 
-	// Use general timeline or goal-specific timeline based on props
-	const generalTimeline = useTimeline(resolvedId);
-	const goalTimeline = useGoalTimeline(goalId || '');
+  const generalTimeline = useTimeline(familyScope || goalId ? '' : resolvedId);
+  const goalTimeline = useGoalTimeline(goalId || '');
+  const familyTimeline = useFamilyTimeline();
 
-	const { data: timelineResp, isLoading } = goalId ? goalTimeline : generalTimeline;
-	const timeline = timelineResp?.data || [];
+  const activeQuery = goalId ? goalTimeline : familyScope ? familyTimeline : generalTimeline;
+  const { data: timelineResp, isLoading } = activeQuery;
+  const timeline: TimelineEntry[] = timelineResp?.data || [];
 
-	const { visible, hasMore, loadMore } = usePaginatedList(timeline);
+  const filtered = useMemo(() => {
+    const f = filterTimeline(timeline, filter);
+    return typeof limit === 'number' ? f.slice(0, limit) : f;
+  }, [timeline, filter, limit]);
+  const { visible, hasMore, loadMore } = usePaginatedList(filtered);
 
-	// Expose loadMore to the outer ScreenLayout via ref
-	React.useEffect(() => {
-		if (!onEndReachedRef) return;
-		onEndReachedRef.current = loadMore;
-		return () => {
-			onEndReachedRef.current = null;
-		};
-	}, [onEndReachedRef, loadMore]);
+  React.useEffect(() => {
+    if (!onEndReachedRef) return;
+    onEndReachedRef.current = loadMore;
+    return () => {
+      onEndReachedRef.current = null;
+    };
+  }, [onEndReachedRef, loadMore]);
 
-	const handleAddMemory = () => {
-		router.push({
-			pathname: "/(memories)/add-memory",
-			params: goalId ? { goalId } : {}
-		} as any);
-	};
+  const groups = useMemo(() => groupByMonth(visible), [visible]);
 
-	if (isLoading) {
-		return (
-			<VStack style={styles.container}>
-				<ListSkeleton />
-			</VStack>
-		);
-	}
+  if (isLoading) {
+    return (
+      <VStack style={styles.container}>
+        <ListSkeleton />
+      </VStack>
+    );
+  }
 
-	return (
-		<VStack space="lg" style={styles.container}>
+  if (visible.length === 0) {
+    return (
+      <VStack style={styles.container}>
+        <NoData message="No memories or milestones yet" />
+      </VStack>
+    );
+  }
 
-			{/* Header */}
-			<SectionHeader
-				title={goalId ? 'Goal Timeline' : 'Timeline'}
-				actionLabel="Add Memory"
-				onAction={handleAddMemory}
-			/>
+  if (variant === 'flat') {
+    return (
+      <View style={styles.container}>
+        {groups.map((group) => (
+          <MonthSection key={group.key} group={group} variant="flat" />
+        ))}
+        {hasMore ? (
+          <ActivityIndicator color={ACCENT_COLORS.finhite_blue} style={{ paddingVertical: 12 }} />
+        ) : null}
+      </View>
+    );
+  }
 
-			{/* Timeline List */}
-			{visible.length === 0 ? (
-				<NoData message="No memories or milestones yet" />
-			) : (
-				<>
-					<FlatList
-						data={visible}
-						keyExtractor={(item: any) => String(item.id)}
-						renderItem={({ item, index }) => (
-							<TimelineItem item={item} isLast={index === visible.length - 1 && !hasMore} />
-						)}
-						scrollEnabled={false}
-						contentContainerStyle={styles.listContent}
-					/>
-					{hasMore ? (
-						<ActivityIndicator color={ACCENT_COLORS.finhite_blue} style={{ paddingVertical: 12 }} />
-					) : null}
-				</>
-			)}
-		</VStack>
-	);
+  return (
+    <View style={styles.container}>
+      <View style={styles.spineWrap}>
+        <View style={styles.spine} pointerEvents="none" />
+        {groups.map((group) => (
+          <MonthSection key={group.key} group={group} variant="spine" />
+        ))}
+      </View>
+      {hasMore ? (
+        <ActivityIndicator color={ACCENT_COLORS.finhite_blue} style={{ paddingVertical: 12 }} />
+      ) : null}
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
-	container: {
-		paddingVertical: 8,
-	},
-	listContent: {
-		paddingBottom: 16,
-	},
-	timelineRow: {
-		flexDirection: 'row',
-		minHeight: 80,
-	},
-	dateColumn: {
-		width: 44,
-		alignItems: 'center',
-		paddingTop: 4,
-	},
-	dateDay: {
-		fontSize: 18,
-		fontWeight: '700',
-		color: '#0f172a',
-	},
-	dateMonth: {
-		fontSize: 12,
-		fontWeight: '600',
-		color: '#64748b',
-		textTransform: 'uppercase',
-	},
-	dateYear: {
-		fontSize: 11,
-		color: '#94a3b8',
-	},
-	lineColumn: {
-		width: 24,
-		alignItems: 'center',
-	},
-	dot: {
-		width: 12,
-		height: 12,
-		borderRadius: 6,
-		marginTop: 8,
-		zIndex: 1,
-	},
-	dotMemory: {
-		backgroundColor: '#3b82f6',
-	},
-	dotMilestone: {
-		backgroundColor: '#10b981',
-	},
-	line: {
-		width: 2,
-		flex: 1,
-		backgroundColor: '#e2e8f0',
-		marginTop: -2,
-	},
-	card: {
-		flex: 1,
-		borderRadius: 14,
-		padding: 14,
-		marginBottom: 12,
-		borderWidth: 1,
-	},
-	cardMemory: {
-		backgroundColor: '#f8faff',
-		borderColor: '#dbeafe',
-	},
-	cardMilestone: {
-		backgroundColor: '#f0fdf4',
-		borderColor: '#bbf7d0',
-	},
-	cardHeader: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		gap: 6,
-	},
-	cardIcon: {
-		fontSize: 14,
-	},
-	cardType: {
-		fontSize: 11,
-		fontWeight: '700',
-		textTransform: 'uppercase',
-		letterSpacing: 0.5,
-	},
-	cardTypeMemory: {
-		color: '#3b82f6',
-	},
-	cardTypeMilestone: {
-		color: '#10b981',
-	},
-	cardTitle: {
-		fontSize: 15,
-		fontWeight: '600',
-		color: '#0f172a',
-	},
-	cardDesc: {
-		fontSize: 13,
-		color: '#64748b',
-	},
-	imageContainer: {
-		borderRadius: 10,
-		overflow: 'hidden',
-		marginTop: 4,
-	},
-	attachmentImage: {
-		width: '100%',
-		height: 160,
-		borderRadius: 10,
-	}
+  container: {
+    paddingVertical: 8,
+  },
+  spineWrap: {
+    position: 'relative',
+    paddingBottom: 8,
+  },
+  spine: {
+    position: 'absolute',
+    left: SPINE_LEFT,
+    top: 10,
+    bottom: 10,
+    width: 2,
+    backgroundColor: '#7dd3fc',
+    opacity: 0.5,
+    borderRadius: 1,
+  },
+
+  // Month header row
+  monthRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 12,
+    marginBottom: 10,
+    paddingHorizontal: 4,
+  },
+  monthLabel: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#64748b',
+    letterSpacing: 1.2,
+    marginRight: 10,
+  },
+  monthRule: {
+    flex: 1,
+    height: 1,
+    backgroundColor: '#e2e8f0',
+  },
+
+  // Entry row (spine)
+  row: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    marginBottom: 12,
+  },
+  gutter: {
+    width: GUTTER_WIDTH,
+    alignItems: 'flex-start',
+    paddingTop: 18,
+  },
+  dot: {
+    width: DOT_SIZE,
+    height: DOT_SIZE,
+    borderRadius: DOT_SIZE / 2,
+    borderWidth: 3,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: SPINE_LEFT - DOT_SIZE / 2 + 1,
+  },
+  dotInner: {
+    width: 4,
+    height: 4,
+    borderRadius: 2,
+  },
+  cardWrap: {
+    flex: 1,
+  },
+
+  // Entry row (flat)
+  flatRow: {
+    marginBottom: 12,
+    paddingHorizontal: 4,
+  },
+
+  // Cards (shared)
+  card: {
+    backgroundColor: '#ffffff',
+    borderRadius: 16,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: '#f1f5f9',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 6,
+    elevation: 1,
+  },
+  cardPadded: {
+    padding: 14,
+  },
+  cardBody: {
+    padding: 14,
+  },
+  cardTitle: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#0f172a',
+  },
+  cardDesc: {
+    fontSize: 13,
+    color: '#64748b',
+    lineHeight: 18,
+  },
+  subMuted: {
+    fontSize: 12,
+    color: '#94a3b8',
+  },
+  footerDate: {
+    fontSize: 12,
+    color: '#94a3b8',
+    marginTop: 8,
+  },
+
+  // Photo memory
+  imageWrap: {
+    width: '100%',
+    height: 160,
+    backgroundColor: '#334155',
+    position: 'relative',
+  },
+  image: {
+    width: '100%',
+    height: '100%',
+  },
+  datePill: {
+    position: 'absolute',
+    top: 12,
+    left: 12,
+    backgroundColor: '#0f172a',
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  datePillText: {
+    color: '#fff',
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 0.5,
+  },
+
+  // Chips
+  chipRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 4,
+    flexWrap: 'wrap',
+  },
+  spentChip: {
+    backgroundColor: '#f1f5f9',
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  spentChipText: {
+    color: '#334155',
+    fontSize: 12,
+    fontWeight: '600',
+  },
+
+  // Auto-milestone tile
+  tile: {
+    width: 40,
+    height: 40,
+    borderRadius: 10,
+    backgroundColor: '#fef3c7',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

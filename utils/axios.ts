@@ -15,6 +15,11 @@ interface FailedRequestPromise {
 
 let isRefreshing: boolean = false;
 let failedQueue: FailedRequestPromise[] = [];
+let hasActiveSession: boolean = false;
+
+export function setHasActiveSession(active: boolean) {
+    hasActiveSession = active;
+}
 
 const processQueue = (error: AxiosError | null, token: string | null = null): void => {
     failedQueue.forEach(prom => {
@@ -35,8 +40,12 @@ const api: AxiosInstance = axios.create({
     },
 });
 
-async function setAccessToken(token: string) {
+function setAuthHeader(token: string) {
     api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+}
+
+async function setAccessToken(token: string) {
+    setAuthHeader(token);
     await storage.secureSetItem(authConstants.AUTH_TOKEN, token);
 }
 
@@ -63,22 +72,28 @@ export async function removeAuthToken() {
 
 
 const refreshTokenCall = async () => {
+    const REFERSH_TOKEN = await storage.secureGetItem<string>(authConstants.REFRESH_TOKEN);
     try {
-        const REFERSH_TOKEN = await storage.secureGetItem(authConstants.REFRESH_TOKEN);
         if (!REFERSH_TOKEN) {
-            throw new Error("No Refresh Token logging Out...")
+            throw new Error('Session expired');
         }
-
         const response: AxiosResponse<{ token: string }> = await api.post('/refresh/token', {
             refersh_token: REFERSH_TOKEN
         });
         const newAccessToken: string = response.data?.token;
-        await setAccessToken(newAccessToken)
+        await setAccessToken(newAccessToken);
         return newAccessToken;
     } catch (error) {
-        console.error('Refresh token failed. User must re-login.', error);
-        authAPI.logout()
-        // throw error;
+        if (REFERSH_TOKEN) {
+            console.error('Refresh token failed. User must re-login.', error);
+        }
+        if (hasActiveSession) {
+            hasActiveSession = false;
+            await authAPI.logout();
+        } else {
+            await removeAuthToken();
+        }
+        throw error;
     }
 };
 
@@ -145,4 +160,6 @@ api.interceptors.request.use(
 
 console.log("API", api.getUri())
 
-export default { api, setAuthToken, removeAuthToken, setInvestorProfileId, removeInvestorProfileId };
+export { setAuthHeader };
+
+export default { api, setAuthToken, setAuthHeader, removeAuthToken, setInvestorProfileId, removeInvestorProfileId, setHasActiveSession };

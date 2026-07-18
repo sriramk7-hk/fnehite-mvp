@@ -15,6 +15,8 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Button, ButtonText } from '@/components/ui/button';
 import { useMessage } from '@/context/MessageContext';
 import { MemoryTimeline } from '../memories/memory-timeline';
+import { SectionHeader } from '@/components/ui/section-header';
+import { useRouter } from 'expo-router';
 import MenuSwitch from '@/components/ui/menu-switch';
 import { CONTRIBUTIONS_VIEW, MEMORIES_VIEW, VIEW_MENU } from '@/data/goals';
 
@@ -24,6 +26,7 @@ export function EditMemberGoal() {
     const currentMember = useMembersStore(s => s.currentMember);
     const { showMessage } = useMessage();
     const queryClient = useQueryClient();
+    const router = useRouter();
 
     const [selectedOrderIds, setSelectedOrderIds] = useState<string[]>([]);
     const [initialLinkedIds, setInitialLinkedIds] = useState<string[]>([]);
@@ -200,7 +203,16 @@ export function EditMemberGoal() {
                         </Button>
                     </VStack>
                 </Surface>}
-                {viewMenu === MEMORIES_VIEW && <MemoryTimeline goalId={goalId} />}
+                {viewMenu === MEMORIES_VIEW && (
+                    <VStack space="md">
+                        <SectionHeader
+                            title="Goal Timeline"
+                            actionLabel="Add Memory"
+                            onAction={() => router.push({ pathname: '/(memories)/add-memory', params: { goalId } } as any)}
+                        />
+                        <MemoryTimeline goalId={goalId} />
+                    </VStack>
+                )}
             </VStack>
         </ScrollView>
     );

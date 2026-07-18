@@ -7,10 +7,9 @@ import { VStack } from '@/components/ui/vstack';
 import { HStack } from '@/components/ui/hstack';
 import { Button, ButtonText } from '@/components/ui/button';
 import { Input, InputField } from '@/components/ui/input';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { requestUploadUrl, confirmUpload, memoryKeys } from '@/api/memories';
+import { useQuery } from '@tanstack/react-query';
 import { fetchGoals, goalKeys } from '@/api/goals';
-import { uploadToR2 } from '@/utils/upload';
+import { useAddMemory } from '@/hooks/useMemories';
 import { useMembersStore } from '@/stores/membersStore';
 import { useMessage } from '@/context/MessageContext';
 import { useRouter } from 'expo-router';
@@ -18,23 +17,25 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { MediaPicker } from '@/components/ui/media-picker';
 import { Textarea, TextareaInput } from '@/components/ui/textarea';
 import { NativeDatePicker } from '@/components/native-date-picker';
+import type { MemoryInvestmentType } from '@/enums/memory';
+import { MEMORY_CTA_COPY } from '@/constants/memory';
 
 interface AddMemoryFormProps {
     initialGoalId?: string;
+    initialOrderId?: string;
+    initialInvestmentType?: MemoryInvestmentType;
 }
 
-export function AddMemoryForm({ initialGoalId }: AddMemoryFormProps) {
+export function AddMemoryForm({ initialGoalId, initialOrderId, initialInvestmentType }: AddMemoryFormProps) {
     const [title, setTitle] = useState('');
     const [description, setDescription] = useState('');
     const [memoryDate, setMemoryDate] = useState<Date>(new Date());
     const [selectedGoalId, setSelectedGoalId] = useState<string | null>(initialGoalId || null);
     const [selectedAsset, setSelectedAsset] = useState<ImagePicker.ImagePickerAsset | null>(null);
-    const [uploadProgress, setUploadProgress] = useState(0);
 
     const currentMember = useMembersStore(s => s.currentMember);
     const { showMessage } = useMessage();
     const router = useRouter();
-    const queryClient = useQueryClient();
 
     const { data: goalsResp } = useQuery({
         queryKey: goalKeys.investorGoals(currentMember?.id || ''),
@@ -44,50 +45,34 @@ export function AddMemoryForm({ initialGoalId }: AddMemoryFormProps) {
 
     const goals = goalsResp?.goals || [];
 
-    const saveMutation = useMutation({
-        mutationFn: async () => {
-            if (!selectedAsset) throw new Error('Please select a photo');
-            if (!title.trim()) throw new Error('Please enter a title');
-            if (!currentMember?.id) throw new Error('No investor selected');
+    const { addMemory, isUploading, uploadProgress } = useAddMemory();
 
-            const fileName = selectedAsset.fileName || `memory_${Date.now()}.jpg`;
-            const fileType = selectedAsset.mimeType || 'image/jpeg';
+    const handleSave = async () => {
+        if (!selectedAsset) return showMessage({ type: 'error', message: 'Please select a photo' });
+        if (!title.trim()) return showMessage({ type: 'error', message: 'Please enter a title' });
+        if (!currentMember?.id) return showMessage({ type: 'error', message: 'No investor selected' });
 
-            // 1. Request presigned URL
-            const { data: uploadData } = await requestUploadUrl({
-                investorId: currentMember.id,
-                fileType,
-                fileName,
-            });
-
-            // 2. Upload to R2
-            const response = await fetch(selectedAsset.uri);
-            const blob = await response.blob();
-            await uploadToR2(uploadData.presignedUrl, blob, fileType, (percent) => {
-                setUploadProgress(percent);
-            });
-
-            // 3. Confirm
-            const confirmResult = await confirmUpload({
-                mediaId: uploadData.mediaId,
+        try {
+            await addMemory({
                 investorId: currentMember.id,
                 title: title.trim(),
                 description: description.trim() || undefined,
                 goalId: selectedGoalId || undefined,
+                orderId: initialOrderId || undefined,
+                investmentType: initialInvestmentType,
                 memoryDate,
+                asset: {
+                    uri: selectedAsset.uri,
+                    fileName: selectedAsset.fileName || undefined,
+                    mimeType: selectedAsset.mimeType || undefined,
+                },
             });
-
-            return confirmResult;
-        },
-        onSuccess: () => {
             showMessage({ type: 'success', message: 'Memory saved successfully!' });
-            queryClient.invalidateQueries({ queryKey: memoryKeys.timeline(currentMember?.id || '') });
             router.canGoBack() && router.back();
-        },
-        onError: (err: any) => {
+        } catch (err: any) {
             showMessage({ type: 'error', message: err.message || 'Failed to save memory' });
-        },
-    });
+        }
+    };
 
     return (
         <ScrollView showsVerticalScrollIndicator={false}>
@@ -143,6 +128,17 @@ export function AddMemoryForm({ initialGoalId }: AddMemoryFormProps) {
                         />
                     </VStack>
 
+                    {/* Linked Investment Badge (read-only, set when arriving from a completed investment) */}
+                    {initialOrderId && initialInvestmentType && (
+                        <VStack space="sm">
+                            <Text style={styles.inputLabel}>{MEMORY_CTA_COPY.INVESTMENT_BADGE_PREFIX}</Text>
+                            <View style={styles.investmentBadge}>
+                                <MaterialCommunityIcons name="link-variant" size={16} color="#1d4ed8" />
+                                <Text style={styles.investmentBadgeText}>{initialInvestmentType}</Text>
+                            </View>
+                        </VStack>
+                    )}
+
                     {/* Link to Goal */}
                     <VStack space="sm">
                         <Text style={styles.inputLabel}>Link to Goal</Text>
@@ -175,7 +171,7 @@ export function AddMemoryForm({ initialGoalId }: AddMemoryFormProps) {
                     </VStack>
 
                     {/* Progress */}
-                    {saveMutation.isPending && (
+                    {isUploading && (
                         <HStack space="sm" style={styles.progressBar}>
                             <ActivityIndicator size="small" color="#1d4ed8" />
                             <Text style={styles.progressText}>Uploading... {uploadProgress}%</Text>
@@ -186,8 +182,8 @@ export function AddMemoryForm({ initialGoalId }: AddMemoryFormProps) {
                     <VStack space="md" className="mt-2">
                         <Button
                             size="lg"
-                            onPress={() => saveMutation.mutate()}
-                            isDisabled={saveMutation.isPending || !selectedAsset || !title.trim()}
+                            onPress={handleSave}
+                            isDisabled={isUploading || !selectedAsset || !title.trim()}
                         >
                             <ButtonText>Save Memory</ButtonText>
                         </Button>
@@ -296,5 +292,23 @@ const styles = StyleSheet.create({
         fontSize: 16,
         fontWeight: '600',
         color: '#64748b',
+    },
+    investmentBadge: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+        alignSelf: 'flex-start',
+        paddingVertical: 8,
+        paddingHorizontal: 12,
+        borderRadius: 20,
+        borderWidth: 1,
+        borderColor: '#3b82f6',
+        backgroundColor: '#eff6ff',
+    },
+    investmentBadgeText: {
+        fontSize: 13,
+        fontWeight: '700',
+        color: '#1d4ed8',
+        letterSpacing: 0.5,
     },
 });

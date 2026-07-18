@@ -11,13 +11,15 @@ type AuthContextType = {
   isLoggedIn?: boolean;
 };
 
+type RegistrationGender = Gender | "other" | "transgender";
+
 type RegisterObj = {
     firstName: string;
     lastName: string;
     email: string;
     mobileNumber: string;
     birthday: string;
-    gender: Gender;
+    gender: RegistrationGender;
     employmentStatus: string;
     occupation: string;
     wealthSource: string;

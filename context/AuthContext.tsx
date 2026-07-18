@@ -5,6 +5,7 @@ import AuthApi, { userKeys } from '@/api/auth';
 import storage from "@/utils/storage";
 import authConstants from "@/constants/auth";
 import SystemMessage from '@/components/system-message';
+import axios from '@/utils/axios';
 
 const AuthContext = createContext<authType.AuthContextType>({
   user: null,
@@ -28,7 +29,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         staleTime: Infinity
       });
 
-      setUser(userDetails?.user?.userInfo || null);
+      const nextUser = userDetails?.user?.userInfo || null;
+      setUser(nextUser);
+      axios.setHasActiveSession(!!nextUser);
       return userDetails;
     } catch (error) {
       throw error;
@@ -47,14 +50,22 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     const checkSession = async () => {
       try {
-        const token = await storage.getItem(authConstants.AUTH_TOKEN);
-        if (token) {
-          await fetchAndSetUser();
+        const [token, refreshToken] = await Promise.all([
+          storage.secureGetItem<string>(authConstants.AUTH_TOKEN),
+          storage.secureGetItem<string>(authConstants.REFRESH_TOKEN),
+        ]);
+
+        if (!token || !refreshToken) {
+          await axios.removeAuthToken();
+          return;
         }
+
+        axios.setAuthHeader(token);
+        await fetchAndSetUser();
       } catch (error) {
         console.warn('Existing token failed to validate. Clearing session.', error);
-        AuthApi.logout();
         setUser(null);
+        axios.setHasActiveSession(false);
       } finally {
         setIsLoading(false);
       }
@@ -69,6 +80,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       try {
         await AuthApi.logout();
         setUser(null);
+        axios.setHasActiveSession(false);
         await storage.clearStorage();
         queryClient.removeQueries({ queryKey: userKeys.all });
       } finally {

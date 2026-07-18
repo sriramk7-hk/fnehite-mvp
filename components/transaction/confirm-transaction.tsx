@@ -158,8 +158,11 @@ export function ConfirmTransaction({ onConfirm }: ConfirmTransactionProps) {
         router.push("/(goals)/add-member-goals");
       } else {
         handleLinkSuccess(data.orderId);
-        handleNavigateHome();
-        showMessage({ message: "SIP Order Created successfully", type: "success" });
+        router.dismissAll();
+        router.push({
+          pathname: "/(payments)/payment-success",
+          params: { orderId: data.orderId, investmentType: ORDER_TYPE.SIP },
+        });
       }
       onConfirm && onConfirm();
     },

@@ -8,7 +8,7 @@ import { router } from 'expo-router';
 import { Heading } from "@/components/ui/heading";
 import { useMutation } from '@tanstack/react-query';
 import { useMessage } from '@/context/MessageContext';
-import { RegistrationHome } from "@/components/auth/registration-home";
+import { RegistrationFlow } from "@/components/auth/registration/registration-flow";
 import { REGISTER_BACKGROUND } from '@/constants/images'
 
 export default function Register() {
@@ -41,7 +41,7 @@ export default function Register() {
   return (
     <ImageBackground source={REGISTER_BACKGROUND} className="flex-1" resizeMode="cover">
       <ScreenLayout className="pb-8">
-        <RegistrationHome onSubmit={handleFormSubmit} />
+        <RegistrationFlow onSubmit={handleFormSubmit} submitting={registerMutation.isPending} />
         <SuccessModal visible={registerMutation.isPending} loading={registerMutation.isPending} message="Loading..." />
       </ScreenLayout>
     </ImageBackground>

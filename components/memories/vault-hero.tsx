@@ -1,27 +1,35 @@
 import React from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View } from 'react-native';
 import { Surface } from "@/components/ui/surface";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 import { HStack } from "@/components/ui/hstack";
-import { Image } from "@/components/ui/image";
-import { getR2PublicUrl } from '@/utils/upload';
-import { InitialAvatar } from '../ui/InitialsAvatar';
 
 interface VaultHeroProps {
   totalMilestones: number;
   description: string;
-  memberProfiles: { id: string, name: string, profileImage?: string }[];
+  // Kept for API compatibility with callers that still pass profiles; not rendered.
+  memberProfiles?: { id: string, name: string, profileImage?: string }[];
+  // When provided, renders the per-member breakdown row shown in the family
+  // memories screen (e.g. "5 SRIRAM · 1 ADHIN · 6 THIS YEAR").
+  breakdown?: { name: string; count: number }[];
+  thisYearCount?: number;
 }
 
 export const TheVaultHeroCard = ({
   totalMilestones = 0,
   description,
-  memberProfiles = []
+  breakdown,
+  thisYearCount,
 }: VaultHeroProps) => {
 
-  // Show up to 3 avatars in the little pill
-  const displayProfiles = memberProfiles.slice(0, 3);
+  const breakdownParts: { count: number; label: string }[] = [];
+  if (breakdown && breakdown.length > 0) {
+    for (const b of breakdown) breakdownParts.push({ count: b.count, label: b.name.toUpperCase() });
+  }
+  if (typeof thisYearCount === 'number') {
+    breakdownParts.push({ count: thisYearCount, label: 'THIS YEAR' });
+  }
 
   return (
     <Surface isGradient>
@@ -37,36 +45,25 @@ export const TheVaultHeroCard = ({
           <Text className="text-white/80 text-sm font-medium">Milestones Captured</Text>
         </HStack>
 
-        <Text className="text-white/90 text-sm mt-2 leading-relaxed max-w-[85%]">
+        <Text className="text-white/90 text-sm mt-2 leading-relaxed max-w-[95%]">
           {description}
         </Text>
 
-        <HStack className="justify-end mt-4">
-          <View className="bg-white/50 backdrop-blur-md px-3 py-2 rounded-2xl flex-row items-center border border-white/60">
-            {displayProfiles.map((profile, index) => (
-              <View
-                key={profile.id}
-                className={`rounded-full border-2 border-white`}
-                style={{
-                  marginLeft: index > 0 ? -10 : 0,
-                  zIndex: 10 - index
-                }}
-              >
-                {profile.profileImage ? (
-                  <Image
-                    source={{ uri: getR2PublicUrl(profile.profileImage) }}
-                    className="w-10 h-10 rounded-full"
-                    alt={profile.name}
-                  />
-                ) : (
-                  <View className="w-10 h-10 rounded-full bg-gray-200 justify-center items-center">
-                    <Text className="text-xs font-bold text-gray-500">{profile.name.charAt(0)}</Text>
-                  </View>
-                )}
-              </View>
-            ))}
-          </View>
-        </HStack>
+        {breakdownParts.length > 0 ? (
+          <>
+            <View className="h-px bg-white/25 mt-3" />
+            <HStack space="lg" className="items-center mt-1">
+              {breakdownParts.map((part, i) => (
+                <HStack key={`${part.label}-${i}`} space="xs" className="items-baseline">
+                  <Text className="text-white text-sm font-bold">{part.count}</Text>
+                  <Text className="text-[#a0d2eb] text-[11px] font-bold tracking-wider">
+                    {part.label}
+                  </Text>
+                </HStack>
+              ))}
+            </HStack>
+          </>
+        ) : null}
       </VStack>
     </Surface>
   );

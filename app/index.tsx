@@ -1,20 +1,29 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { View, Text, ActivityIndicator, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { useAuth } from '@/context/AuthContext';
+import storage from '@/utils/storage';
+import authConstants from '@/constants/auth';
 
 export default function SplashScreen() {
   const { isLoading, isLoggedIn } = useAuth();
+  const [hasSeenOnboarding, setHasSeenOnboarding] = useState<boolean | null>(null);
 
   useEffect(() => {
+    (async () => {
+      const seen = await storage.getItem(authConstants.ONBOARDING_SEEN);
+      setHasSeenOnboarding(Boolean(seen));
+    })();
+  }, []);
 
-    console.log("IS LOGGED N?", isLoggedIn)
-    
+  useEffect(() => {
     if (isLoading) return;
-    else if (isLoggedIn) router.replace('/(tabs)');
-    else router.replace('/(auth)/landing-page');
+    if (hasSeenOnboarding === null) return;
 
-  }, [isLoading, isLoggedIn]);
+    if (isLoggedIn) router.replace('/(tabs)');
+    else if (!hasSeenOnboarding) router.replace('/(auth)/onboarding');
+    else router.replace('/(auth)/landing-page');
+  }, [isLoading, isLoggedIn, hasSeenOnboarding]);
 
   return (
     <View style={styles.container}>

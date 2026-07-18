@@ -1,26 +1,50 @@
+export type ExperienceIconKey = 'seedling' | 'book' | 'chart';
+export type HorizonRangeChip = '1-3 yrs' | '5+ yrs' | '15+ yrs';
+export type RiskLevel = 1 | 2 | 3 | 4 | 5;
 
-const INVESTING_EXPERIENCE_OPTIONS = [
-    { header: 'Beginner', description: 'I am new to investing and have little to no experience.', value: 'beginner' },
-    { header: 'Moderate', description: 'I have some experience with investing and understand basic concepts.', value: 'intermediate' },
-    { header: 'Expert', description: 'I am experienced with investing and actively manage my portfolio.', value: 'advanced' },
+export type InvestingExperienceOption = {
+    header: string;
+    description: string;
+    value: string;
+    iconKey: ExperienceIconKey;
+};
+
+export type InvestingTimelineOption = {
+    header: string;
+    description: string;
+    value: string;
+    rangeChip: HorizonRangeChip;
+};
+
+export type RiskToleranceOption = {
+    header: string;
+    description: string;
+    value: string;
+    level: RiskLevel;
+};
+
+const INVESTING_EXPERIENCE_OPTIONS: InvestingExperienceOption[] = [
+    { header: 'Just starting out', description: "New to investing — I'd like guidance and premade portfolios.", value: 'beginner', iconKey: 'seedling' },
+    { header: 'I know the basics', description: 'Held SIPs or mutual funds before; comfortable with common terms.', value: 'intermediate', iconKey: 'book' },
+    { header: 'Experienced investor', description: 'I actively manage my own portfolio and pick funds myself.', value: 'advanced', iconKey: 'chart' },
 ];
 
-const INVESTING_TIME_LINE_OPTIONS = [
-    { header: 'I plan to invest for long term goals', description: '15+ years', value: 'above_10_year' },
-    { header: 'I plan to invest for a medium term', description: '5+ years.', value: 'upto_5_year' },
-    { header: 'I might need the funds for other expenses in short term', description: '1-3 years', value: 'upto_3_year' },
+const INVESTING_TIME_LINE_OPTIONS: InvestingTimelineOption[] = [
+    { header: 'Short term', description: 'I might need these funds for upcoming expenses.', value: 'upto_3_year', rangeChip: '1-3 yrs' },
+    { header: 'Medium term', description: 'Growing wealth for goals like a home or education.', value: 'upto_5_year', rangeChip: '5+ yrs' },
+    { header: 'Long term', description: "Retirement, children's future — let compounding work.", value: 'above_10_year', rangeChip: '15+ yrs' },
 ];
 
-const RISK_TOLERANCE_OPTIONS = [
-    { header: 'Very Large', description: 'I am comfortable with very high risk and potential losses for the chance of very high returns.', value: 'very_large' },
-    { header: 'Large', description: 'I am comfortable with high risk and potential losses for the chance of high returns.', value: 'large' },
-    { header: 'Medium', description: 'I am comfortable with moderate risk and potential losses for the chance of moderate returns.', value: 'medium' },
-    { header: 'Small', description: 'I prefer low risk and minimal potential losses, even if it means lower returns.', value: 'small' },
-    { header: 'Very Small', description: 'I prefer very low risk and am not willing to accept significant losses.', value: 'very_small' },
-]
+const RISK_TOLERANCE_OPTIONS: RiskToleranceOption[] = [
+    { header: 'Very high risk', description: "Big swings are fine — I'm chasing maximum returns.", value: 'very_large', level: 5 },
+    { header: 'High risk', description: "I'd hold through drops for the chance of high returns.", value: 'large', level: 4 },
+    { header: 'Balanced', description: 'Some ups and downs are okay for moderate growth.', value: 'medium', level: 3 },
+    { header: 'Low risk', description: 'Prefer steady, smaller returns over big swings.', value: 'small', level: 2 },
+    { header: 'Very low risk', description: 'Protecting my money matters most — no big losses.', value: 'very_small', level: 1 },
+];
 
 export {
     INVESTING_EXPERIENCE_OPTIONS,
     INVESTING_TIME_LINE_OPTIONS,
-    RISK_TOLERANCE_OPTIONS
-}
+    RISK_TOLERANCE_OPTIONS,
+};
