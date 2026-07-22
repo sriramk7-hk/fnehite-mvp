@@ -8,7 +8,7 @@ import { Surface } from '@/components/ui/surface';
 import { MaterialIcons, MaterialCommunityIcons, Entypo } from '@expo/vector-icons';
 import { ACCENT_COLORS } from '@/constants/theme';
 import TouchableOpacityLink from "@/components/ui/touchableopacitylink";
-import { formatDateWithTime } from '@/utils/util';
+import { formatDateWithTime, groupByDate } from '@/utils/util';
 import constants from '@/constants/constants';
 import { NoData } from "@/components/ui/no-data";
 import { TRANSACTION_STATUS } from '@/constants/transaction';
@@ -148,6 +148,173 @@ export function RecentTransactions({  last7Days = [], onViewAll }: { last7Days?:
     </Surface>
   )
 }
+
+const STATUS_LABEL: Record<string, string> = {
+  [TRANSACTION_STATUS.SUCCESS]: 'Completed',
+  [TRANSACTION_STATUS.PENDING]: 'Processing',
+  [TRANSACTION_STATUS.FAILED]: 'Failed',
+  [TRANSACTION_STATUS.CANCELLED]: 'Cancelled',
+};
+
+const STATUS_FG: Record<string, string> = {
+  [TRANSACTION_STATUS.SUCCESS]: '#16a34a',
+  [TRANSACTION_STATUS.PENDING]: '#F59E0B',
+  [TRANSACTION_STATUS.FAILED]: ACCENT_COLORS.finhite_red,
+  [TRANSACTION_STATUS.CANCELLED]: '#6b7280',
+};
+
+const formatTime = (date?: string | Date) => {
+  if (!date) return '';
+  const d = new Date(date);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+};
+
+const buildSubtitle = (item: TransactionRow) => {
+  const parts: string[] = [];
+  if (item.type) parts.push(item.type);
+  const paymentMethod = (item as any).paymentMethod;
+  if (paymentMethod) parts.push(paymentMethod);
+  const time = formatTime(item.date);
+  if (time) parts.push(time);
+  return parts.join(' · ');
+};
+
+export function GroupedTransactionList({
+  items = [],
+  onPress,
+  onRetryFailed,
+  canRetryFailed,
+  empty,
+}: {
+  items?: TransactionRow[];
+  onPress?: (item: TransactionRow) => void;
+  onRetryFailed?: (item: TransactionRow) => void;
+  canRetryFailed?: (item: TransactionRow) => boolean;
+  empty?: React.ReactNode;
+}) {
+  if (!items || items.length === 0) {
+    return (
+      <View style={{ padding: 20 }}>
+        {empty ?? <Text className="text-center text-foreground/60">No transactions</Text>}
+      </View>
+    );
+  }
+
+  const groups = groupByDate(items, (t) => t.date);
+
+  return (
+    <VStack space="lg">
+      {groups.map((group) => (
+        <VStack key={group.key} space="sm">
+          <Text style={groupedStyles.groupHeader}>{group.label}</Text>
+          <VStack space="sm">
+            {group.items.map((item, index) => {
+              const icon = statusIcon(item.status);
+              const statusKey = item.status ?? TRANSACTION_STATUS.PENDING;
+              const statusFg = STATUS_FG[statusKey] ?? '#6b7280';
+              const statusLabel = STATUS_LABEL[statusKey] ?? String(statusKey);
+              const isFailed = statusKey === TRANSACTION_STATUS.FAILED;
+
+              return (
+                <Pressable
+                  key={`${item.id}-${index}`}
+                  onPress={() => onPress?.(item)}
+                >
+                  <Surface style={groupedStyles.row}>
+                    <HStack className="items-center" space="md">
+                      <View style={[groupedStyles.badge, { backgroundColor: icon.color + '22' }]}>
+                        {icon.lib === 'MaterialIcons' ? (
+                          <MaterialIcons name={icon.name as any} size={20} color={icon.color} />
+                        ) : (
+                          <MaterialCommunityIcons name={icon.name as any} size={20} color={icon.color} />
+                        )}
+                      </View>
+
+                      <VStack style={{ flex: 1 }}>
+                        <Text style={groupedStyles.title} numberOfLines={2}>
+                          {item.title}
+                        </Text>
+                        {buildSubtitle(item) ? (
+                          <Text style={groupedStyles.subtitle}>{buildSubtitle(item)}</Text>
+                        ) : null}
+                      </VStack>
+
+                      <VStack className="items-end">
+                        <Text style={groupedStyles.amount}>
+                          {constants.CURRENCY_SYMBOL}
+                          {Math.abs(item.amount ?? 0).toLocaleString()}
+                        </Text>
+                        {isFailed && onRetryFailed && (!canRetryFailed || canRetryFailed(item)) ? (
+                          <Pressable
+                            onPress={(e: any) => {
+                              e?.stopPropagation?.();
+                              onRetryFailed(item);
+                            }}
+                            hitSlop={8}
+                          >
+                            <Text style={[groupedStyles.statusLabel, { color: statusFg }]}>
+                              {statusLabel} · Retry ›
+                            </Text>
+                          </Pressable>
+                        ) : (
+                          <Text style={[groupedStyles.statusLabel, { color: statusFg }]}>
+                            {statusLabel}
+                          </Text>
+                        )}
+                      </VStack>
+                    </HStack>
+                  </Surface>
+                </Pressable>
+              );
+            })}
+          </VStack>
+        </VStack>
+      ))}
+    </VStack>
+  );
+}
+
+const groupedStyles = StyleSheet.create({
+  groupHeader: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#94A3B8',
+    letterSpacing: 0.5,
+    paddingHorizontal: 4,
+  },
+  row: {
+    padding: 12,
+    borderRadius: 12,
+  },
+  badge: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  title: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#0f172a',
+  },
+  subtitle: {
+    fontSize: 12,
+    color: '#94A3B8',
+    marginTop: 2,
+  },
+  amount: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#0f172a',
+  },
+  statusLabel: {
+    fontSize: 11,
+    fontWeight: '600',
+    marginTop: 2,
+  },
+});
 
 const styles = StyleSheet.create({
   row: {

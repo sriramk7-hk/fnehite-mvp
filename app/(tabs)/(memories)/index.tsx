@@ -116,12 +116,12 @@ export default function TheVaultDashboard() {
                         </Text>
                         <Ionicons name="chevron-forward" size={16} color={ACCENT_COLORS.finhite_blue} />
                     </Pressable>
-                ) : null}
-
-                <Pressable style={styles.addBtn} onPress={handleAddMemory}>
-                    <Ionicons name="add" size={18} color="#fff" />
-                    <Text style={styles.addBtnText}>Capture a milestone</Text>
-                </Pressable>
+                ) : (
+                    <Pressable style={styles.addBtn} onPress={handleAddMemory}>
+                        <Ionicons name="add" size={18} color="#fff" />
+                        <Text style={styles.addBtnText}>Capture a milestone</Text>
+                    </Pressable>
+                )}
             </VStack>
         </ScreenLayout>
     );

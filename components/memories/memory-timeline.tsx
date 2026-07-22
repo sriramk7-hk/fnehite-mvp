@@ -405,11 +405,16 @@ const styles = StyleSheet.create({
   datePill: {
     position: 'absolute',
     top: 12,
-    left: 12,
-    backgroundColor: '#0f172a',
+    right: 12,
+    backgroundColor: 'rgba(15, 23, 42, 0.85)',
     borderRadius: 999,
     paddingHorizontal: 10,
     paddingVertical: 4,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.25,
+    shadowRadius: 2,
+    elevation: 2,
   },
   datePillText: {
     color: '#fff',

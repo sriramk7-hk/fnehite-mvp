@@ -62,7 +62,7 @@ export function WealthCard({
               >
                 {isFundPositive ? "+" : ""}
                 {constants.CURRENCY_SYMBOL}
-                {formatWithCommas(todayChange)} ({todayPercent}%)
+                {formatWithCommas(todayChange)} ({todayPercent.toFixed(2)}%)
               </Text>
             </HStack>
           </VStack>

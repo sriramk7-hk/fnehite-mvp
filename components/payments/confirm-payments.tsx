@@ -17,6 +17,9 @@ import { ORDER_TYPE } from '@/constants/fund'
 import { LumpsumProcessingSteps, type LumpsumStep } from '@/components/payments/lumpsum-processing-steps'
 import { useGoalsStore } from '@/stores/goalsStore'
 import { updateGoalOrders, goalKeys } from '@/api/goals'
+import { holdingsKey } from '@/api/holdings'
+import { investorKeys } from '@/api/investors'
+import { transactionsKey } from '@/api/transactions'
 import { useQueryClient } from '@tanstack/react-query'
 
 type PaymentFlowStep = 'init' | 'processing' | 'gateway' | 'complete'
@@ -126,6 +129,9 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
       if (completeResp?.isOrderComplete) {
         setStep('complete')
         await clearPersistedFlowState()
+        queryClient.invalidateQueries({ queryKey: holdingsKey.holdings })
+        queryClient.invalidateQueries({ queryKey: investorKeys.all })
+        queryClient.invalidateQueries({ queryKey: transactionsKey.transactions })
         const { isFromGoalFlow, setLinkingOrderId, preselectedGoalIdForInvestment, setPreselectedGoalIdForInvestment } = useGoalsStore.getState()
         if (preselectedGoalIdForInvestment && effectiveOrderId) {
           try {

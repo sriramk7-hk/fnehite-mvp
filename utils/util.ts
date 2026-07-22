@@ -68,6 +68,59 @@ export const getMaskedDob = (dob?: string) => {
   return `**/**/${d.getFullYear()}`;
 };
 
+export type DateGroup<T> = { key: string; label: string; items: T[] };
+
+/**
+ * Buckets a list into date groups (local day boundary), sorted newest first.
+ * Label formatting: "TODAY · DD MMM", "YESTERDAY · DD MMM", "DD MMM" (same year), or "DD MMM YYYY".
+ */
+export function groupByDate<T>(
+  items: T[],
+  getDate: (t: T) => string | Date | undefined
+): DateGroup<T>[] {
+  const startOfDay = (d: Date) => {
+    const x = new Date(d);
+    x.setHours(0, 0, 0, 0);
+    return x;
+  };
+
+  const withDates = items
+    .map((item) => {
+      const raw = getDate(item);
+      if (!raw) return null;
+      const d = new Date(raw);
+      if (Number.isNaN(d.getTime())) return null;
+      return { item, date: d, day: startOfDay(d) };
+    })
+    .filter(Boolean) as { item: T; date: Date; day: Date }[];
+
+  withDates.sort((a, b) => b.date.getTime() - a.date.getTime());
+
+  const now = new Date();
+  const today = startOfDay(now).getTime();
+  const yesterday = today - 24 * 60 * 60 * 1000;
+
+  const buckets = new Map<string, { day: Date; items: T[] }>();
+  for (const entry of withDates) {
+    const key = entry.day.toISOString().slice(0, 10);
+    if (!buckets.has(key)) buckets.set(key, { day: entry.day, items: [] });
+    buckets.get(key)!.items.push(entry.item);
+  }
+
+  const monthNames = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+
+  return Array.from(buckets.entries()).map(([key, { day, items: bucketItems }]) => {
+    const dayTs = day.getTime();
+    const datePart = `${String(day.getDate()).padStart(2, "0")} ${monthNames[day.getMonth()]}`;
+    const yearPart = day.getFullYear() !== now.getFullYear() ? ` ${day.getFullYear()}` : "";
+    let label: string;
+    if (dayTs === today) label = `TODAY · ${datePart}${yearPart}`;
+    else if (dayTs === yesterday) label = `YESTERDAY · ${datePart}${yearPart}`;
+    else label = `${datePart}${yearPart}`;
+    return { key, label, items: bucketItems };
+  });
+}
+
 /**
  * Returns a foreground color for a given status string.
  * Covers success/fail/pending and their common synonyms.
