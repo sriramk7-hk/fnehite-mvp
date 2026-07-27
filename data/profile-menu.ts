@@ -27,6 +27,13 @@ export const useProfileMenu = () => {
       label: "Account",
       onPress: () => handleNavigation("Account"),
     },
+     {
+      id: "customer-support",
+      icon: "support-agent",
+      label: "Customer Support 24x7",
+      onPress: () => router.push("/(tabs)/(profile)/customer-support"),
+      dividerAfter: true,
+    },
     {
       id: "logout",
       icon: "logout",

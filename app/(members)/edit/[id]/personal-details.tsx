@@ -22,10 +22,12 @@ import { editMember, memberKeys, requestPhotoUpload, confirmPhotoUpload } from '
 import { useMessage } from '@/context/MessageContext';
 import { uploadToR2, getR2PublicUrl } from '@/utils/upload';
 import {
-  getMaskedPAN, getMaskedPhone, getMaskedEmail, getMaskedDob,
+  getMaskedPhone, getMaskedEmail, getMaskedDob,
 } from '@/utils/util';
 import { OCCUPATION_OPTIONS } from '@/constants/select';
 import { THEME_COLORS } from '@/constants/theme';
+import { PanStatusRow } from '@/components/members/pan-status-row';
+import { AddressEditModal } from '@/components/members/address-edit-modal';
 
 const MARITAL_STATUS_OPTIONS = [
   { name: 'Single', value: 'single' },
@@ -41,6 +43,19 @@ type FieldRowProps = {
   onPress?: () => void;
   first?: boolean;
 };
+
+function formatAddress(address: any): string {
+  if (!address) return 'Add address';
+  const parts = [
+    address.addressLine1,
+    address.addressLine2,
+    address.city,
+    address.state,
+    address.postalCode,
+    address.country,
+  ].filter(Boolean);
+  return parts.length ? parts.join(', ') : 'Add address';
+}
 
 function FieldRow({ label, value, editable, onPress, first }: FieldRowProps) {
   const content = (
@@ -71,6 +86,7 @@ export default function PersonalDetailsScreen() {
   const [selectedAsset, setSelectedAsset] = React.useState<ImagePicker.ImagePickerAsset | null>(null);
   const [uploadProgress, setUploadProgress] = React.useState(0);
   const [contactModal, setContactModal] = React.useState<{ isOpen: boolean; type: 'email' | 'phone' }>({ isOpen: false, type: 'email' });
+  const [addressOpen, setAddressOpen] = React.useState(false);
   const [sheet, setSheet] = React.useState<'maritalStatus' | 'occupation' | null>(null);
   const sheetOptions = sheet === 'maritalStatus'
     ? MARITAL_STATUS_OPTIONS
@@ -182,7 +198,7 @@ export default function PersonalDetailsScreen() {
             editable
             onPress={() => setContactModal({ isOpen: true, type: 'email' })}
           />
-          <FieldRow label="PAN number" value={getMaskedPAN(currentMember?.pan, true)} />
+          <PanStatusRow />
           <FieldRow label="Gender" value={(currentMember as any)?.gender} />
           <FieldRow
             label="Marital Status"
@@ -196,8 +212,16 @@ export default function PersonalDetailsScreen() {
             editable
             onPress={() => setSheet('occupation')}
           />
+          <FieldRow
+            label="Address"
+            value={formatAddress(currentMember?.address)}
+            editable
+            onPress={() => setAddressOpen(true)}
+          />
         </Surface>
       </VStack>
+
+      <AddressEditModal isOpen={addressOpen} onClose={() => setAddressOpen(false)} />
 
       <AddContactModal
         isOpen={contactModal.isOpen}

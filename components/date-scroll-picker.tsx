@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   View,
   ScrollView,
@@ -17,12 +17,18 @@ type Props = {
   onDateSelected?: (dateISO: string) => void;
   itemHeight?: number;
   visibleItemCount?: number; // must be odd
+  monthFormat?: 'short' | 'long';
   style?: any;
   className?: string;
 };
 
-const MONTHS = [
-  'Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'
+const MONTHS_SHORT = [
+  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+];
+
+const MONTHS_LONG = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
 ];
 
 function getDaysInMonth(year: number, month: number) {
@@ -34,23 +40,30 @@ export default function DateScrollPicker({
   minYear = 1900,
   maxYear = new Date().getFullYear() + 10,
   onDateSelected,
-  itemHeight = 40,
-  visibleItemCount = 5,
+  itemHeight = 44,
+  visibleItemCount = 7,
+  monthFormat = 'long',
   style,
-  className=""
+  className = '',
 }: Props) {
-  // ensure visibleItemCount is odd
   if (visibleItemCount % 2 === 0) visibleItemCount = visibleItemCount + 1;
 
   const initial = initialDate || new Date();
   const [selectedDay, setSelectedDay] = useState(initial.getDate());
-  const [selectedMonth, setSelectedMonth] = useState(initial.getMonth() + 1); // 1-12
+  const [selectedMonth, setSelectedMonth] = useState(initial.getMonth() + 1);
   const [selectedYear, setSelectedYear] = useState(initial.getFullYear());
 
   const daysCount = getDaysInMonth(selectedYear, selectedMonth);
-  const days = Array.from({ length: daysCount }, (_, i) => i + 1);
-  const months = MONTHS.map((m, i) => ({ label: m, value: i + 1 }));
-  const years = Array.from({ length: maxYear - minYear + 1 }, (_, i) => minYear + i);
+  const days = useMemo(() => Array.from({ length: daysCount }, (_, i) => i + 1), [daysCount]);
+  const monthNames = monthFormat === 'long' ? MONTHS_LONG : MONTHS_SHORT;
+  const months = useMemo(
+    () => monthNames.map((m, i) => ({ label: m, value: i + 1 })),
+    [monthFormat],
+  );
+  const years = useMemo(
+    () => Array.from({ length: maxYear - minYear + 1 }, (_, i) => minYear + i),
+    [minYear, maxYear],
+  );
 
   const dayRef = useRef<ScrollView | null>(null);
   const monthRef = useRef<ScrollView | null>(null);
@@ -60,28 +73,21 @@ export default function DateScrollPicker({
   const yearLastIndex = useRef<number>(selectedYear - minYear);
 
   const offsetPad = (visibleItemCount - 1) / 2;
+  const boxHeight = itemHeight * visibleItemCount;
+  const centerTop = itemHeight * offsetPad;
 
+  // Clamp day if month/year changes reduce day count
   useEffect(() => {
-    // when initial mounts, scroll to initial indices
-    requestAnimationFrame(() => {
-      dayRef.current?.scrollTo({ y: (selectedDay - 1) * itemHeight, animated: false });
-      monthRef.current?.scrollTo({ y: (selectedMonth - 1) * itemHeight, animated: false });
-      yearRef.current?.scrollTo({ y: (selectedYear - minYear) * itemHeight, animated: false });
-    });
-  }, []);
-
-  useEffect(() => {
-    // if selectedDay is larger than daysCount (change of month/year), clamp and adjust scroll
     if (selectedDay > daysCount) {
       setSelectedDay(daysCount);
       requestAnimationFrame(() => {
         dayRef.current?.scrollTo({ y: (daysCount - 1) * itemHeight, animated: true });
       });
     }
-  }, [selectedMonth, selectedYear]);
+  }, [selectedMonth, selectedYear, daysCount]);
 
+  // Emit ISO date whenever any part changes
   useEffect(() => {
-    // when we have valid selections, emit ISO date
     if (selectedYear && selectedMonth && selectedDay) {
       const mm = String(selectedMonth).padStart(2, '0');
       const dd = String(selectedDay).padStart(2, '0');
@@ -90,134 +96,145 @@ export default function DateScrollPicker({
     }
   }, [selectedDay, selectedMonth, selectedYear]);
 
-  const onScrollEnd = (
+  const onMomentumEnd = (
     e: NativeSyntheticEvent<NativeScrollEvent>,
-    type: 'day' | 'month' | 'year'
+    type: 'day' | 'month' | 'year',
   ) => {
     const y = e.nativeEvent.contentOffset.y;
     const index = Math.round(y / itemHeight);
-    if (type === 'day') {
-      setSelectedDay(index + 1);
-    } else if (type === 'month') {
-      setSelectedMonth(index + 1);
-    } else {
-      setSelectedYear(minYear + index);
-    }
+    if (type === 'day') setSelectedDay(index + 1);
+    else if (type === 'month') setSelectedMonth(index + 1);
+    else setSelectedYear(minYear + index);
   };
 
   const renderColumn = (
     items: Array<any>,
     ref: React.RefObject<ScrollView | null>,
     onEndType: 'day' | 'month' | 'year',
+    initialIndex: number,
     renderLabel: (item: any) => string,
-    keyPrefix = ''
+    align: 'center' | 'left' | 'right',
+    keyPrefix = '',
   ) => {
-    const boxHeight = itemHeight * visibleItemCount;
-    const centerTop = itemHeight * offsetPad;
+    const selectedIndex =
+      onEndType === 'day' ? selectedDay - 1
+        : onEndType === 'month' ? selectedMonth - 1
+          : selectedYear - minYear;
 
     return (
-      <View style={[styles.dialBox, { width: 100, height: boxHeight }] }>
+      <View style={{ flex: 1, height: boxHeight }}>
         <ScrollView
           ref={ref}
+          nestedScrollEnabled
           showsVerticalScrollIndicator={false}
           snapToInterval={itemHeight}
-          decelerationRate={Platform.OS === 'ios' ? 0 : 0.98}
-          onMomentumScrollEnd={(e) => onScrollEnd(e, onEndType)}
+          snapToAlignment="start"
+          decelerationRate="normal"
+          bounces
+          overScrollMode="never"
+          scrollEventThrottle={16}
+          contentOffset={{ x: 0, y: initialIndex * itemHeight }}
+          onMomentumScrollEnd={(e) => onMomentumEnd(e, onEndType)}
           onScroll={(e) => {
-            // provide a slightly harder haptic 'tick' as user scrolls per item
-            try {
-              const y = e.nativeEvent.contentOffset.y;
-              const idx = Math.round(y / itemHeight);
-              let lastRef = dayLastIndex;
-              if (onEndType === 'month') lastRef = monthLastIndex;
-              if (onEndType === 'year') lastRef = yearLastIndex;
-              if (lastRef.current !== idx) {
-                lastRef.current = idx;
-                // use medium impact for a slightly stronger tick
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-              }
-            } catch (err) {
-              // ignore haptics errors
+            const y = e.nativeEvent.contentOffset.y;
+            const idx = Math.round(y / itemHeight);
+            const lastRef =
+              onEndType === 'day' ? dayLastIndex
+                : onEndType === 'month' ? monthLastIndex
+                  : yearLastIndex;
+            if (lastRef.current !== idx) {
+              lastRef.current = idx;
+              Haptics.selectionAsync().catch(() => { });
             }
           }}
-          contentContainerStyle={{ paddingTop: itemHeight * offsetPad, paddingBottom: itemHeight * offsetPad }}
+          contentContainerStyle={{
+            paddingTop: itemHeight * offsetPad,
+            paddingBottom: itemHeight * offsetPad,
+          }}
         >
           {items.map((it, idx) => {
             const label = renderLabel(it);
-            // determine if this item is selected (for day/month/year map to index)
-            let selected = false;
-            if (onEndType === 'day') selected = idx + 1 === selectedDay;
-            if (onEndType === 'month') selected = idx + 1 === selectedMonth;
-            if (onEndType === 'year') selected = minYear + idx === selectedYear;
-
+            const distance = Math.abs(idx - selectedIndex);
+            const s = itemStyleForDistance(distance);
             return (
-              <View key={`${keyPrefix}-${idx}`} style={{ height: itemHeight, justifyContent: 'center' }}>
-                <Text style={[styles.itemText, selected ? styles.selectedText : undefined]}>{label}</Text>
+              <View
+                key={`${keyPrefix}-${idx}`}
+                style={{
+                  height: itemHeight,
+                  justifyContent: 'center',
+                  paddingHorizontal: 12,
+                  alignItems: align === 'center' ? 'center' : align === 'left' ? 'flex-start' : 'flex-end',
+                }}
+              >
+                <Text
+                  numberOfLines={1}
+                  style={{
+                    fontSize: s.fontSize,
+                    fontWeight: s.fontWeight as any,
+                    color: s.color,
+                  }}
+                >
+                  {label}
+                </Text>
               </View>
             );
           })}
         </ScrollView>
-        {/* per-column center highlight */}
-        <View pointerEvents="none" style={[styles.dialCenterOverlay, { top: centerTop, height: itemHeight }]} />
       </View>
     );
   };
 
   return (
-    <View className={className} style={[styles.container, style]}>
-      {renderColumn(days, dayRef, 'day', (d) => String(d), 'day')}
-      {renderColumn(months, monthRef, 'month', (m) => m.label, 'month')}
-      {renderColumn(years, yearRef, 'year', (y) => String(y), 'year')}
-      {/* center highlight */}
-      <View pointerEvents="none" style={[styles.centerOverlay, { height: itemHeight }]} />
+    <View className={className} style={[styles.container, { height: boxHeight }, style]}>
+      <View style={styles.columns}>
+        {renderColumn(months, monthRef, 'month', selectedMonth - 1, (m) => m.label, 'left', 'month')}
+        {renderColumn(days, dayRef, 'day', selectedDay - 1, (d) => String(d), 'center', 'day')}
+        {renderColumn(years, yearRef, 'year', selectedYear - minYear, (y) => String(y), 'right', 'year')}
+      </View>
+
+      <View pointerEvents="none" style={[styles.centerBand, { top: centerTop, height: itemHeight }]} />
     </View>
   );
 }
 
+function itemStyleForDistance(distance: number): {
+  fontSize: number;
+  fontWeight: string;
+  color: string;
+} {
+  switch (distance) {
+    case 0:
+      return { fontSize: 24, fontWeight: '700', color: '#0f172a' };
+    case 1:
+      return { fontSize: 18, fontWeight: '400', color: '#9ca3af' };
+    case 2:
+      return { fontSize: 16, fontWeight: '300', color: '#cbd5e1' };
+    case 3:
+      return { fontSize: 14, fontWeight: '200', color: '#dbe1e9' };
+    default:
+      return { fontSize: 14, fontWeight: '200', color: '#9ca3af' };
+  }
+}
+
 const styles = StyleSheet.create({
   container: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
     position: 'relative',
-  },
-  itemText: {
-    textAlign: 'center',
-    color: '#374151',
-    fontSize: 16,
-  },
-  selectedText: {
-    color: '#0a7ea4',
-    fontWeight: '700',
-    fontSize: 18,
-  },
-  centerOverlay: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
-    borderColor: '#e5e7eb',
-    alignSelf: 'center',
-  },
-  dialBox: {
-    marginHorizontal: 6,
-    borderWidth: 1,
-    borderColor: '#e5e7eb',
-    borderRadius: 8,
+    width: '100%',
     overflow: 'hidden',
-    backgroundColor: 'transparent',
-    alignItems: 'center',
-    justifyContent: 'center',
   },
-  dialCenterOverlay: {
+  columns: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'stretch',
+  },
+  centerBand: {
     position: 'absolute',
     left: 0,
     right: 0,
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     borderColor: '#e5e7eb',
-    backgroundColor: 'rgba(10,126,164,0.06)',
-    alignSelf: 'center',
   },
 });
+
+void Platform;

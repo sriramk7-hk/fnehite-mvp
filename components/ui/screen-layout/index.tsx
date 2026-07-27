@@ -109,6 +109,7 @@ export const ScreenLayout = ({
         onScroll={onScrollEvent}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
+        nestedScrollEnabled
       >
         {content}
       </ScrollView>

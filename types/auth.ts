@@ -31,6 +31,23 @@ type RegisterObj = {
     pan: string;
     aadhaarLastFour: string;
     password: string;
+    bank: {
+        ifscCode: string;
+        accountNumber: string;
+        primaryAccountHolderName: string;
+        bankName?: string;
+        branchName?: string;
+    };
+    address: {
+        addressLine1: string;
+        addressLine2?: string;
+        city: string;
+        state: string;
+        country: string;
+        countryCode: string;
+        postalCode: string;
+        natureOfAddress?: string;
+    };
 }
 
 

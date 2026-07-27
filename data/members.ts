@@ -26,13 +26,16 @@ export interface Member {
     isPrimary?: boolean;
   }>;
   address: {
+    id?: string;
     addressLine1: string;
     addressLine2?: string;
     city: string;
     state: string;
     country: string;
+    countryCode?: string;
     postalCode: string;
     natureOfAddress?: string;
+    isPrimary?: boolean;
   } | null;
   banks?: Array<{
     id: string;

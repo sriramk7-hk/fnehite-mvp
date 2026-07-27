@@ -95,7 +95,6 @@ export function Step1Personal({ control }: Props) {
                     render={({ field: { onChange } }) => (
                         <DateScrollPicker
                             minYear={1950}
-                            visibleItemCount={2}
                             maxYear={new Date().getFullYear()}
                             onDateSelected={onChange}
                         />

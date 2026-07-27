@@ -17,7 +17,7 @@ import { useMembersStore } from '@/stores/membersStore';
 import { cancelMandate, investorKeys, setPrimaryBankAccount } from '@/api/investors';
 import { useMessage } from '@/context/MessageContext';
 import { getMaskedAccount } from '@/utils/util';
-import { useVerifyBank } from '@/hooks/useVerifyBank';
+import { useVerify } from '@/hooks/useVerify';
 import { THEME_COLORS } from '@/constants/theme';
 
 const TILE_COLORS = [
@@ -51,18 +51,17 @@ export default function BankDetailsScreen() {
     (m: any) => m.bankAccountId === bankId || m.bankAccountId === bank?.id || m.bankAccountId === (bank as any)?._id
   );
 
-  const verifyMutation = useVerifyBank();
+  const verifyMutation = useVerify();
 
   const handleVerify = async () => {
     if (!bank) return;
     try {
-      const { isVerified } = await verifyMutation.mutateAsync({
-        ifscCode: bank.ifscCode,
-        accountNumber: bank.accountNumber,
+      const { isBankVerified } = await verifyMutation.mutateAsync({
+        bank: { ifscCode: bank.ifscCode, accountNumber: bank.accountNumber },
       });
       showMessage({
-        type: isVerified ? 'success' : 'error',
-        message: isVerified ? 'Bank verified' : 'Verification failed. Please try again.',
+        type: isBankVerified ? 'success' : 'error',
+        message: isBankVerified ? 'Bank verified' : 'Verification failed. Please try again.',
       });
     } catch (error: any) {
       showMessage({ type: 'error', message: error.message || 'Verification failed' });

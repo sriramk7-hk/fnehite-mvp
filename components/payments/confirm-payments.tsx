@@ -51,8 +51,10 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
   const [flowTransactionId, setFlowTransactionId] = useState<string>(transactionId)
   const [flowInvestmentType, setFlowInvestmentType] = useState<string>(investmentType)
   const isLumpsum = (flowInvestmentType || investmentType) === ORDER_TYPE.LUMPSUM
+  const isPremade = (flowInvestmentType || investmentType) === ORDER_TYPE.PREMADE
+  const isAutoUpiFlow = isLumpsum || isPremade
   const isRetryVal = String(isRetry || '').toLowerCase() === 'true'
-  const [method, setMethod] = useState<string>(isLumpsum ? PAYMENT_METHODS.UPI : PAYMENT_METHODS.ACH)
+  const [method, setMethod] = useState<string>(isAutoUpiFlow ? PAYMENT_METHODS.UPI : PAYMENT_METHODS.ACH)
   const hasAutoInitiatedRef = useRef(false)
   const [amount, setAmount] = useState<string>('')
   const [loading, setLoading] = useState(false)
@@ -77,14 +79,14 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
   const amountNumber = parseFloat(amount || '0')
 
   const showLoadingModal = (message: string) => {
-    if (isLumpsum) return
+    if (isAutoUpiFlow) return
     setModalMessage(message)
     setModalLoading(true)
     setModalVisible(true)
   }
 
   const showSuccessModal = (message: string) => {
-    if (isLumpsum) return
+    if (isAutoUpiFlow) return
     setModalMessage(message)
     setModalLoading(false)
     setModalVisible(true)
@@ -413,26 +415,26 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paymentCompletedValue, step, isHydrated]);
 
-  // LUMPSUM auto-flow: once we've hydrated into 'processing', fire consent + payment.
+  // Auto-UPI flow (LUMPSUM & PREMADE): once we've hydrated into 'processing', fire consent + payment.
   useEffect(() => {
-    if (!isHydrated || !isLumpsum || step !== 'processing') return
+    if (!isHydrated || !isAutoUpiFlow || step !== 'processing') return
     if (hasAutoInitiatedRef.current) return
     if (initiatePaymentMutation.isPending) return
     hasAutoInitiatedRef.current = true
     setMethod(PAYMENT_METHODS.UPI)
     initiatePaymentMutation.mutate()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isHydrated, isLumpsum, step]);
+  }, [isHydrated, isAutoUpiFlow, step]);
 
-  // For LUMPSUM auto-flow, never surface the fallback buttons. If the browser
+  // For auto-UPI flows, never surface the fallback buttons. If the browser
   // was dismissed or polling timed out, silently resume polling instead.
   useEffect(() => {
-    if (!isLumpsum) return
+    if (!isAutoUpiFlow) return
     if (step !== 'gateway') return
     if (waitingReason !== 'awaiting-user') return
     hasAutoFinalizeTriggered.current = false
     setWaitingReason('polling')
-  }, [isLumpsum, step, waitingReason]);
+  }, [isAutoUpiFlow, step, waitingReason]);
 
   // Main payment flow
   const handleCompletePayment = () => {
@@ -464,7 +466,7 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
     router.dismissAll()
   };
 
-  if (isLumpsum) {
+  if (isAutoUpiFlow) {
     const confirmStatus: LumpsumStep['status'] =
       step === 'processing' && !initiatePaymentMutation.isPending && !hasAutoInitiatedRef.current
         ? 'pending'
