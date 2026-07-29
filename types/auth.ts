@@ -31,6 +31,8 @@ type RegisterObj = {
     pan: string;
     aadhaarLastFour: string;
     password: string;
+    emailVerificationToken: string;
+    mobileVerificationToken: string;
     bank: {
         ifscCode: string;
         accountNumber: string;

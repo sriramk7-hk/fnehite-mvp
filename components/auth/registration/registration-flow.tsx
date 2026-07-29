@@ -57,6 +57,8 @@ export function RegistrationFlow({ onSubmit, submitting = false }: Props) {
             pan: '',
             aadhaarLastFour: '',
             password: '',
+            emailVerificationToken: '',
+            mobileVerificationToken: '',
             bank: {
                 ifscCode: '',
                 accountNumber: '',
@@ -110,7 +112,7 @@ export function RegistrationFlow({ onSubmit, submitting = false }: Props) {
 
             <RegistrationStepCard>
                 <View style={{ gap: 20 }}>
-                    {page === 1 && <Step1Personal control={control} />}
+                    {page === 1 && <Step1Personal control={control} setValue={setValue} />}
                     {page === 2 && (
                         <StepAddress
                             control={control}

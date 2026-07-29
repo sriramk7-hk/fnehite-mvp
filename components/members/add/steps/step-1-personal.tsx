@@ -1,23 +1,25 @@
 import React from 'react';
 import { View } from 'react-native';
-import { Controller, type Control } from 'react-hook-form';
+import { Controller, type Control, type UseFormSetValue } from 'react-hook-form';
 
 import { Text } from '@/components/ui/text';
 import DateScrollPicker from '@/components/date-scroll-picker';
 import { SectionEyebrow } from '@/components/auth/registration/section-eyebrow';
 import { StepIntro } from '@/components/auth/registration/step-intro';
 import { FloatingLabelInput } from '@/components/auth/registration/floating-label-input';
-import { PhoneInput } from '@/components/auth/registration/phone-input';
 import { GenderPillGroup, type GenderPillValue } from '@/components/auth/registration/gender-pill-group';
+import { OtpVerifyField } from '@/components/otp/otp-verify-field';
 
 import type { AddMemberFormValues } from '../types';
 
 type Props = {
     control: Control<AddMemberFormValues>;
+    setValue: UseFormSetValue<AddMemberFormValues>;
     eyebrow: string;
 };
 
-export function Step1Personal({ control, eyebrow }: Props) {
+export function Step1Personal({ control, setValue, eyebrow }: Props) {
+
     return (
         <View style={{ gap: 20 }}>
             <View style={{ gap: 8 }}>
@@ -64,15 +66,20 @@ export function Step1Personal({ control, eyebrow }: Props) {
             <Controller
                 control={control}
                 name="email"
-                render={({ field: { onChange, value, onBlur } }) => (
-                    <FloatingLabelInput
+                render={({ field: { onChange, value } }) => (
+                    <OtpVerifyField
+                        target="email"
                         label="Email Address"
-                        value={value}
+                        value={value ?? ''}
                         onChangeText={onChange}
-                        onBlur={onBlur}
-                        keyboardType="email-address"
-                        autoCapitalize="none"
                         placeholder="aditi.sharma@example.com"
+                        isValueValid={/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value ?? '')}
+                        onVerified={(token) =>
+                            setValue('emailVerificationToken', token, { shouldValidate: true })
+                        }
+                        onInvalidated={() =>
+                            setValue('emailVerificationToken', '', { shouldValidate: true })
+                        }
                     />
                 )}
             />
@@ -81,7 +88,20 @@ export function Step1Personal({ control, eyebrow }: Props) {
                 control={control}
                 name="mobileNumber"
                 render={({ field: { onChange, value } }) => (
-                    <PhoneInput value={value} onChange={onChange} />
+                    <OtpVerifyField
+                        target="phone"
+                        label="Mobile Number"
+                        value={value ?? ''}
+                        onChangeText={(v) => onChange(v.replace(/[^0-9]/g, '').slice(0, 10))}
+                        isd="+91"
+                        isValueValid={(value ?? '').length === 10}
+                        onVerified={(token) =>
+                            setValue('mobileVerificationToken', token, { shouldValidate: true })
+                        }
+                        onInvalidated={() =>
+                            setValue('mobileVerificationToken', '', { shouldValidate: true })
+                        }
+                    />
                 )}
             />
 
@@ -119,7 +139,6 @@ export function Step1Personal({ control, eyebrow }: Props) {
                 )}
             />
 
-            
         </View>
     );
 }
@@ -132,7 +151,9 @@ export function isStep1Valid(values: AddMemberFormValues): boolean {
         /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(values.email ?? '') &&
         (values.mobileNumber ?? '').length === 10 &&
         Boolean(values.birthday) &&
-        Boolean(values.gender)
+        Boolean(values.gender) &&
+        Boolean(values.emailVerificationToken) &&
+        Boolean(values.mobileVerificationToken)
     );
 }
 

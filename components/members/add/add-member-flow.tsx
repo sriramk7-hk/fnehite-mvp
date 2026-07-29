@@ -42,6 +42,8 @@ export function AddMemberFlow({ onSubmit, submitting = false }: Props) {
             gender: '',
             pan: '',
             aadhaarLastFour: '',
+            emailVerificationToken: '',
+            mobileVerificationToken: '',
             employmentStatus: '',
             occupation: '',
             wealthSource: '',
@@ -161,7 +163,7 @@ export function AddMemberFlow({ onSubmit, submitting = false }: Props) {
             <RegistrationStepCard>
                 <View style={{ gap: 20 }}>
                     {currentKey === 'personal' && (
-                        <Step1Personal control={control} eyebrow={stepLabel} />
+                        <Step1Personal control={control} setValue={setValue} eyebrow={stepLabel} />
                     )}
                     {currentKey === 'address' && (
                         <StepAddress

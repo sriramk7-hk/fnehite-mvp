@@ -9,6 +9,8 @@ export type AddMemberFormValues = {
     gender: GenderPillValue | 'transgender';
     pan: string;
     aadhaarLastFour: string;
+    emailVerificationToken: string;
+    mobileVerificationToken: string;
     employmentStatus: string;
     occupation: string;
     wealthSource: string;

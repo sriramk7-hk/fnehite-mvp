@@ -1,22 +1,24 @@
 import React from 'react';
 import { View } from 'react-native';
-import { Link, useRouter } from 'expo-router';
-import { Controller, type Control } from 'react-hook-form';
+import { useRouter } from 'expo-router';
+import { Controller, type Control, type UseFormSetValue } from 'react-hook-form';
 import type { RegisterObj } from '@/types/auth';
 import { Text } from '@/components/ui/text';
 import DateScrollPicker from '@/components/date-scroll-picker';
 import { SectionEyebrow } from '../section-eyebrow';
 import { StepIntro } from '../step-intro';
 import { FloatingLabelInput } from '../floating-label-input';
-import { PhoneInput } from '../phone-input';
 import { GenderPillGroup, type GenderPillValue } from '../gender-pill-group';
+import { OtpVerifyField } from '@/components/otp/otp-verify-field';
 
 type Props = {
     control: Control<RegisterObj>;
+    setValue: UseFormSetValue<RegisterObj>;
 };
 
-export function Step1Personal({ control }: Props) {
+export function Step1Personal({ control, setValue }: Props) {
     const router = useRouter();
+
     return (
         <View style={{ gap: 20 }}>
             <View style={{ gap: 8 }}>
@@ -61,15 +63,19 @@ export function Step1Personal({ control }: Props) {
             <Controller
                 control={control}
                 name="email"
-                render={({ field: { onChange, value, onBlur } }) => (
-                    <FloatingLabelInput
+                render={({ field: { onChange, value } }) => (
+                    <OtpVerifyField
+                        target="email"
                         label="Email"
-                        value={value}
+                        value={value ?? ''}
                         onChangeText={onChange}
-                        onBlur={onBlur}
-                        keyboardType="email-address"
-                        autoCapitalize="none"
-                        placeholder="name@example.com"
+                        isValueValid={/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value ?? '')}
+                        onVerified={(token) =>
+                            setValue('emailVerificationToken', token, { shouldValidate: true })
+                        }
+                        onInvalidated={() =>
+                            setValue('emailVerificationToken', '', { shouldValidate: true })
+                        }
                     />
                 )}
             />
@@ -78,7 +84,20 @@ export function Step1Personal({ control }: Props) {
                 control={control}
                 name="mobileNumber"
                 render={({ field: { onChange, value } }) => (
-                    <PhoneInput value={value} onChange={onChange} />
+                    <OtpVerifyField
+                        target="phone"
+                        label="Mobile Number"
+                        value={value ?? ''}
+                        onChangeText={(v) => onChange(v.replace(/[^0-9]/g, '').slice(0, 10))}
+                        isd="+91"
+                        isValueValid={(value ?? '').length === 10}
+                        onVerified={(token) =>
+                            setValue('mobileVerificationToken', token, { shouldValidate: true })
+                        }
+                        onInvalidated={() =>
+                            setValue('mobileVerificationToken', '', { shouldValidate: true })
+                        }
+                    />
                 )}
             />
 
@@ -137,7 +156,9 @@ export function isStep1Valid(values: RegisterObj): boolean {
         /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(values.email ?? '') &&
         (values.mobileNumber ?? '').length === 10 &&
         Boolean(values.birthday) &&
-        Boolean(values.gender)
+        Boolean(values.gender) &&
+        Boolean(values.emailVerificationToken) &&
+        Boolean(values.mobileVerificationToken)
     );
 }
 
