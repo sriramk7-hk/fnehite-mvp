@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { HStack } from '@/components/ui/hstack';
 import { Surface } from '@/components/ui/surface';
 import { Text } from '@/components/ui/text';
@@ -15,9 +15,9 @@ import {
 import { formatWithCommas } from '@/utils/util';
 import type { FundWithMeta } from '@/utils/portfolio-allocation';
 
-type Props = { fund: FundWithMeta };
+type Props = { fund: FundWithMeta; onPress?: () => void };
 
-export function PortfolioFundCard({ fund }: Props) {
+export function PortfolioFundCard({ fund, onPress }: Props) {
     const { holding, group, portfolioPct, gain, gainPct } = fund;
     const gainPositive = gain >= 0;
     const gainColor = gainPositive ? ACCENT_COLORS.finhite_green : ACCENT_COLORS.finhite_red;
@@ -27,6 +27,7 @@ export function PortfolioFundCard({ fund }: Props) {
     const name = holding.fund || holding.isin || 'Unknown Fund';
 
     return (
+        <Pressable onPress={onPress} disabled={!onPress}>
         <Surface style={styles.card}>
             <VStack space="sm">
                 <HStack style={styles.topRow}>
@@ -79,6 +80,7 @@ export function PortfolioFundCard({ fund }: Props) {
                 </HStack>
             </VStack>
         </Surface>
+        </Pressable>
     );
 }
 

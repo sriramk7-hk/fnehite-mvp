@@ -14,3 +14,12 @@ export const getTransactionsOfInvestor = async (investorId: string) => {
   }
 }
 
+export const getTransactionsByFund = async (investorId: string, isin: string) => {
+  try {
+    const response = await axios.api.get(`/get/transactions/investor/${investorId}/fund/${isin}`);
+    return response.data;
+  } catch (error: AxiosError | any) {
+    throw new Error(error.response?.data?.message || 'Fund transactions failed')
+  }
+}
+

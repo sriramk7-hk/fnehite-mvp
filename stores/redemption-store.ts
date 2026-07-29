@@ -6,6 +6,11 @@ export type RedemptionOrder = {
   isin?: string;
   amount?: number;
   orderId?: string;
+  currentValue?: number;
+  currentNav?: number;
+  bankAccountId?: string;
+  bankName?: string;
+  accountNumber?: string;
 };
 
 export type RedemptionState = {

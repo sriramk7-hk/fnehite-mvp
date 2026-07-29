@@ -18,6 +18,9 @@ export type FundHolding = {
 	allocationPercentage?: number;
 	percentageChange?: number;
 	xirr?: number;
+	folioNumber?: string;
+	totalUnits?: number;
+	averageNav?: number;
 };
 
 type Props = {

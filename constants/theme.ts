@@ -25,6 +25,7 @@ export const WHITE = "#ffffff"
 // App-specific accent colors
 export const ACCENT_COLORS = {
   finhite_blue: '#1f8fff',
+  finhite_blue_light: '#E5F2FF',
   finhite_green: '#4ade80',
   finhite_red: '#EF4444'
 }
