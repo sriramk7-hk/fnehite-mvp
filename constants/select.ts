@@ -6,6 +6,7 @@ const EMPLOYMENT_STATUS = {
 }
 
 const RELATIONSHIP = {
+    FATHER: "father",
     MOTHER: "mother",
     COURT_APPOINTED_LEGAL_GUARDIAN: "court_appointed_legal_guardian",
     AUNT: "aunt",
@@ -91,6 +92,7 @@ const OCCUPATION_OPTIONS = [
 ]
 
 const RELATIONSHIP_OPTIONS = [
+    { name: "Father", value: RELATIONSHIP.FATHER },
     { name: "Mother", value: RELATIONSHIP.MOTHER },
     { name: "Court Appointed Legal Guardian", value: RELATIONSHIP.COURT_APPOINTED_LEGAL_GUARDIAN },
     { name: "Aunt", value: RELATIONSHIP.AUNT },

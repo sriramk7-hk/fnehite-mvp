@@ -4,7 +4,8 @@ import { AxiosError } from "axios";
 export const memberKeys = {
   all: ['members'] as const,
   details: () => [...memberKeys.all, 'details'] as const,
-};  
+  nominees: (memberId: string) => [...memberKeys.all, 'nominees', memberId] as const,
+};
 
 export const getMembers = async () => {
   try {
@@ -112,5 +113,79 @@ export const confirmPhotoUpload = async (params: { memberId: string; mediaId: st
     return response.data;
   } catch (error: AxiosError | any) {
     throw new Error(error.response?.data?.message || 'Failed to confirm photo upload');
+  }
+};
+
+export type NomineePayload = {
+  memberId: string;
+  name: string;
+  relationship: string;
+  dateOfBirth: string;
+  pan?: string;
+  email?: string;
+  mobileNumber?: string;
+  idType?: string;
+  addressSameAsSelf?: boolean;
+  guardianName?: string;
+  guardianPan?: string;
+  slot: 1 | 2 | 3;
+  allocationPercentage: number;
+};
+
+export type Nominee = {
+  _id: string;
+  relatedPartyId: string;
+  name: string;
+  relationship: string;
+  dateOfBirth?: string;
+  pan?: string;
+  guardianName?: string;
+  guardianPan?: string;
+  email?: string;
+  mobileNumber?: string;
+  idType?: string;
+  addressSameAsSelf?: boolean;
+  isMinor?: boolean;
+  isActive: boolean;
+  slot: 1 | 2 | 3 | null;
+  allocationPercentage: number | null;
+};
+
+export const addNominee = async (payload: NomineePayload) => {
+  try {
+    const response = await axios.api.post('/create/nominee', payload);
+    return response.data;
+  } catch (error: AxiosError | any) {
+    throw new Error(error.response?.data?.message || 'Failed to add nominee');
+  }
+};
+
+export const updateNominee = async (
+  nomineeId: string,
+  payload: Partial<Pick<NomineePayload, 'slot' | 'allocationPercentage' | 'email' | 'mobileNumber'>>
+) => {
+  try {
+    const response = await axios.api.patch(`/update/nominee/${nomineeId}`, payload);
+    return response.data;
+  } catch (error: AxiosError | any) {
+    throw new Error(error.response?.data?.message || 'Failed to update nominee');
+  }
+};
+
+export const getNomineesByMember = async (memberId: string): Promise<{ message: string; nominees: Nominee[] }> => {
+  try {
+    const response = await axios.api.get(`/get/nominees/${memberId}`);
+    return response.data;
+  } catch (error: AxiosError | any) {
+    throw new Error(error.response?.data?.message || 'Failed to fetch nominees');
+  }
+};
+
+export const deactivateNominee = async (nomineeId: string) => {
+  try {
+    const response = await axios.api.patch(`/deactivate/nominee/${nomineeId}`);
+    return response.data;
+  } catch (error: AxiosError | any) {
+    throw new Error(error.response?.data?.message || 'Failed to deactivate nominee');
   }
 };

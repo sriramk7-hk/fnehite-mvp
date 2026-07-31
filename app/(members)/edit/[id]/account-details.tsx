@@ -1,14 +1,14 @@
 import React from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useQuery } from '@tanstack/react-query';
 import {
-  User, Users, Landmark, FileText, FileIcon, ClipboardList,
+  User, Users, FileText, FileIcon, ClipboardList,
   AlertCircle, XCircle,
 } from 'lucide-react-native';
 
 import { ScreenLayout } from '@/components/ui/screen-layout';
 import { VStack } from '@/components/ui/vstack';
-import { HStack } from '@/components/ui/hstack';
 import { Text } from '@/components/ui/text';
 import { Surface } from '@/components/ui/surface';
 import { BackHeader } from '@/components/ui/back-header';
@@ -17,6 +17,7 @@ import { SectionLabel } from '@/components/ui/section-label';
 import { CopyField } from '@/components/ui/copy-field';
 import { THEME_COLORS } from '@/constants/theme';
 import { useMembersStore } from '@/stores/membersStore';
+import { getNomineesByMember, memberKeys } from '@/api/member';
 
 export default function AccountDetailsScreen() {
   const router = useRouter();
@@ -24,11 +25,19 @@ export default function AccountDetailsScreen() {
   const investorId = id as string;
   const currentMember = useMembersStore((s) => s.currentMember);
 
-  const hasNominees = !!(currentMember as any)?.nominees?.length || !!(currentMember as any)?.nominee?.name;
+  const nomineesQuery = useQuery({
+    queryKey: memberKeys.nominees(investorId),
+    queryFn: () => getNomineesByMember(investorId),
+    enabled: !!investorId,
+  });
+
+  const activeCount = (nomineesQuery.data?.nominees ?? []).filter((n) => n.isActive).length;
+
   const uniqueClientCode = (currentMember as any)?.uniqueClientCode ?? null;
   const segments = (currentMember as any)?.segments ?? 'Mutual funds, BSE equity, NSE equity';
 
   const goToPersonalDetails = () => router.push(`/(members)/edit/${investorId}/personal-details`);
+  const goToNominees = () => router.push(`/(members)/edit/${investorId}/nominees`);
   const goToAddNominee = () => router.push(`/(members)/edit/${investorId}/nominees/add`);
 
   const confirmClose = () => {
@@ -37,10 +46,16 @@ export default function AccountDetailsScreen() {
       'This action cannot be undone.',
       [
         { text: 'Not now', style: 'cancel' },
-        { text: 'Continue', style: 'destructive', onPress: () => { /* no-op */ } },
+        { text: 'Continue', style: 'destructive', onPress: () => { } },
       ]
     );
   };
+
+  const nomineeSubtitle = nomineesQuery.isLoading
+    ? 'Loading…'
+    : activeCount === 0
+      ? 'Not added yet'
+      : `${activeCount} of 3 nominees`;
 
   return (
     <ScreenLayout className="pb-24">
@@ -58,12 +73,12 @@ export default function AccountDetailsScreen() {
           <ListRow
             icon={<Users size={20} color="#0f172a" />}
             label="Nominees"
-            subtitle={hasNominees ? undefined : 'Not added yet'}
+            subtitle={nomineeSubtitle}
             divider
-            showChevron={hasNominees}
-            onPress={hasNominees ? goToAddNominee : undefined}
+            showChevron={activeCount > 0}
+            onPress={activeCount > 0 ? goToNominees : undefined}
             rightSlot={
-              !hasNominees ? (
+              activeCount === 0 ? (
                 <Pressable onPress={goToAddNominee} style={styles.addPill}>
                   <Text style={styles.addPillText}>Add nominees</Text>
                 </Pressable>
@@ -76,7 +91,7 @@ export default function AccountDetailsScreen() {
         <SectionLabel title="Trading Details" />
         <Surface className="rounded-xl overflow-hidden">
           <CopyField label="Unique Client Code" value={uniqueClientCode} copyable first />
-          <CopyField label="Segments" value={segments} rightAction="chevron" onPress={() => { /* placeholder */ }} />
+          <CopyField label="Segments" value={segments} rightAction="chevron" onPress={() => { }} />
         </Surface>
 
         {/* DEMAT DETAILS */}
@@ -86,7 +101,7 @@ export default function AccountDetailsScreen() {
           <CopyField label="DP ID" value={(currentMember as any)?.dpId} copyable />
           <CopyField label="Depository Participant (DP)" value={(currentMember as any)?.dpName} copyable />
           <CopyField label="Depository Name" value={(currentMember as any)?.depositoryName} copyable />
-          <CopyField label="Sell Authorisation" value={(currentMember as any)?.sellAuthorisation ?? 'eDIS'} rightAction="chevron" onPress={() => { /* placeholder */ }} />
+          <CopyField label="Sell Authorisation" value={(currentMember as any)?.sellAuthorisation ?? 'eDIS'} rightAction="chevron" onPress={() => { }} />
         </Surface>
 
         {/* DOCUMENTS */}
@@ -96,18 +111,18 @@ export default function AccountDetailsScreen() {
             icon={<ClipboardList size={20} color="#0f172a" />}
             label="Account related forms"
             subtitle="KYC, Account opening form"
-            onPress={() => { /* placeholder */ }}
+            onPress={() => { }}
           />
           <ListRow
             icon={<FileText size={20} color="#0f172a" />}
             label="SEBI related documents"
-            onPress={() => { /* placeholder */ }}
+            onPress={() => { }}
             divider
           />
           <ListRow
             icon={<FileIcon size={20} color="#0f172a" />}
             label="Risk Policy"
-            onPress={() => { /* placeholder */ }}
+            onPress={() => { }}
             divider
           />
         </Surface>
@@ -118,7 +133,7 @@ export default function AccountDetailsScreen() {
           <ListRow
             icon={<AlertCircle size={20} color="#0f172a" />}
             label="Report suspicious activity"
-            onPress={() => { /* placeholder */ }}
+            onPress={() => { }}
           />
           <ListRow
             icon={<XCircle size={20} color="#ef4444" />}
@@ -145,8 +160,5 @@ const styles = StyleSheet.create({
     color: THEME_COLORS[500],
     fontWeight: '700',
     fontSize: 13,
-  },
-  firstDivider: {
-    height: 0,
   },
 });
