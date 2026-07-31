@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-// import * as SecureStore from 'expo-secure-store';
+import * as SecureStore from 'expo-secure-store';
 
 const safeParse = (value: string | null): any => {
   if (value === null) return null;
@@ -9,6 +9,10 @@ const safeParse = (value: string | null): any => {
     return value;
   }
 };
+
+// SecureStore keys must match ^[A-Za-z0-9._-]+$
+const sanitizeSecureKey = (key: string): string =>
+  key.replace(/[^A-Za-z0-9._-]/g, '_');
 
 
 const getItem = async <T = any>(key: string): Promise<T | null> => {
@@ -51,34 +55,32 @@ const clearStorage = async (): Promise<void> => {
   }
 };
 
-// expo-secure-storage problem, temp using async storage
-
 const secureSetItem = async (key: string, value: any): Promise<void> => {
   try {
     const storedValue =
       typeof value === 'string' ? value : JSON.stringify(value);
-    await AsyncStorage.setItem(key, storedValue);
+    await SecureStore.setItemAsync(sanitizeSecureKey(key), storedValue);
   } catch (error) {
-    console.error(`AsyncStorage setItem error for key "${key}":`, error);
-    throw new Error('Failed to save data to storage.');
+    console.error(`SecureStore setItem error for key "${key}":`, error);
+    throw new Error('Failed to save data to secure storage.');
   }
 };
 
 const secureGetItem = async <T = any>(key: string): Promise<T | null> => {
   try {
-    const value = await AsyncStorage.getItem(key);
+    const value = await SecureStore.getItemAsync(sanitizeSecureKey(key));
     return safeParse(value);
   } catch (error) {
-    console.error(`AsyncStorage getItem error for key "${key}":`, error);
+    console.error(`SecureStore getItem error for key "${key}":`, error);
     return null;
   }
 };
 
 const secureRemoveItem = async (key: string): Promise<void> => {
   try {
-    await AsyncStorage.removeItem(key);
+    await SecureStore.deleteItemAsync(sanitizeSecureKey(key));
   } catch (error) {
-    console.error(`AsyncStorage removeItem error for key "${key}":`, error);
+    console.error(`SecureStore removeItem error for key "${key}":`, error);
   }
 };
 

@@ -81,7 +81,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         await AuthApi.logout();
         setUser(null);
         axios.setHasActiveSession(false);
-        await storage.clearStorage();
+        await Promise.all([
+          storage.clearStorage(),
+          storage.secureRemoveItem(authConstants.AUTH_TOKEN),
+          storage.secureRemoveItem(authConstants.REFRESH_TOKEN),
+        ]);
         queryClient.removeQueries({ queryKey: userKeys.all });
       } finally {
         setIsloggingOut(false);

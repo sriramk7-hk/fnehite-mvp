@@ -5,6 +5,8 @@ import 'react-native-reanimated';
 import { AuthProvider } from '@/context/AuthContext';
 import { MessageProvider } from '@/context/MessageContext';
 import { NetworkProvider } from '@/context/NetworkContext';
+import { PinProvider } from '@/context/PinContext';
+import { PinGate } from '@/components/pin/pin-gate';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 const queryClient = new QueryClient();
 
@@ -31,28 +33,32 @@ export default function RootLayout() {
           <NetworkProvider>
             <MessageProvider>
               <AuthProvider>
-                <Stack
-                  screenOptions={{
-                    headerShown: false,
-                  }}
-                >
-                  <Stack.Screen name="index" options={{ headerShown: false }} />
-                  <Stack.Screen name="(auth)/landing-page" options={{ headerShown: false }} />
-                  <Stack.Screen name="(auth)/login" options={{ headerShown: false }} />
-                  <Stack.Screen name="(auth)/register" options={{ headerShown: false }} />
-                  <Stack.Screen name="(members)/edit/[id]" options={{ headerShown: false }} />
-                  <Stack.Screen name="(bank-accounts)/index" options={{ headerShown: false }} />
-                  <Stack.Screen name="(bank-accounts)/add" options={{ headerShown: false }} />
-                  <Stack.Screen name="(bank-accounts)/[bankId]/index" options={{ headerShown: false }} />
-                  <Stack.Screen name="(bank-accounts)/[bankId]/create-autopay" options={{ headerShown: false }} />
-                  <Stack.Screen name="(investment)/premade/[id]/index" options={{ headerShown: false }} />
-                  <Stack.Screen name="(investment)/premade/[id]/invest" options={{ headerShown: false }} />
-                  <Stack.Screen name="(portfolio)/member-investment" options={{ headerShown: false }} />
-                  <Stack.Screen name="(memories)/add-memory" options={{ headerShown: false }} />
-                  <Stack.Screen name="(memories)/memories-timeline" options={{ headerShown: false }} />
-                  <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-                  <Stack.Screen name="(cart)" options={{ headerShown: false }} />
-                </Stack>
+                <PinProvider>
+                  <Stack
+                    screenOptions={{
+                      headerShown: false,
+                    }}
+                  >
+                    <Stack.Screen name="index" options={{ headerShown: false }} />
+                    <Stack.Screen name="(auth)/landing-page" options={{ headerShown: false }} />
+                    <Stack.Screen name="(auth)/login" options={{ headerShown: false }} />
+                    <Stack.Screen name="(auth)/register" options={{ headerShown: false }} />
+                    <Stack.Screen name="(auth)/forgot-pin" options={{ headerShown: false }} />
+                    <Stack.Screen name="(members)/edit/[id]" options={{ headerShown: false }} />
+                    <Stack.Screen name="(bank-accounts)/index" options={{ headerShown: false }} />
+                    <Stack.Screen name="(bank-accounts)/add" options={{ headerShown: false }} />
+                    <Stack.Screen name="(bank-accounts)/[bankId]/index" options={{ headerShown: false }} />
+                    <Stack.Screen name="(bank-accounts)/[bankId]/create-autopay" options={{ headerShown: false }} />
+                    <Stack.Screen name="(investment)/premade/[id]/index" options={{ headerShown: false }} />
+                    <Stack.Screen name="(investment)/premade/[id]/invest" options={{ headerShown: false }} />
+                    <Stack.Screen name="(portfolio)/member-investment" options={{ headerShown: false }} />
+                    <Stack.Screen name="(memories)/add-memory" options={{ headerShown: false }} />
+                    <Stack.Screen name="(memories)/memories-timeline" options={{ headerShown: false }} />
+                    <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                    <Stack.Screen name="(cart)" options={{ headerShown: false }} />
+                  </Stack>
+                  <PinGate />
+                </PinProvider>
               </AuthProvider>
             </MessageProvider>
           </NetworkProvider>
