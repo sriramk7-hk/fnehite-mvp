@@ -25,6 +25,7 @@ import { updateGoalOrders, goalKeys } from "@/api/goals";
 import { useQueryClient } from '@tanstack/react-query';
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { Button, ButtonText } from "@/components/ui/button";
+import { TermsDisclosureCard } from "@/components/legal/terms-disclosure-card";
 
 type ConfirmTransactionProps = {
   onConfirm?: () => void;
@@ -313,6 +314,8 @@ export function ConfirmTransaction({ onConfirm }: ConfirmTransactionProps) {
           </HStack>
         </Surface>
       )}
+
+      <TermsDisclosureCard />
 
       <SwipeToConfirm loading={loading} confirmed={loading ? loading : showSuccess} onConfirm={handleConfirmOrder} />
 

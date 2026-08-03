@@ -76,6 +76,7 @@ export function RegistrationFlow({ onSubmit, submitting = false }: Props) {
                 postalCode: '',
                 natureOfAddress: '',
             },
+            hasAcceptedTerms: false,
         },
     });
 
@@ -87,7 +88,8 @@ export function RegistrationFlow({ onSubmit, submitting = false }: Props) {
 
     const submit = (data: RegisterObj) => {
         const gender = data.gender === 'other' ? 'transgender' : data.gender;
-        onSubmit({ ...data, gender });
+        const termsAcceptedAt = data.hasAcceptedTerms ? new Date().toISOString() : undefined;
+        onSubmit({ ...data, gender, termsAcceptedAt });
     };
 
     const handleNext = () => {

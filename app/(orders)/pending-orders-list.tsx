@@ -10,6 +10,7 @@ import { NoData } from '@/components/ui/no-data';
 import type { PendingOrder } from '@/components/order/order-card';
 import {
   PendingActionCard,
+  PendingConsentCard,
   PendingProcessingCard,
 } from '@/components/order/pending-order-list-card';
 import { usePendingOrdersStore } from '@/stores/funds-store';
@@ -18,8 +19,16 @@ import { ACCENT_COLORS } from '@/constants/theme';
 import constants from '@/constants/constants';
 import { formatWithCommas } from '@/utils/util';
 
+const isNeedsConsent = (o: PendingOrder) =>
+  o.isConsentUpdated === false
+  && !o.isFailed
+  && !o.isPaymentFailed
+  && !o.isPaymentPending
+  && !o.isPaymentCompleted;
+
 const isNeedsAction = (o: PendingOrder) =>
-  Boolean(o.isPaymentFailed || o.isFailed || (o.isPaymentPending && !o.isPaymentCompleted));
+  !isNeedsConsent(o)
+  && Boolean(o.isPaymentFailed || o.isFailed || (o.isPaymentPending && !o.isPaymentCompleted));
 
 const sectionTotal = (orders: PendingOrder[]) =>
   orders.reduce((sum, o) => sum + (o.amount || 0), 0);
@@ -27,22 +36,28 @@ const sectionTotal = (orders: PendingOrder[]) =>
 export default function OrdersList() {
   const orders = usePendingOrdersStore((state: any) => state.currentOrders) as PendingOrder[] | null;
 
-  const { needsAction, processing } = useMemo(() => {
+  const { needsConsent, needsAction, processing } = useMemo(() => {
     const list = orders || [];
+    const nc: PendingOrder[] = [];
     const na: PendingOrder[] = [];
     const pr: PendingOrder[] = [];
     for (const o of list) {
-      if (isNeedsAction(o)) na.push(o);
+      if (isNeedsConsent(o)) nc.push(o);
+      else if (isNeedsAction(o)) na.push(o);
       else pr.push(o);
     }
-    return { needsAction: na, processing: pr };
+    return { needsConsent: nc, needsAction: na, processing: pr };
   }, [orders]);
 
-  const merged = useMemo(() => [...needsAction, ...processing], [needsAction, processing]);
+  const merged = useMemo(
+    () => [...needsConsent, ...needsAction, ...processing],
+    [needsConsent, needsAction, processing],
+  );
   const { visible, hasMore, loadMore } = usePaginatedList(merged);
 
+  const visibleNeedsConsent = visible.filter(isNeedsConsent);
   const visibleNeedsAction = visible.filter(isNeedsAction);
-  const visibleProcessing = visible.filter((o) => !isNeedsAction(o));
+  const visibleProcessing = visible.filter((o) => !isNeedsConsent(o) && !isNeedsAction(o));
 
   return (
     <ImageBackground source={GRADIENT_BACKGROUND_2} className="flex-1" resizeMode="cover">
@@ -56,6 +71,22 @@ export default function OrdersList() {
             <NoData message="No pending orders." />
           ) : (
             <VStack space="lg">
+              {visibleNeedsConsent.length > 0 && (
+                <VStack space="sm">
+                  <SectionHeader
+                    dotColor="#3B82F6"
+                    label="Needs your OTP"
+                    count={needsConsent.length}
+                    total={sectionTotal(needsConsent)}
+                  />
+                  <VStack space="md">
+                    {visibleNeedsConsent.map((order) => (
+                      <PendingConsentCard key={order.id} order={order} />
+                    ))}
+                  </VStack>
+                </VStack>
+              )}
+
               {visibleNeedsAction.length > 0 && (
                 <VStack space="sm">
                   <SectionHeader

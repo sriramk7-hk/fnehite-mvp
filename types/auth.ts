@@ -50,6 +50,8 @@ type RegisterObj = {
         postalCode: string;
         natureOfAddress?: string;
     };
+    hasAcceptedTerms: boolean;
+    termsAcceptedAt?: string;
 }
 
 

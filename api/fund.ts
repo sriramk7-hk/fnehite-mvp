@@ -82,9 +82,9 @@ export const getOrderStatus = async (orderId: string) => {
   }
 }
 
-export const updateSIPOrderConsent = async (orderId: string) => {
+export const updateSIPOrderConsent = async ({ orderId, consentId }: { orderId: string; consentId: string }) => {
   try {
-    const response = await axios.api.patch('/sip/consent', { orderId });
+    const response = await axios.api.patch('/sip/consent', { orderId, consentId });
     return response.data;
   } catch (error: AxiosError | any) {
     throw new Error(error.response?.data?.message || 'Transactions failed')

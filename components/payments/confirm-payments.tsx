@@ -21,6 +21,8 @@ import { holdingsKey } from '@/api/holdings'
 import { investorKeys } from '@/api/investors'
 import { transactionsKey } from '@/api/transactions'
 import { useQueryClient } from '@tanstack/react-query'
+import { useMembersStore } from '@/stores/membersStore'
+import { ConsentOtpDrawer } from '@/components/otp/consent-otp-drawer'
 
 type PaymentFlowStep = 'init' | 'processing' | 'gateway' | 'complete'
 const PAYMENT_FLOW_STORAGE_KEY = 'payment-flow:current'
@@ -70,6 +72,9 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
   const pollStartRef = useRef<number>(0)
   const lastStatusPendingRef = useRef<boolean | null>(null)
   const [waitingReason, setWaitingReason] = useState<WaitingReason>('polling')
+  const [consentId, setConsentId] = useState<string | null>(null)
+  const [consentDrawerOpen, setConsentDrawerOpen] = useState(false)
+  const currentMember = useMembersStore((s) => s.currentMember)
   const { paymentCompleted } = useLocalSearchParams();
   const paymentCompletedValue = String(paymentCompleted || '').toLowerCase() === 'true'
   const effectiveOrderId = useMemo(() => flowOrderId || orderId, [flowOrderId, orderId])
@@ -188,10 +193,13 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
   })
 
   const initiatePaymentMutation = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (vars?: { consentId?: string }) => {
       if (!effectiveOrderId) {
         throw new Error('Missing order context for payment')
       }
+
+      // Prefer the id passed by the just-verified drawer over stale React state.
+      const effectiveConsentId = vars?.consentId ?? consentId
 
       if (isRetryVal) {
         // Retry re-places the order at the AMC (assigns a fresh mfPurchaseReferenceId)
@@ -200,8 +208,11 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
         const retryResp = await retryMFPurchase({ orderId: effectiveOrderId })
         if (!retryResp?.status) throw new Error('Retry failed')
       } else if (!isConsentUpdated) {
+        if (!effectiveConsentId) {
+          throw new Error('Consent not verified. Please complete the OTP step.')
+        }
         showLoadingModal('Updating order consent...')
-        const consentResp = await OrderConsentUpdation({ orderId: effectiveOrderId })
+        const consentResp = await OrderConsentUpdation({ orderId: effectiveOrderId, consentId: effectiveConsentId })
         if (!consentResp?.status) throw new Error('Consent update failed')
         setIsConsentUpdated(true)
       }
@@ -422,7 +433,11 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
     if (initiatePaymentMutation.isPending) return
     hasAutoInitiatedRef.current = true
     setMethod(PAYMENT_METHODS.UPI)
-    initiatePaymentMutation.mutate()
+    if (!isRetryVal && !isConsentUpdated && !consentId) {
+      setConsentDrawerOpen(true)
+      return
+    }
+    initiatePaymentMutation.mutate(undefined)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isHydrated, isAutoUpiFlow, step]);
 
@@ -438,7 +453,17 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
 
   // Main payment flow
   const handleCompletePayment = () => {
-    initiatePaymentMutation.mutate()
+    if (!isRetryVal && !isConsentUpdated && !consentId) {
+      setConsentDrawerOpen(true)
+      return
+    }
+    initiatePaymentMutation.mutate(undefined)
+  };
+
+  const handleConsentVerified = (verifiedConsentId: string) => {
+    setConsentId(verifiedConsentId)
+    setConsentDrawerOpen(false)
+    initiatePaymentMutation.mutate({ consentId: verifiedConsentId })
   };
 
   const handleAlreadyPaid = () => {
@@ -456,7 +481,7 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
     hideModal()
     hasAutoFinalizeTriggered.current = false
     lastStatusPendingRef.current = null
-    initiatePaymentMutation.mutate()
+    initiatePaymentMutation.mutate(undefined)
   }
 
   const handleCancelAndExit = async () => {
@@ -521,6 +546,21 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
           durationSeconds={modalLoading ? 0 : 2}
           message={modalMessage}
         />
+        {currentMember?.id ? (
+          <ConsentOtpDrawer
+            isOpen={consentDrawerOpen}
+            onClose={() => {
+              setConsentDrawerOpen(false)
+              hasAutoInitiatedRef.current = false
+            }}
+            transactionType="PURCHASE"
+            investorId={currentMember.id}
+            orderId={effectiveOrderId}
+            snapshot={{ amount, method }}
+            onVerified={handleConsentVerified}
+            title="Confirm investment with OTP"
+          />
+        ) : null}
       </View>
     )
   }
@@ -593,6 +633,18 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
         durationSeconds={modalLoading ? 0 : 2}
         message={modalMessage}
       />
+      {currentMember?.id ? (
+        <ConsentOtpDrawer
+          isOpen={consentDrawerOpen}
+          onClose={() => setConsentDrawerOpen(false)}
+          transactionType="PURCHASE"
+          investorId={currentMember.id}
+          orderId={effectiveOrderId}
+          snapshot={{ amount, method }}
+          onVerified={handleConsentVerified}
+          title="Confirm investment with OTP"
+        />
+      ) : null}
     </View>
   )
 }

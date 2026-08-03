@@ -21,6 +21,8 @@ import { useMessage } from '@/context/MessageContext';
 import { formatWithCommas } from '@/utils/util';
 import constants from '@/constants/constants';
 import { ACCENT_COLORS } from '@/constants/theme';
+import { TermsDisclosureCard } from '@/components/legal/terms-disclosure-card';
+import { ConsentOtpDrawer } from '@/components/otp/consent-otp-drawer';
 
 type Props = {
     isOpen: boolean;
@@ -45,6 +47,8 @@ function formatShortDate(d: Date) {
 export function RedeemSummaryDrawer({ isOpen, onClose }: Props) {
     const router = useRouter();
     const [loading, setLoading] = useState(false);
+    const [pendingRedemptionOrderId, setPendingRedemptionOrderId] = useState<string | null>(null);
+    const [consentDrawerOpen, setConsentDrawerOpen] = useState(false);
     const { showMessage } = useMessage();
 
     const order = useRedemptionStore((s) => s.order);
@@ -71,13 +75,21 @@ export function RedeemSummaryDrawer({ isOpen, onClose }: Props) {
                 bankAccountId: order.bankAccountId,
             });
 
-            if (result?.orderId) {
-                try {
-                    await completeMFRedemption({ orderId: result.orderId });
-                } catch {
-                    // consent step failure non-blocking — order still created
-                }
-            }
+            if (!result?.orderId) throw new Error('Failed to create redemption order');
+
+            setPendingRedemptionOrderId(String(result.orderId));
+            setConsentDrawerOpen(true);
+        } catch (err: any) {
+            showMessage({ message: err?.message || 'Redemption failed. Please try again.', type: 'error' });
+            setLoading(false);
+        }
+    };
+
+    const handleConsentVerified = async (consentId: string) => {
+        setConsentDrawerOpen(false);
+        if (!pendingRedemptionOrderId) return;
+        try {
+            await completeMFRedemption({ orderId: pendingRedemptionOrderId, consentId });
 
             await Promise.all([
                 queryClient.invalidateQueries({ queryKey: holdingsKey.holdings }),
@@ -87,8 +99,8 @@ export function RedeemSummaryDrawer({ isOpen, onClose }: Props) {
 
             clearOrder();
             showMessage({ message: 'Redemption request placed successfully', type: 'success' });
+            setPendingRedemptionOrderId(null);
             onClose();
-            // Pop the redeem screen back to the portfolio
             if (router.canGoBack()) router.back();
         } catch (err: any) {
             showMessage({ message: err?.message || 'Redemption failed. Please try again.', type: 'error' });
@@ -97,7 +109,21 @@ export function RedeemSummaryDrawer({ isOpen, onClose }: Props) {
         }
     };
 
+    const handleConsentClose = () => {
+        setConsentDrawerOpen(false);
+        setLoading(false);
+        // Redemption order was created at FP but never confirmed — surface a note to the user.
+        if (pendingRedemptionOrderId) {
+            showMessage({
+                message: 'Consent not confirmed. The redemption request was not placed.',
+                type: 'warning' as any,
+            });
+        }
+        setPendingRedemptionOrderId(null);
+    };
+
     return (
+        <>
         <Actionsheet isOpen={isOpen} onClose={onClose}>
             <ActionsheetBackdrop />
             <ActionsheetContent style={styles.sheet}>
@@ -161,6 +187,11 @@ export function RedeemSummaryDrawer({ isOpen, onClose }: Props) {
                     </View>
                 </Surface>
 
+                {/* Terms & conditions disclosure */}
+                <View style={styles.termsWrap}>
+                    <TermsDisclosureCard variant="compact" />
+                </View>
+
                 {/* Continue button */}
                 <Pressable
                     style={[styles.continueBtn, loading && styles.continueBtnDisabled]}
@@ -173,6 +204,20 @@ export function RedeemSummaryDrawer({ isOpen, onClose }: Props) {
                 </Pressable>
             </ActionsheetContent>
         </Actionsheet>
+
+        {currentMember?.id && pendingRedemptionOrderId ? (
+            <ConsentOtpDrawer
+                isOpen={consentDrawerOpen}
+                onClose={handleConsentClose}
+                transactionType="REDEMPTION"
+                investorId={currentMember.id}
+                orderId={pendingRedemptionOrderId}
+                snapshot={{ amount, isin: order?.isin }}
+                onVerified={handleConsentVerified}
+                title="Confirm redemption with OTP"
+            />
+        ) : null}
+        </>
     );
 }
 
@@ -279,6 +324,10 @@ const styles = StyleSheet.create({
     infoIconText: {
         fontSize: 14,
         color: '#94a3b8',
+    },
+    termsWrap: {
+        width: '100%',
+        marginTop: 12,
     },
     continueBtn: {
         width: '100%',

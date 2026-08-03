@@ -25,6 +25,8 @@ import { SIP_PLAN_STATUS } from '@/enums/funds';
 import { SIP_STATUS_BADGE, SIP_STATUS_LABELS } from '@/constants/member-portfolio';
 import constants from '@/constants/constants';
 import { formatWithCommas } from '@/utils/util';
+import { ConsentOtpDrawer } from '@/components/otp/consent-otp-drawer';
+import { useMembersStore } from '@/stores/membersStore';
 
 type SIPTabKey = 'all' | 'active' | 'created' | 'paused';
 
@@ -65,6 +67,8 @@ export const matchesSIPTab = (status: string | undefined, tab: SIPTabKey): boole
 
 export default function SIPListCard({ sipOrder, onPress }: Props) {
   const [drawerVisible, setDrawerVisible] = useState(false);
+  const [consentDrawerOpen, setConsentDrawerOpen] = useState(false);
+  const currentMember = useMembersStore((s) => s.currentMember);
   const { showMessage } = useMessage();
   const queryClient = useQueryClient();
 
@@ -101,7 +105,14 @@ export default function SIPListCard({ sipOrder, onPress }: Props) {
     },
   });
 
-  const handleConsent = () => consentMutation.mutate(sipOrder.id);
+  const handleConsent = () => {
+    if (!currentMember?.id || !sipOrder?.id) return;
+    setConsentDrawerOpen(true);
+  };
+  const handleConsentVerified = (consentId: string) => {
+    setConsentDrawerOpen(false);
+    consentMutation.mutate({ orderId: sipOrder.id, consentId });
+  };
   const handleCancel = (payload: CancelSIPPayload) =>
     cancelMutation.mutate({ orderId: sipOrder.id, ...payload });
 
@@ -209,6 +220,18 @@ export default function SIPListCard({ sipOrder, onPress }: Props) {
           />
         </ActionsheetContent>
       </Actionsheet>
+
+      {currentMember?.id ? (
+        <ConsentOtpDrawer
+          isOpen={consentDrawerOpen}
+          onClose={() => setConsentDrawerOpen(false)}
+          transactionType="SIP"
+          investorId={currentMember.id}
+          orderId={sipOrder.id}
+          onVerified={handleConsentVerified}
+          title="Confirm SIP with OTP"
+        />
+      ) : null}
     </>
   );
 }

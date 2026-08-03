@@ -196,6 +196,73 @@ export function PendingActionCard({ order, onPress }: Props) {
   );
 }
 
+export function PendingConsentCard({ order, onPress }: Props) {
+  const {
+    drawerVisible,
+    loading,
+    openDrawer,
+    closeDrawer,
+    handleCompleteOrder,
+    handleCompletePayment,
+  } = useDrawerAndFlows();
+  const router = useRouter();
+
+  const handleCardPress = () => {
+    openDrawer();
+    onPress?.(order);
+  };
+
+  const handleCompleteOtp = (e: any) => {
+    e?.stopPropagation?.();
+    router.push({
+      pathname: '/(payments)/confirm-payment',
+      params: {
+        orderId: (order as any).orderId,
+        transactionId: (order as any).transactionId,
+        investmentType: order.investmentType,
+      },
+    });
+  };
+
+  return (
+    <>
+      <TouchableOpacity onPress={handleCardPress} activeOpacity={0.85}>
+        <VStack space="md" style={styles.consentCard}>
+          <HStack className="items-start justify-between" space="md">
+            <View style={{ flex: 1 }}>
+              <IndividualFundHeader
+                titleSize={13}
+                fund={{ name: order.fundName, amcLogo: order.logo }}
+              />
+            </View>
+            <Text style={styles.amountText}>
+              {constants.CURRENCY_SYMBOL}
+              {formatWithCommas(order.amount)}
+            </Text>
+          </HStack>
+
+          <Text style={styles.consentLine}>
+            Awaiting your confirmation · placed {formatDateWithTime(order.date)}
+          </Text>
+
+          <Button style={styles.consentBtn} onPress={handleCompleteOtp}>
+            <ButtonText style={styles.consentBtnText}>Complete OTP</ButtonText>
+          </Button>
+        </VStack>
+      </TouchableOpacity>
+
+      <DrawerHost
+        order={order}
+        loading={loading}
+        drawerVisible={drawerVisible}
+        onClose={closeDrawer}
+        onCompleteOrder={handleCompleteOrder}
+        onCompletePayment={handleCompletePayment}
+      />
+    </>
+  );
+}
+
 export function PendingProcessingCard({ order, onPress }: Props) {
   const {
     drawerVisible,
@@ -307,5 +374,24 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '700',
     color: '#0f172a',
+  },
+  consentCard: {
+    padding: 14,
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#DBEAFE',
+  },
+  consentLine: {
+    color: '#1D4ED8',
+    fontSize: 13,
+  },
+  consentBtn: {
+    backgroundColor: ACCENT_COLORS.finhite_blue,
+    borderRadius: 10,
+  },
+  consentBtnText: {
+    color: '#fff',
+    fontWeight: '600',
   },
 });

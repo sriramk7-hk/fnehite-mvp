@@ -150,6 +150,10 @@ export type PendingOrder = {
   goalName?: string;
   orders?: any[];
   isSIPPlanOrder?: boolean;
+  isConsentUpdated?: boolean;
+  orderStatus?: string;
+  orderId?: string;
+  transactionId?: string;
 };
 
 type PendingProps = {

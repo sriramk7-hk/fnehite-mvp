@@ -5,6 +5,7 @@ import type { RegisterObj } from '@/types/auth';
 import { SectionEyebrow } from '../section-eyebrow';
 import { StepIntro } from '../step-intro';
 import { BankAccountFields, isBankAccountFieldsValid } from '@/components/bank-accounts/bank-account-fields';
+import { TermsAcceptanceCheckbox } from '@/components/legal/terms-acceptance-checkbox';
 
 type Props = {
     control: Control<RegisterObj>;
@@ -33,12 +34,20 @@ export function Step7Bank({ control, defaultHolderName }: Props) {
                     />
                 )}
             />
+
+            <Controller
+                control={control}
+                name="hasAcceptedTerms"
+                render={({ field: { onChange, value } }) => (
+                    <TermsAcceptanceCheckbox value={!!value} onChange={onChange} />
+                )}
+            />
         </View>
     );
 }
 
 export function isStep7Valid(values: RegisterObj): boolean {
-    return isBankAccountFieldsValid(values.bank as any);
+    return isBankAccountFieldsValid(values.bank as any) && values.hasAcceptedTerms === true;
 }
 
 export default Step7Bank;

@@ -10,6 +10,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMessage } from '@/context/MessageContext';
 import { IndividualFundHeader } from '@/components/portfolio/individual-fund-header';
 import type { SipPlanStatusValue } from '@/enums/funds';
+import { ConsentOtpDrawer } from '@/components/otp/consent-otp-drawer';
+import { useMembersStore } from '@/stores/membersStore';
 
 export type SIPOrder = {
   id: string,
@@ -35,6 +37,8 @@ type Props = {
 
 export default function SIPCard({ sipOrder, onPress }: Props) {
   const [drawerVisible, setDrawerVisible] = useState(false);
+  const [consentDrawerOpen, setConsentDrawerOpen] = useState(false);
+  const currentMember = useMembersStore((s) => s.currentMember);
   const { showMessage } = useMessage()
   const queryClient = useQueryClient();
 
@@ -74,7 +78,13 @@ export default function SIPCard({ sipOrder, onPress }: Props) {
   })
 
   const handleSIPOrderConsentUpdate = () => {
-    SIPOrderConsentMutation.mutate(sipOrder?.id)
+    if (!currentMember?.id || !sipOrder?.id) return;
+    setConsentDrawerOpen(true);
+  }
+
+  const handleConsentVerified = (consentId: string) => {
+    setConsentDrawerOpen(false);
+    SIPOrderConsentMutation.mutate({ orderId: sipOrder.id, consentId });
   }
 
   const handleCancelSIP = (payload: CancelSIPPayload) => {
@@ -121,6 +131,18 @@ export default function SIPCard({ sipOrder, onPress }: Props) {
           />
         </ActionsheetContent>
       </Actionsheet>
+
+      {currentMember?.id ? (
+        <ConsentOtpDrawer
+          isOpen={consentDrawerOpen}
+          onClose={() => setConsentDrawerOpen(false)}
+          transactionType="SIP"
+          investorId={currentMember.id}
+          orderId={sipOrder.id}
+          onVerified={handleConsentVerified}
+          title="Confirm SIP with OTP"
+        />
+      ) : null}
     </>
   );
 }
