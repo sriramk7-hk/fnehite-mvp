@@ -1,35 +1,37 @@
 export type OnboardingIllustrationKey =
-    | 'family-avatars'
-    | 'shared-goals'
-    | 'family-portfolio';
+    | 'future-path'
+    | 'family-gift'
+    | 'memory-timeline';
+
+export type OnboardingAccent = 'primary' | 'coral' | 'gold';
 
 export type OnboardingSlide = {
-    eyebrow: string;
     title: string;
     subtitle: string;
     illustration: OnboardingIllustrationKey;
+    accent: OnboardingAccent;
 };
 
 export const ONBOARDING_SLIDES: OnboardingSlide[] = [
     {
-        eyebrow: 'Welcome to Finhite',
-        title: "Your family's money, finally in one place",
+        title: 'Build their future from today.',
         subtitle:
-            "Invest in mutual funds together, set shared goals, and watch your family's wealth grow — all from one app.",
-        illustration: 'family-avatars',
+            "Start investing for your child's education, dreams and important life milestones.",
+        illustration: 'future-path',
+        accent: 'primary',
     },
     {
-        eyebrow: 'Shared goals',
-        title: 'Save towards goals — together',
+        title: 'Turn love into a growing gift.',
         subtitle:
-            'Create a goal, invite family members to contribute, and track every SIP that moves you closer to it.',
-        illustration: 'shared-goals',
+            "Invite family and friends to contribute towards your child's future.",
+        illustration: 'family-gift',
+        accent: 'coral',
     },
     {
-        eyebrow: 'Grow together',
-        title: "See everyone's progress, celebrate the wins",
+        title: 'Save more than money.',
         subtitle:
-            "One dashboard for the whole family's portfolios, with milestones and memories saved along the way.",
-        illustration: 'family-portfolio',
+            "Preserve photos, videos and messages alongside your child's financial journey.",
+        illustration: 'memory-timeline',
+        accent: 'gold',
     },
 ];

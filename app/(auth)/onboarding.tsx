@@ -3,10 +3,12 @@ import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { OnboardingFlow } from '@/components/onboarding/onboarding-flow';
+import { useFinhiteTheme } from '@/hooks/use-finhite-theme';
 import storage from '@/utils/storage';
 import authConstants from '@/constants/auth';
 
 export default function Onboarding() {
+    const theme = useFinhiteTheme();
     const markSeen = () => storage.setItem(authConstants.ONBOARDING_SEEN, true);
 
     const handleSkip = async () => {
@@ -25,7 +27,7 @@ export default function Onboarding() {
     };
 
     return (
-        <SafeAreaView style={{ flex: 1, backgroundColor: '#f3f4f6' }} edges={['top', 'bottom']}>
+        <SafeAreaView style={{ flex: 1, backgroundColor: theme.bg }} edges={['top', 'bottom']}>
             <View style={{ flex: 1 }}>
                 <OnboardingFlow
                     onSkip={handleSkip}

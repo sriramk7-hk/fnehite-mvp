@@ -1,65 +1,47 @@
 import React from 'react';
-import { View } from 'react-native';
-import Animated, {
-    useAnimatedStyle,
-    interpolate,
-    interpolateColor,
-    Extrapolation,
-    type SharedValue,
-} from 'react-native-reanimated';
+import { StyleSheet, View } from 'react-native';
+import { useFinhiteTheme } from '@/hooks/use-finhite-theme';
 
 type Props = {
     count: number;
-    scrollX: SharedValue<number>;
-    slideWidth: number;
+    activeIndex: number;
+    accentColor: string;
 };
 
-type DotProps = {
-    index: number;
-    scrollX: SharedValue<number>;
-    slideWidth: number;
-};
-
-function Dot({ index, scrollX, slideWidth }: DotProps) {
-    const style = useAnimatedStyle(() => {
-        const input = [
-            (index - 1) * slideWidth,
-            index * slideWidth,
-            (index + 1) * slideWidth,
-        ];
-        const width = interpolate(scrollX.value, input, [8, 24, 8], Extrapolation.CLAMP);
-        const backgroundColor = interpolateColor(scrollX.value, input, [
-            '#d1d5db',
-            '#06b6d4',
-            '#d1d5db',
-        ]);
-        return { width, backgroundColor };
-    });
+export function OnboardingDots({ count, activeIndex, accentColor }: Props) {
+    const theme = useFinhiteTheme();
 
     return (
-        <Animated.View
-            style={[
-                { height: 8, borderRadius: 4, marginHorizontal: 4 },
-                style,
-            ]}
-        />
-    );
-}
-
-export function OnboardingDots({ count, scrollX, slideWidth }: Props) {
-    return (
-        <View
-            style={{
-                flexDirection: 'row',
-                justifyContent: 'center',
-                alignItems: 'center',
-            }}
-        >
-            {Array.from({ length: count }).map((_, i) => (
-                <Dot key={i} index={i} scrollX={scrollX} slideWidth={slideWidth} />
-            ))}
+        <View style={styles.row}>
+            {Array.from({ length: count }).map((_, i) => {
+                const isActive = i === activeIndex;
+                return (
+                    <View
+                        key={i}
+                        style={[
+                            styles.dot,
+                            isActive
+                                ? { width: 22, backgroundColor: accentColor }
+                                : { width: 6, backgroundColor: theme.line },
+                        ]}
+                    />
+                );
+            })}
         </View>
     );
 }
+
+const styles = StyleSheet.create({
+    row: {
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        gap: 6,
+    },
+    dot: {
+        height: 6,
+        borderRadius: 99,
+    },
+});
 
 export default OnboardingDots;

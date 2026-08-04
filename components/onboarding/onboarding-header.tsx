@@ -1,37 +1,38 @@
 import React from 'react';
-import { View, TouchableOpacity } from 'react-native';
-import { Text } from '@/components/ui/text';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useFinhiteTheme } from '@/hooks/use-finhite-theme';
 
 type Props = {
     onSkip: () => void;
 };
 
 export function OnboardingHeader({ onSkip }: Props) {
+    const theme = useFinhiteTheme();
+
     return (
-        <View
-            style={{
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                paddingHorizontal: 4,
-                paddingVertical: 12,
-            }}
-        >
-            <Text
-                style={{
-                    fontSize: 14,
-                    fontWeight: '800',
-                    letterSpacing: 1.6,
-                    color: '#111827',
-                }}
-            >
-                FINHITE
-            </Text>
+        <View style={styles.container}>
             <TouchableOpacity onPress={onSkip} hitSlop={12} activeOpacity={0.7}>
-                <Text style={{ fontSize: 14, color: '#6b7280' }}>Skip</Text>
+                <Text style={[styles.skip, { color: theme.muted }]}>Skip</Text>
             </TouchableOpacity>
         </View>
     );
 }
+
+const styles = StyleSheet.create({
+    container: {
+        flexDirection: 'row',
+        justifyContent: 'flex-end',
+        alignItems: 'center',
+        paddingHorizontal: 20,
+        paddingTop: 20,
+        paddingBottom: 4,
+    },
+    skip: {
+        fontSize: 13,
+        fontWeight: '600',
+        paddingHorizontal: 8,
+        paddingVertical: 6,
+    },
+});
 
 export default OnboardingHeader;

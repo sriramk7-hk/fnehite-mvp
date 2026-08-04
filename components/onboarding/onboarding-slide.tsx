@@ -1,54 +1,67 @@
 import React from 'react';
-import { View } from 'react-native';
-import { SectionEyebrow } from '@/components/auth/registration/section-eyebrow';
-import { StepIntro } from '@/components/auth/registration/step-intro';
+import { StyleSheet, Text, View } from 'react-native';
+import { useFinhiteTheme } from '@/hooks/use-finhite-theme';
+import type { OnboardingAccent } from '@/data/onboarding';
 
 type Props = {
     illustration: React.ReactNode;
-    eyebrow: string;
     title: string;
     subtitle: string;
+    accent: OnboardingAccent;
     width: number;
 };
 
-export function OnboardingSlide({
-    illustration,
-    eyebrow,
-    title,
-    subtitle,
-    width,
-}: Props) {
+const SOFT_KEY: Record<OnboardingAccent, 'primarySoft' | 'coralSoft' | 'goldSoft'> = {
+    primary: 'primarySoft',
+    coral: 'coralSoft',
+    gold: 'goldSoft',
+};
+
+export function OnboardingSlide({ illustration, title, subtitle, accent, width }: Props) {
+    const theme = useFinhiteTheme();
+    const softBg = theme[SOFT_KEY[accent]];
+
     return (
-        <View
-            style={{
-                width,
-                paddingHorizontal: 20,
-                gap: 24,
-            }}
-        >
-            <View
-                style={{
-                    backgroundColor: '#ffffff',
-                    borderRadius: 20,
-                    padding: 24,
-                    minHeight: 180,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    shadowColor: '#000',
-                    shadowOffset: { width: 0, height: 4 },
-                    shadowOpacity: 0.05,
-                    shadowRadius: 12,
-                    elevation: 2,
-                }}
-            >
+        <View style={[styles.container, { width }]}>
+            <View style={[styles.illustrationBox, { backgroundColor: softBg }]}>
                 {illustration}
             </View>
-            <View style={{ gap: 10 }}>
-                <SectionEyebrow>{eyebrow}</SectionEyebrow>
-                <StepIntro title={title} subtitle={subtitle} />
+            <View style={styles.textBlock}>
+                <Text style={[styles.title, { color: theme.ink }]}>{title}</Text>
+                <Text style={[styles.subtitle, { color: theme.muted }]}>{subtitle}</Text>
             </View>
         </View>
     );
 }
+
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+        paddingHorizontal: 20,
+        justifyContent: 'center',
+        gap: 30,
+    },
+    illustrationBox: {
+        height: 280,
+        borderRadius: 28,
+        overflow: 'hidden',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    textBlock: {
+        gap: 0,
+    },
+    title: {
+        fontSize: 27,
+        fontWeight: '800',
+        letterSpacing: -0.7,
+        lineHeight: 32,
+    },
+    subtitle: {
+        marginTop: 10,
+        fontSize: 14,
+        lineHeight: 22,
+    },
+});
 
 export default OnboardingSlide;

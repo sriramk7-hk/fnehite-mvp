@@ -1,22 +1,30 @@
 import React, { useRef, useState } from 'react';
-import { View, useWindowDimensions, type NativeSyntheticEvent, type NativeScrollEvent } from 'react-native';
-import Animated, {
-    useSharedValue,
-    useAnimatedScrollHandler,
-} from 'react-native-reanimated';
-import { ONBOARDING_SLIDES, type OnboardingIllustrationKey } from '@/data/onboarding';
+import {
+    FlatList,
+    View,
+    useWindowDimensions,
+    type NativeSyntheticEvent,
+    type NativeScrollEvent,
+} from 'react-native';
+import {
+    ONBOARDING_SLIDES,
+    type OnboardingAccent,
+    type OnboardingIllustrationKey,
+    type OnboardingSlide as OnboardingSlideData,
+} from '@/data/onboarding';
 import { OnboardingHeader } from './onboarding-header';
 import { OnboardingSlide } from './onboarding-slide';
 import { OnboardingDots } from './onboarding-dots';
 import { OnboardingFooter } from './onboarding-footer';
-import { FamilyAvatarsIllustration } from './illustrations/family-avatars';
-import { SharedGoalsIllustration } from './illustrations/shared-goals';
-import { FamilyPortfolioIllustration } from './illustrations/family-portfolio';
+import { FuturePathIllustration } from './illustrations/future-path';
+import { FamilyGiftIllustration } from './illustrations/family-gift';
+import { MemoryTimelineIllustration } from './illustrations/memory-timeline';
+import { useFinhiteTheme } from '@/hooks/use-finhite-theme';
 
 const ILLUSTRATIONS: Record<OnboardingIllustrationKey, React.ComponentType> = {
-    'family-avatars': FamilyAvatarsIllustration,
-    'shared-goals': SharedGoalsIllustration,
-    'family-portfolio': FamilyPortfolioIllustration,
+    'future-path': FuturePathIllustration,
+    'family-gift': FamilyGiftIllustration,
+    'memory-timeline': MemoryTimelineIllustration,
 };
 
 type Props = {
@@ -27,13 +35,9 @@ type Props = {
 
 export function OnboardingFlow({ onSkip, onCreateAccount, onLogin }: Props) {
     const { width } = useWindowDimensions();
-    const listRef = useRef<Animated.FlatList<(typeof ONBOARDING_SLIDES)[number]>>(null);
-    const scrollX = useSharedValue(0);
+    const listRef = useRef<FlatList<OnboardingSlideData>>(null);
     const [page, setPage] = useState(0);
-
-    const onScroll = useAnimatedScrollHandler((event) => {
-        scrollX.value = event.contentOffset.x;
-    });
+    const theme = useFinhiteTheme();
 
     const onMomentumScrollEnd = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
         const next = Math.round(event.nativeEvent.contentOffset.x / width);
@@ -47,21 +51,21 @@ export function OnboardingFlow({ onSkip, onCreateAccount, onLogin }: Props) {
     };
 
     const isLast = page === ONBOARDING_SLIDES.length - 1;
+    const currentAccent: OnboardingAccent = ONBOARDING_SLIDES[page].accent;
+    const accentColor = theme[currentAccent];
 
     return (
-        <View style={{ flex: 1, paddingHorizontal: 16 }}>
+        <View style={{ flex: 1 }}>
             <OnboardingHeader onSkip={onSkip} />
 
-            <View style={{ flex: 1, marginHorizontal: -16 }}>
-                <Animated.FlatList
+            <View style={{ flex: 1 }}>
+                <FlatList
                     ref={listRef}
                     data={ONBOARDING_SLIDES}
                     horizontal
                     pagingEnabled
                     showsHorizontalScrollIndicator={false}
                     keyExtractor={(item) => item.illustration}
-                    onScroll={onScroll}
-                    scrollEventThrottle={16}
                     onMomentumScrollEnd={onMomentumScrollEnd}
                     renderItem={({ item }) => {
                         const Illustration = ILLUSTRATIONS[item.illustration];
@@ -69,20 +73,20 @@ export function OnboardingFlow({ onSkip, onCreateAccount, onLogin }: Props) {
                             <OnboardingSlide
                                 width={width}
                                 illustration={<Illustration />}
-                                eyebrow={item.eyebrow}
                                 title={item.title}
                                 subtitle={item.subtitle}
+                                accent={item.accent}
                             />
                         );
                     }}
                 />
             </View>
 
-            <View style={{ gap: 20, paddingBottom: 12 }}>
+            <View style={{ gap: 22, paddingBottom: 40 }}>
                 <OnboardingDots
                     count={ONBOARDING_SLIDES.length}
-                    scrollX={scrollX}
-                    slideWidth={width}
+                    activeIndex={page}
+                    accentColor={accentColor}
                 />
                 <OnboardingFooter
                     isLast={isLast}
