@@ -1,5 +1,5 @@
 import React from 'react';
-import { ImageBackground, ScrollView, StyleSheet, Pressable } from 'react-native';
+import { ScrollView, StyleSheet, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
 import { VStack } from '@/components/ui/vstack';
 import { HStack } from '@/components/ui/hstack';
@@ -7,7 +7,7 @@ import { Text } from '@/components/ui/text';
 import { Button, ButtonText } from '@/components/ui/button';
 import { ScreenLayout } from '@/components/ui/screen-layout';
 import { ThemedText } from '@/components/themed-text';
-import { GRADIENT_BACKGROUND_2 } from '@/constants/images';
+import { FINHITE_LIGHT } from '@/constants/theme';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useCartStore } from '@/stores/cart-store';
 import { useMembersStore } from '@/stores/membersStore';
@@ -41,13 +41,12 @@ export default function CartIndex() {
     const isEmpty = items.length === 0;
 
     return (
-        <ImageBackground source={GRADIENT_BACKGROUND_2} className="flex-1" resizeMode="cover">
-            <ScreenLayout className="pb-24">
-                <VStack space="lg">
-                    <HStack className="justify-between items-center">
-                        <Pressable onPress={() => router.back()} hitSlop={12}>
-                            <MaterialCommunityIcons name="arrow-left" size={22} color="#0f172a" />
-                        </Pressable>
+        <ScreenLayout className="pb-24">
+            <VStack space="lg">
+                <HStack className="justify-between items-center">
+                    <Pressable onPress={() => router.back()} hitSlop={12}>
+                        <MaterialCommunityIcons name="arrow-left" size={22} color={FINHITE_LIGHT.ink} />
+                    </Pressable>
                         <ThemedText type="subtitle">Cart</ThemedText>
                         {!isEmpty ? (
                             <Pressable onPress={clear} hitSlop={12}>
@@ -99,15 +98,14 @@ export default function CartIndex() {
                             </Button>
                         </VStack>
                     )}
-                </VStack>
-            </ScreenLayout>
-        </ImageBackground>
+            </VStack>
+        </ScreenLayout>
     );
 }
 
 const styles = StyleSheet.create({
     clearLink: {
-        color: '#ef4444',
+        color: FINHITE_LIGHT.danger,
         fontSize: 14,
         fontWeight: '600'
     },
@@ -116,8 +114,8 @@ const styles = StyleSheet.create({
         paddingHorizontal: 10,
         paddingVertical: 4,
         borderRadius: 999,
-        backgroundColor: '#e0e7ff',
-        color: '#4338ca',
+        backgroundColor: FINHITE_LIGHT.primarySoft,
+        color: FINHITE_LIGHT.primary,
         fontSize: 12,
         fontWeight: '700'
     },
@@ -126,8 +124,8 @@ const styles = StyleSheet.create({
         paddingHorizontal: 10,
         paddingVertical: 4,
         borderRadius: 999,
-        backgroundColor: '#ecfeff',
-        color: '#0e7490',
+        backgroundColor: FINHITE_LIGHT.coralSoft,
+        color: FINHITE_LIGHT.coral,
         fontSize: 12,
         fontWeight: '700'
     },
@@ -137,12 +135,12 @@ const styles = StyleSheet.create({
     },
     totalLabel: {
         fontSize: 14,
-        color: '#475569'
+        color: FINHITE_LIGHT.ink2
     },
     totalValue: {
         fontSize: 18,
         fontWeight: '700',
-        color: '#0f172a'
+        color: FINHITE_LIGHT.ink
     },
     cta: {
         borderRadius: 32,

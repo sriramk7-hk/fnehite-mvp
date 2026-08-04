@@ -1,13 +1,13 @@
 import { StyleSheet, Text, type TextProps } from 'react-native';
 
 import { useThemeColor } from '@/hooks/use-theme-color';
-import { THEME_COLORS } from '@/constants/theme';
+import { useFinhiteTheme } from '@/hooks/use-finhite-theme';
 
 export type ThemedTextProps = TextProps & {
   lightColor?: string;
   darkColor?: string;
-  themed?: boolean,
-  className?: string,
+  themed?: boolean;
+  className?: string;
   type?: 'default' | 'title' | 'defaultSemiBold' | 'subtitle' | 'link' | 'small' | 'subtitleThin';
 };
 
@@ -20,7 +20,10 @@ export function ThemedText({
   type = 'default',
   ...rest
 }: ThemedTextProps) {
-  let color = themed ? THEME_COLORS["500"] : useThemeColor({ light: lightColor, dark: darkColor }, 'text');
+  const theme = useFinhiteTheme();
+  const themedColor = themed ? theme.primary : undefined;
+  const defaultColor = useThemeColor({ light: lightColor, dark: darkColor }, 'text');
+  const color = themedColor ?? defaultColor;
 
   return (
     <Text
@@ -32,7 +35,7 @@ export function ThemedText({
         type === 'defaultSemiBold' ? styles.defaultSemiBold : undefined,
         type === 'subtitle' ? styles.subtitle : undefined,
         type === 'subtitleThin' ? styles.subtitleThin : undefined,
-        type === 'link' ? styles.link : undefined,
+        type === 'link' ? [styles.link, { color: theme.primary }] : undefined,
         type === 'small' ? styles.small : undefined,
         style,
       ]}
@@ -70,6 +73,5 @@ const styles = StyleSheet.create({
   link: {
     lineHeight: 30,
     fontSize: 16,
-    color: '#0a7ea4',
   },
 });

@@ -3,7 +3,7 @@ import { StyleSheet, type TextInputProps } from 'react-native';
 
 import { Input, InputField } from '@/components/ui/input';
 import { useThemeColor } from '@/hooks/use-theme-color';
-import { THEME_COLORS, borderColor } from '@/constants/theme';
+import { useFinhiteTheme } from '@/hooks/use-finhite-theme';
 
 export type ThemedInputSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl';
 
@@ -16,7 +16,6 @@ export type ThemedInputProps = TextInputProps & {
   variant?: 'outline' | 'underlined' | 'rounded';
 };
 
-// map our size scale to the UI Input's supported size for the root wrapper
 const ROOT_SIZE_MAP: Record<ThemedInputSize, 'sm' | 'md' | 'lg' | 'xl'> = {
   xs: 'sm',
   sm: 'md',
@@ -48,10 +47,10 @@ export function ThemedInput({
   ...rest
 }: ThemedInputProps) {
   const [focused, setFocused] = useState(false);
+  const theme = useFinhiteTheme();
 
-  const color = themed
-    ? THEME_COLORS['500']
-    : useThemeColor({ light: lightColor, dark: darkColor }, 'text');
+  const defaultColor = useThemeColor({ light: lightColor, dark: darkColor }, 'text');
+  const color = themed ? theme.primary : defaultColor;
 
   const handleFocus = (e: any) => {
     setFocused(true);
@@ -65,9 +64,7 @@ export function ThemedInput({
 
   const rootSize = ROOT_SIZE_MAP[size] || 'md';
 
-  // when focused we set a borderColor on the root Input to the theme color
-  // cast style to any to avoid TextStyle/ViewStyle typing conflicts when callers pass text styles
-  const rootStyle = [{ borderColor: focused ? color : borderColor }, style as any];
+  const rootStyle = [{ borderColor: focused ? color : theme.line }, style as any];
 
   const fieldClass = FIELD_CLASS_MAP[size] || FIELD_CLASS_MAP.md;
 
@@ -77,12 +74,12 @@ export function ThemedInput({
         {...(rest as any)}
         onFocus={handleFocus}
         onBlur={handleBlur}
-        className={`${fieldClass} dark:text-white`}
-        placeholderTextColor={(rest as any).placeholderTextColor ?? '#9CA3AF'}
+        className={fieldClass}
+        placeholderTextColor={(rest as any).placeholderTextColor ?? theme.muted}
+        style={{ color: theme.ink }}
       />
     </Input>
   );
 }
 
 const styles = StyleSheet.create({});
-

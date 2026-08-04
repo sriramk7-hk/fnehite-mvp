@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { TextInput, View, type TextInputProps } from 'react-native';
 import { Text } from '@/components/ui/text';
-import { THEME_COLORS } from '@/constants/theme';
+import { useFinhiteTheme } from '@/hooks/use-finhite-theme';
 
 type Props = Omit<TextInputProps, 'onChange'> & {
     label: string;
@@ -26,13 +26,14 @@ export function FloatingLabelInput({
     style,
     ...rest
 }: Props) {
+    const theme = useFinhiteTheme();
     const [focused, setFocused] = useState(false);
 
     const borderColor = error
-        ? '#ef4444'
+        ? theme.danger
         : focused
-            ? THEME_COLORS[500]
-            : '#e5e7eb';
+            ? theme.primary
+            : theme.line;
 
     return (
         <View className={containerClassName} style={{ gap: 4 }}>
@@ -43,7 +44,7 @@ export function FloatingLabelInput({
                     borderRadius: 12,
                     paddingHorizontal: 14,
                     paddingVertical: 10,
-                    backgroundColor: '#ffffff',
+                    backgroundColor: theme.surface,
                     flexDirection: 'row',
                     alignItems: 'center',
                     gap: 8,
@@ -52,8 +53,8 @@ export function FloatingLabelInput({
                 {leftSlot}
                 <View style={{ flex: 1 }}>
                     <Text
-                        className="text-[10px] font-semibold text-gray-400"
-                        style={{ letterSpacing: 1, textTransform: 'uppercase' }}
+                        className="text-[10px] font-semibold"
+                        style={{ letterSpacing: 1, textTransform: 'uppercase', color: theme.muted }}
                     >
                         {label}
                     </Text>
@@ -69,11 +70,11 @@ export function FloatingLabelInput({
                             setFocused(false);
                             onBlur?.(e);
                         }}
-                        placeholderTextColor="#cbd5e1"
+                        placeholderTextColor={theme.muted}
                         style={[
                             {
                                 fontSize: 16,
-                                color: '#111827',
+                                color: theme.ink,
                                 paddingVertical: 2,
                                 paddingHorizontal: 0,
                             },
@@ -83,7 +84,7 @@ export function FloatingLabelInput({
                 </View>
                 {rightSlot}
             </View>
-            {error ? <Text className="text-xs text-red-500 ml-1">{error}</Text> : null}
+            {error ? <Text className="text-xs ml-1" style={{ color: theme.danger }}>{error}</Text> : null}
         </View>
     );
 }

@@ -1,12 +1,12 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
-import { THEME_COLORS } from '@/constants/theme';
+import { useFinhiteTheme } from '@/hooks/use-finhite-theme';
 
 interface CircularProgressProps {
-  percent: number; // 0-100
+  percent: number;
   text?: string;
-  size: number; // diameter in px
+  size: number;
   strokeWidth?: number;
   color?: string;
   bgColor?: string;
@@ -19,11 +19,16 @@ export function CircularProgress({
   text = "Complete",
   size,
   strokeWidth = 6,
-  color = THEME_COLORS[500],
-  bgColor = THEME_COLORS[50],
-  textColor = '#1e293b',
-  noText = false
+  color,
+  bgColor,
+  textColor,
+  noText = false,
 }: CircularProgressProps) {
+  const theme = useFinhiteTheme();
+  const strokeColor = color ?? theme.primary;
+  const trackColor = bgColor ?? theme.primarySoft;
+  const labelColor = textColor ?? theme.ink;
+
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
   const progress = Math.max(0, Math.min(100, percent));
@@ -36,7 +41,7 @@ export function CircularProgress({
           cx={size / 2}
           cy={size / 2}
           r={radius}
-          stroke={bgColor}
+          stroke={trackColor}
           strokeWidth={strokeWidth}
           fill="none"
         />
@@ -44,7 +49,7 @@ export function CircularProgress({
           cx={size / 2}
           cy={size / 2}
           r={radius}
-          stroke={color}
+          stroke={strokeColor}
           strokeWidth={strokeWidth}
           fill="none"
           strokeDasharray={`${circumference},${circumference}`}
@@ -55,8 +60,8 @@ export function CircularProgress({
         />
       </Svg>
       <View style={[StyleSheet.absoluteFillObject, { justifyContent: "center", alignItems: "center", padding: 16 }]}>
-        <Text style={{ color: textColor, fontWeight: 'bold', fontSize: size * 0.22, textAlign: 'center' }}>{percent}%</Text>
-        {!noText && <Text style={{ color: textColor, fontSize: size * 0.12, textAlign: 'center' }}>{text}</Text>}
+        <Text style={{ color: labelColor, fontWeight: 'bold', fontSize: size * 0.22, textAlign: 'center' }}>{percent}%</Text>
+        {!noText && <Text style={{ color: labelColor, fontSize: size * 0.12, textAlign: 'center' }}>{text}</Text>}
       </View>
     </View>
   );

@@ -1,10 +1,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Text } from '@/components/ui/text';
 import { Button, ButtonText, ButtonSpinner } from '@/components/ui/button';
-import { THEME_COLORS } from '@/constants/theme';
-
-const CART_TEXT_COLOR = '#0891b2';
+import { useFinhiteTheme } from '@/hooks/use-finhite-theme';
 
 type Props = {
 	onAddToCart: () => void;
@@ -23,25 +20,27 @@ export function PaymentEntryFooter({
 	isCartPending,
 	isProceedPending,
 }: Props) {
+	const theme = useFinhiteTheme();
+
 	return (
 		<View style={styles.row}>
 			<Button
 				variant="solid"
 				onPress={onAddToCart}
 				isDisabled={disabled || isCartPending}
-				style={styles.cartBtn}
+				style={[styles.btn, { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: theme.primary }]}
 			>
-				{isCartPending && <ButtonSpinner color={CART_TEXT_COLOR} />}
-				<ButtonText style={styles.cartText}>Add to cart</ButtonText>
+				{isCartPending && <ButtonSpinner color={theme.primary} />}
+				<ButtonText style={{ color: theme.primary, fontWeight: '700' }}>Add to cart</ButtonText>
 			</Button>
 			<Button
 				variant="solid"
 				onPress={onProceed}
 				isDisabled={disabled || isProceedPending}
-				style={styles.proceedBtn}
+				style={[styles.btn, { backgroundColor: theme.primary }]}
 			>
-				{isProceedPending && <ButtonSpinner color="#fff" />}
-				<ButtonText style={styles.proceedText}>{proceedLabel}</ButtonText>
+				{isProceedPending && <ButtonSpinner color={theme.onPrimary} />}
+				<ButtonText style={{ color: theme.onPrimary, fontWeight: '700' }}>{proceedLabel}</ButtonText>
 			</Button>
 		</View>
 	);
@@ -53,24 +52,9 @@ const styles = StyleSheet.create({
 		gap: 10,
 		paddingTop: 10,
 	} as any,
-	cartBtn: {
+	btn: {
 		flex: 1,
 		height: 52,
 		borderRadius: 12,
-		backgroundColor: '#cffafe',
-	},
-	cartText: {
-		color: CART_TEXT_COLOR,
-		fontWeight: '700',
-	},
-	proceedBtn: {
-		flex: 1,
-		height: 52,
-		borderRadius: 12,
-		backgroundColor: THEME_COLORS[500],
-	},
-	proceedText: {
-		color: '#ffffff',
-		fontWeight: '700',
 	},
 });

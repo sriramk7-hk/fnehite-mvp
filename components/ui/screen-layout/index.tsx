@@ -5,6 +5,7 @@ import React, { useEffect, useCallback, useRef } from 'react';
 import { useFocusEffect } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BlurHeaderBackground } from "@/components/ui/blur-header-background";
+import { useFinhiteTheme } from "@/hooks/use-finhite-theme";
 
 export const ScreenLayout = ({
   children,
@@ -32,6 +33,7 @@ export const ScreenLayout = ({
   const { setIsScrolled } = useScrollStore();
   const scrollRef = useRef<ScrollView>(null);
   const insets = useSafeAreaInsets();
+  const theme = useFinhiteTheme();
 
   // We place our custom fixed header directly below the thin device notch
   const headerHeight = insets.top + 5;
@@ -89,9 +91,11 @@ export const ScreenLayout = ({
     );
   };
 
+  const rootBg = sideAlone ? undefined : { backgroundColor: theme.bg };
+
   if (!scrollable) {
     return (
-      <View className="flex-1">
+      <View className="flex-1" style={rootBg}>
         {content}
         {renderFixedHeader()}
         {!sideAlone && <BlurHeaderBackground />}
@@ -100,7 +104,7 @@ export const ScreenLayout = ({
   }
 
   return (
-    <View className="flex-1">
+    <View className="flex-1" style={rootBg}>
       <ScrollView
         ref={scrollRef}
         className="flex-1"

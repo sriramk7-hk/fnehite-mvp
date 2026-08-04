@@ -1,11 +1,9 @@
 import React from 'react';
-import { ImageBackground } from 'react-native';
 import { router } from 'expo-router';
 import { useMutation } from '@tanstack/react-query';
 
 import { ScreenLayout } from '@/components/ui/screen-layout';
 import SuccessModal from '@/components/ui/success-modal';
-import { GRADIENT_BACKGROUND_1 } from '@/constants/images';
 import { addMember } from '@/api/member';
 import { useMessage } from '@/context/MessageContext';
 
@@ -39,20 +37,18 @@ export default function AddMemberScreen() {
   };
 
   return (
-    <ImageBackground source={GRADIENT_BACKGROUND_1} className="flex-1" resizeMode="cover">
-      <ScreenLayout className="pb-24">
-        <AddMemberFlow onSubmit={handleSubmit} submitting={mutation.isPending} />
+    <ScreenLayout className="pb-24">
+      <AddMemberFlow onSubmit={handleSubmit} submitting={mutation.isPending} />
 
-        <SuccessModal
-          visible={modalVisible}
-          loading={mutation.isPending}
-          message={modalMessage}
-          onDismiss={() => {
-            setModalVisible(false);
-            if (lastWasSuccess) router.back();
-          }}
-        />
-      </ScreenLayout>
-    </ImageBackground>
+      <SuccessModal
+        visible={modalVisible}
+        loading={mutation.isPending}
+        message={modalMessage}
+        onDismiss={() => {
+          setModalVisible(false);
+          if (lastWasSuccess) router.back();
+        }}
+      />
+    </ScreenLayout>
   );
 }

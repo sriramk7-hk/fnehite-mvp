@@ -2,22 +2,22 @@ import React from 'react';
 import { StyleSheet, Platform } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { useScrollStore } from '@/stores/scroll-store';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useThemeMode } from '@/context/ThemeContext';
+import { useFinhiteTheme } from '@/hooks/use-finhite-theme';
 import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export const BlurHeaderBackground = () => {
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === 'dark';
+  const { resolved } = useThemeMode();
+  const theme = useFinhiteTheme();
+  const isDark = resolved === 'dark';
   const { isScrolled } = useScrollStore();
   const insets = useSafeAreaInsets();
 
   const animatedStyle = useAnimatedStyle(() => {
     return {
       opacity: withTiming(isScrolled ? 1 : 0, { duration: 150 }),
-      transform: [
-        { scaleY: withTiming(isScrolled ? 1 : 0.5, { duration: 150 }) }
-      ],
+      transform: [{ scaleY: withTiming(isScrolled ? 1 : 0.5, { duration: 150 }) }],
     };
   });
 
@@ -27,11 +27,12 @@ export const BlurHeaderBackground = () => {
       style={[
         styles.container,
         {
-          height: insets.top, // Dynamic height replacing strict 40
-          backgroundColor: isDark ? 'rgba(0,0,0,0.8)' : 'rgba(255,255,255,0.8)',
-          borderBottomColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)',
+          height: insets.top,
+          backgroundColor: isDark ? 'rgba(21,18,38,0.8)' : 'rgba(250,246,239,0.8)',
+          borderBottomColor: theme.line,
+          shadowColor: theme.ink,
         },
-        animatedStyle
+        animatedStyle,
       ]}
     >
       <BlurView
@@ -50,7 +51,6 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ImageBackground, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useMutation } from '@tanstack/react-query';
 
@@ -13,8 +13,7 @@ import { addBankAccount } from '@/api/investors';
 import { useMessage } from '@/context/MessageContext';
 import { useMembersStore } from '@/stores/membersStore';
 import { useVerify } from '@/hooks/useVerify';
-import { GRADIENT_BACKGROUND_1 } from '@/constants/images';
-import { THEME_COLORS } from '@/constants/theme';
+import { FINHITE_LIGHT, WHITE } from '@/constants/theme';
 import { BankAccountFields, BankAccountFieldsValue, isBankAccountFieldsValid } from '@/components/bank-accounts/bank-account-fields';
 
 export default function LinkBankAccountScreen() {
@@ -89,48 +88,46 @@ export default function LinkBankAccountScreen() {
   const busy = addMutation.isPending || verifyMutation.isPending;
 
   return (
-    <ImageBackground source={GRADIENT_BACKGROUND_1} className="flex-1" resizeMode="cover">
-      <ScreenLayout className="pb-24">
-        <VStack space="lg">
-          <BackHeader title="" />
+    <ScreenLayout className="pb-24">
+      <VStack space="lg">
+        <BackHeader title="" />
 
-          <VStack space="xs" className="items-center">
-            <Heading size="xl" style={styles.title}>Link a Bank Account</Heading>
-            <Text style={styles.subtitle}>We'll fetch and verify your bank in seconds.</Text>
-          </VStack>
-
-          <BankAccountFields
-            value={bank}
-            onChange={(patch) => setBank((prev) => ({ ...prev, ...patch }))}
-            defaultHolderName={currentMember?.name}
-          />
-
-          {bank.bankName ? (
-            <Button onPress={onAdd} isDisabled={busy} className="mt-4 rounded-2xl h-14" style={styles.submit}>
-              {busy && <ButtonSpinner color="#fff" />}
-              <ButtonText className="text-white font-bold text-lg">
-                {verifyMutation.isPending ? 'Verifying…' : addMutation.isPending ? 'Adding…' : 'Add Bank Account'}
-              </ButtonText>
-            </Button>
-          ) : null}
+        <VStack space="xs" className="items-center">
+          <Heading size="xl" style={styles.title}>Link a Bank Account</Heading>
+          <Text style={styles.subtitle}>We'll fetch and verify your bank in seconds.</Text>
         </VStack>
-      </ScreenLayout>
-    </ImageBackground>
+
+        <BankAccountFields
+          value={bank}
+          onChange={(patch) => setBank((prev) => ({ ...prev, ...patch }))}
+          defaultHolderName={currentMember?.name}
+        />
+
+        {bank.bankName ? (
+          <Button onPress={onAdd} isDisabled={busy} className="mt-4 rounded-2xl h-14" style={styles.submit}>
+            {busy && <ButtonSpinner color={WHITE} />}
+            <ButtonText style={{ color: WHITE, fontWeight: '700', fontSize: 18 }}>
+              {verifyMutation.isPending ? 'Verifying…' : addMutation.isPending ? 'Adding…' : 'Add Bank Account'}
+            </ButtonText>
+          </Button>
+        ) : null}
+      </VStack>
+    </ScreenLayout>
   );
 }
 
 const styles = StyleSheet.create({
   title: {
-    color: THEME_COLORS[500],
+    color: FINHITE_LIGHT.primary,
     fontWeight: '800',
     textAlign: 'center',
   },
   subtitle: {
-    color: '#475569',
+    color: FINHITE_LIGHT.ink2,
     fontSize: 13,
     textAlign: 'center',
   },
   submit: {
-    backgroundColor: '#0f172a',
+    backgroundColor: FINHITE_LIGHT.primary,
   },
 });

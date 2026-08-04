@@ -1,18 +1,26 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Modal, View, StyleSheet, Animated, Text as RNText } from 'react-native';
 import { Entypo } from '@expo/vector-icons';
-import { ACCENT_COLORS } from '@/constants/theme';
-import { Spinner } from "@/components/ui/spinner"
+import { useFinhiteTheme } from '@/hooks/use-finhite-theme';
+import { WHITE, FINHITE_LIGHT } from '@/constants/theme';
+import { Spinner } from "@/components/ui/spinner";
 
 type SuccessModalProps = {
   visible: boolean;
-  durationSeconds?: number; // how long to show before auto-dismiss; if omitted, stays until onDismiss called
+  durationSeconds?: number;
   message?: string;
   onDismiss?: () => void;
   loading?: boolean;
 };
 
-export default function SuccessModal({ visible, durationSeconds = 2, message = 'Success', onDismiss, loading = false }: SuccessModalProps) {
+export default function SuccessModal({
+  visible,
+  durationSeconds = 2,
+  message = 'Success',
+  onDismiss,
+  loading = false,
+}: SuccessModalProps) {
+  const theme = useFinhiteTheme();
   const scale = useRef(new Animated.Value(0.6)).current;
   const opacity = useRef(new Animated.Value(0)).current;
   const [internalVisible, setInternalVisible] = useState(visible);
@@ -21,18 +29,15 @@ export default function SuccessModal({ visible, durationSeconds = 2, message = '
     let timer: ReturnType<typeof setTimeout> | undefined;
     if (visible) {
       setInternalVisible(true);
-      // animate in with a pop
       Animated.parallel([
         Animated.timing(opacity, { toValue: 1, duration: 220, useNativeDriver: true }),
         Animated.spring(scale, { toValue: 1.12, friction: 6, useNativeDriver: true }),
       ]).start(() => {
-        // small settle back
         Animated.spring(scale, { toValue: 1, friction: 8, useNativeDriver: true }).start();
       });
 
       if (!loading && durationSeconds && durationSeconds > 0) {
         timer = setTimeout(() => {
-          // animate out
           Animated.parallel([
             Animated.timing(opacity, { toValue: 0, duration: 180, useNativeDriver: true }),
             Animated.timing(scale, { toValue: 0.9, duration: 180, useNativeDriver: true }),
@@ -43,7 +48,6 @@ export default function SuccessModal({ visible, durationSeconds = 2, message = '
         }, durationSeconds * 1000);
       }
     } else {
-      // hide immediately
       Animated.parallel([
         Animated.timing(opacity, { toValue: 0, duration: 120, useNativeDriver: true }),
         Animated.timing(scale, { toValue: 0.9, duration: 120, useNativeDriver: true }),
@@ -59,12 +63,12 @@ export default function SuccessModal({ visible, durationSeconds = 2, message = '
 
   return (
     <Modal transparent visible={internalVisible} animationType="none" presentationStyle="overFullScreen" statusBarTranslucent>
-      <View style={styles.overlay} pointerEvents="auto">
-        <Animated.View style={[styles.container, { opacity: opacity }]}>
-          <Animated.View style={[styles.badge, { transform: [{ scale }] }]}>
-            {loading ? <Spinner size="large" color="white" /> : <Entypo name="check" size={42} color="white" />}
+      <View style={[styles.overlay, { backgroundColor: theme.scrim }]} pointerEvents="auto">
+        <Animated.View style={[styles.container, { opacity }]}>
+          <Animated.View style={[styles.badge, { backgroundColor: theme.green }, { transform: [{ scale }] }]}>
+            {loading ? <Spinner size="large" color={WHITE} /> : <Entypo name="check" size={42} color={WHITE} />}
           </Animated.View>
-          <RNText style={styles.message}>{message}</RNText>
+          <RNText style={[styles.message, { color: WHITE }]}>{message}</RNText>
         </Animated.View>
       </View>
     </Modal>
@@ -74,7 +78,6 @@ export default function SuccessModal({ visible, durationSeconds = 2, message = '
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.45)',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -86,18 +89,16 @@ const styles = StyleSheet.create({
     width: 120,
     height: 120,
     borderRadius: 60,
-    backgroundColor: ACCENT_COLORS.finhite_green,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 16,
-    shadowColor: '#000',
+    shadowColor: FINHITE_LIGHT.ink,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.2,
     shadowRadius: 12,
     elevation: 8,
   },
   message: {
-    color: 'white',
     fontSize: 18,
     fontWeight: '600',
     textAlign: 'center',

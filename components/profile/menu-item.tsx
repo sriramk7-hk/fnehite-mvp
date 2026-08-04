@@ -4,19 +4,19 @@ import { Text } from "@/components/ui/text";
 import { Pressable } from "@/components/ui/pressable";
 import { Spinner } from "@/components/ui/spinner";
 import type { MenuItemType } from "@/data/profile-menu";
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useFinhiteTheme } from "@/hooks/use-finhite-theme";
 import { MaterialIcons } from "@expo/vector-icons";
 import { ChevronRightIcon, Icon } from "../ui/icon";
 
 type MenuItemProps = MenuItemType;
 
-export const MenuItem = ({ icon, label, onPress }: MenuItemProps) => {
+export const MenuItem = ({ icon, label, onPress, right }: MenuItemProps) => {
   const [isLoading, setIsLoading] = useState(false);
-  const colorScheme = useColorScheme();
-  const iconColor = Colors[colorScheme ?? 'light'].text;
+  const theme = useFinhiteTheme();
+  const iconColor = theme.ink;
 
   const handlePress = async () => {
+    if (right) return;
     setIsLoading(true);
     try {
       await onPress();
@@ -27,25 +27,27 @@ export const MenuItem = ({ icon, label, onPress }: MenuItemProps) => {
     }
   };
 
+  const content = (
+    <HStack space="md" className="flex-1 items-center">
+      <MaterialIcons name={icon} size={28} color={iconColor} />
+      <Text className="flex-1" style={{ color: theme.ink }}>{label}</Text>
+      {isLoading ? (
+        <Spinner animating={true} size="small" />
+      ) : right ? (
+        right
+      ) : (
+        <Icon as={ChevronRightIcon} size="2xl" color={iconColor} />
+      )}
+    </HStack>
+  );
+
+  if (right) {
+    return <HStack className="py-3 px-4">{content}</HStack>;
+  }
+
   return (
-    <Pressable onPress={handlePress} disabled={isLoading} className="py-3 px-4 active:bg-gray-100 dark:active:bg-gray-700">
-      <HStack space="md" className="flex-1 justify-center">
-        <MaterialIcons 
-          name={icon} 
-          size={28}
-          color={iconColor}
-        />
-        <Text className="flex-1">{label}</Text>
-        {isLoading ? (
-          <Spinner animating={true} size="small" />
-        ) : (
-          <Icon
-            as={ChevronRightIcon} 
-            size="2xl" 
-            color={iconColor}
-          />
-        )}
-      </HStack>
+    <Pressable onPress={handlePress} disabled={isLoading} className="py-3 px-4">
+      {content}
     </Pressable>
   );
 };

@@ -1,8 +1,9 @@
 import React from 'react';
 import { View, StyleSheet, ViewStyle } from 'react-native';
+import { useFinhiteTheme } from '@/hooks/use-finhite-theme';
 
 interface ProgressBarProps {
-  percent: number; // 0-100
+  percent: number;
   width?: number | 'fluid';
   height?: number;
   backgroundColor?: string;
@@ -14,14 +15,22 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
   percent,
   width = 120,
   height = 7,
-  backgroundColor = '#e0f2fe',
-  fillColor = '#4ade80',
-  style
+  backgroundColor,
+  fillColor,
+  style,
 }) => {
+  const theme = useFinhiteTheme();
+  const bg = backgroundColor ?? theme.surface2;
+  const fill = fillColor ?? theme.primary;
   const widthStyle: ViewStyle = width === 'fluid' ? { alignSelf: 'stretch' } : { width };
   return (
-    <View style={[styles.bg, widthStyle, { height, backgroundColor }, style]}>
-      <View style={[styles.fill, { width: `${Math.min(100, Math.max(0, percent))}%`, height, backgroundColor: fillColor }]} />
+    <View style={[styles.bg, widthStyle, { height, backgroundColor: bg }, style]}>
+      <View
+        style={[
+          styles.fill,
+          { width: `${Math.min(100, Math.max(0, percent))}%`, height, backgroundColor: fill },
+        ]}
+      />
     </View>
   );
 };

@@ -1,7 +1,7 @@
 import React from 'react';
-import { StyleSheet, Pressable } from 'react-native';
-import { Text } from 'react-native';
+import { StyleSheet, Pressable, Text } from 'react-native';
 import { HStack } from '@/components/ui/hstack';
+import { useFinhiteTheme } from '@/hooks/use-finhite-theme';
 
 type SectionHeaderProps = {
   title: string;
@@ -10,19 +10,20 @@ type SectionHeaderProps = {
   onAction?: () => void;
 };
 
-/**
- * Reusable section header row with an optional action button.
- * Used in memory timeline, goals, and other list-style screens.
- */
 export function SectionHeader({ title, actionLabel, actionIcon = '+', onAction }: SectionHeaderProps) {
+  const theme = useFinhiteTheme();
+
   return (
     <HStack style={styles.headerRow}>
-      <Text style={styles.header}>{title}</Text>
+      <Text style={[styles.header, { color: theme.ink }]}>{title}</Text>
       {actionLabel && onAction && (
-        <Pressable style={styles.actionBtn} onPress={onAction}>
+        <Pressable
+          style={[styles.actionBtn, { backgroundColor: theme.primarySoft, borderColor: theme.line }]}
+          onPress={onAction}
+        >
           <HStack space="sm" style={styles.actionBtnInner}>
-            <Text style={styles.actionBtnIcon}>{actionIcon}</Text>
-            <Text style={styles.actionBtnText}>{actionLabel}</Text>
+            <Text style={[styles.actionBtnIcon, { color: theme.primary }]}>{actionIcon}</Text>
+            <Text style={[styles.actionBtnText, { color: theme.primary }]}>{actionLabel}</Text>
           </HStack>
         </Pressable>
       )}
@@ -39,15 +40,12 @@ const styles = StyleSheet.create({
   header: {
     fontWeight: 'bold',
     fontSize: 17,
-    color: '#0f172a',
   },
   actionBtn: {
-    backgroundColor: '#eff6ff',
     borderRadius: 20,
     paddingVertical: 8,
     paddingHorizontal: 14,
     borderWidth: 1,
-    borderColor: '#bfdbfe',
   },
   actionBtnInner: {
     flexDirection: 'row',
@@ -56,11 +54,9 @@ const styles = StyleSheet.create({
   actionBtnIcon: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#1d4ed8',
   },
   actionBtnText: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#1d4ed8',
   },
 });

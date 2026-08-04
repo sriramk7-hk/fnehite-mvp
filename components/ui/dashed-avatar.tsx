@@ -2,7 +2,8 @@ import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { Image } from 'expo-image';
 import { Text } from '@/components/ui/text';
-import { THEME_COLORS } from '@/constants/theme';
+import { useFinhiteTheme } from '@/hooks/use-finhite-theme';
+import { WHITE } from '@/constants/theme';
 
 type Props = {
   name?: string;
@@ -20,6 +21,7 @@ function getInitials(name?: string) {
 }
 
 export function DashedAvatar({ name, imageUrl, size = 96, dashed = true }: Props) {
+  const theme = useFinhiteTheme();
   const inner = size - 12;
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
@@ -31,7 +33,7 @@ export function DashedAvatar({ name, imageUrl, size = 96, dashed = true }: Props
               width: size,
               height: size,
               borderRadius: size / 2,
-              borderColor: THEME_COLORS[300],
+              borderColor: theme.primary,
             },
           ]}
         />
@@ -41,7 +43,7 @@ export function DashedAvatar({ name, imageUrl, size = 96, dashed = true }: Props
           width: inner,
           height: inner,
           borderRadius: inner / 2,
-          backgroundColor: THEME_COLORS[500],
+          backgroundColor: theme.primary,
           alignItems: 'center',
           justifyContent: 'center',
           overflow: 'hidden',
@@ -50,7 +52,7 @@ export function DashedAvatar({ name, imageUrl, size = 96, dashed = true }: Props
         {imageUrl ? (
           <Image source={{ uri: imageUrl }} style={{ width: inner, height: inner }} contentFit="cover" />
         ) : (
-          <Text style={{ color: '#fff', fontSize: inner * 0.36, fontWeight: '700' }}>
+          <Text style={{ color: WHITE, fontSize: inner * 0.36, fontWeight: '700' }}>
             {getInitials(name)}
           </Text>
         )}

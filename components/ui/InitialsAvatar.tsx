@@ -1,7 +1,8 @@
 import React from 'react';
-import { View, StyleSheet, Platform } from 'react-native'; // Import Platform
+import { View, StyleSheet, Platform } from 'react-native';
 import { Text } from './text';
-import { THEME_COLORS, WHITE } from '@/constants/theme';
+import { FINHITE_LIGHT, WHITE } from '@/constants/theme';
+import { useFinhiteTheme } from '@/hooks/use-finhite-theme';
 
 interface InitialAvatarProps {
   name: string;
@@ -12,18 +13,17 @@ interface InitialAvatarProps {
   defaultColor?: boolean;
 }
 
+// Palette of accent colors from the Finhite theme for auto-assigned avatars.
 const AVATAR_COLORS: string[] = [
-  '#007AFF', // Blue
-  '#34C759', // Green
-  '#FF9500', // Orange
-  '#FF3B30', // Red
-  '#5856D6', // Indigo
-  '#AF52DE', // Purple
-  '#5AD2F5', // Cyan
-  '#FF2D55', // Dark Pink
+  FINHITE_LIGHT.primary,
+  FINHITE_LIGHT.coral,
+  FINHITE_LIGHT.gold,
+  FINHITE_LIGHT.green,
+  FINHITE_LIGHT.primaryDeep,
+  FINHITE_LIGHT.danger,
 ];
+
 const DEFAULT_SIZE = 48;
-const TEXT_COLOR = '#FFFFFF';
 
 const hashName = (name: string): number => {
   let hash = 0;
@@ -43,14 +43,20 @@ const getInitials = (name: string): string => {
     const lastInitial = parts[parts.length - 1].charAt(0);
     return `${firstInitial}${lastInitial}`.toUpperCase();
   }
-
   return firstInitial.toUpperCase();
 };
 
-export const InitialAvatar: React.FC<InitialAvatarProps> = ({ name, size = DEFAULT_SIZE, textStyle = {}, style = {}, defaultColor = false}) => {
+export const InitialAvatar: React.FC<InitialAvatarProps> = ({
+  name,
+  size = DEFAULT_SIZE,
+  textStyle = {},
+  style = {},
+  defaultColor = false,
+}) => {
+  const theme = useFinhiteTheme();
   const initials = getInitials(name);
-  
-  let backgroundColor = WHITE
+
+  let backgroundColor: string = WHITE;
   if (!defaultColor) {
     const nameHash = hashName(name);
     const colorIndex = nameHash % AVATAR_COLORS.length;
@@ -63,11 +69,11 @@ export const InitialAvatar: React.FC<InitialAvatarProps> = ({ name, size = DEFAU
     borderRadius: size / 2,
     backgroundColor: backgroundColor,
   };
-  
+
   const initialsTextStyle = {
     fontSize: size * 0.48,
-    color: defaultColor ? THEME_COLORS["500"] : TEXT_COLOR,
-    lineHeight: size * 0.48, 
+    color: defaultColor ? theme.primary : WHITE,
+    lineHeight: size * 0.48,
   };
 
   return (
@@ -79,16 +85,14 @@ export const InitialAvatar: React.FC<InitialAvatarProps> = ({ name, size = DEFAU
   );
 };
 
-
 const styles = StyleSheet.create({
   avatarContainer: {
     justifyContent: 'center',
     alignItems: 'center',
     overflow: 'hidden',
-    
     ...Platform.select({
       ios: {
-        shadowColor: '#000',
+        shadowColor: FINHITE_LIGHT.ink,
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.2,
         shadowRadius: 3,
@@ -101,6 +105,6 @@ const styles = StyleSheet.create({
   initialsText: {
     fontWeight: 'bold',
     textAlign: 'center',
-    textAlignVertical: 'center', 
+    textAlignVertical: 'center',
   },
 });

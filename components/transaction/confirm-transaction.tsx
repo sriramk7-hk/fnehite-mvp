@@ -6,8 +6,7 @@ import { VStack } from "@/components/ui/vstack";
 import { HStack } from "@/components/ui/hstack";
 import { ThemedText } from "@/components/themed-text";
 import { Text } from "@/components/ui/text";
-import { THEME_COLORS } from "@/constants/theme";
-import BackgroundGradient from '@/components/ui/background-gradient';
+import { FINHITE_LIGHT } from "@/constants/theme";
 import SwipeToConfirm from '@/components/ui/swipe-to-confirm';
 import SuccessModal from '@/components/ui/success-modal';
 import { Entypo } from '@expo/vector-icons';
@@ -298,15 +297,15 @@ export function ConfirmTransaction({ onConfirm }: ConfirmTransactionProps) {
               variant="outline"
               size="sm"
               onPress={() => setShowLinkModal(true)}
-              className="border-blue-200"
+              style={{ borderColor: FINHITE_LIGHT.line }}
             >
               <HStack space="xs" className="items-center">
                 <MaterialCommunityIcons
                   name={selectedGoal ? "pencil" : "link-variant"}
                   size={16}
-                  color="#2563eb"
+                  color={FINHITE_LIGHT.primary}
                 />
-                <ButtonText className="text-blue-600 font-bold">
+                <ButtonText style={{ color: FINHITE_LIGHT.primary, fontWeight: '700' }}>
                   {selectedGoal ? "Change" : "Add to Goal"}
                 </ButtonText>
               </HStack>
@@ -343,7 +342,7 @@ const styles = StyleSheet.create({
   },
   itemMeta: {
     fontSize: 12,
-    color: '#666',
+    color: FINHITE_LIGHT.muted,
     marginTop: 4,
   },
   itemAmount: {
@@ -353,67 +352,37 @@ const styles = StyleSheet.create({
   },
   divider: {
     height: 1,
-    backgroundColor: '#EEE',
+    backgroundColor: FINHITE_LIGHT.line,
     marginVertical: 10,
     borderRadius: 1,
   },
   summaryLabel: {
     fontSize: 14,
-    color: '#444'
+    color: FINHITE_LIGHT.ink2,
   },
   summaryValue: {
     fontSize: 14,
-    color: '#444'
+    color: FINHITE_LIGHT.ink2,
   },
   note: {
     fontSize: 12,
-    color: '#777',
+    color: FINHITE_LIGHT.muted,
     marginTop: 8,
-  },
-  swipeContainer: {
-    marginTop: 12,
-  },
-  swipeTrack: {
-    height: 72,
-    borderRadius: 999,
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  swipeText: {
-    position: 'absolute',
-    alignSelf: 'center',
-    color: '#4b5563',
-    fontWeight: '600',
-  },
-  thumb: {
-    position: 'absolute',
-    left: 4,
-    width: 58,
-    height: 58,
-    borderRadius: 999,
-    backgroundColor: THEME_COLORS[500],
-    justifyContent: 'center',
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 4,
-    elevation: 3,
   },
   linkSurface: {
     padding: 16,
     borderWidth: 1,
-    borderColor: '#dbeafe',
-    backgroundColor: '#eff6ff',
+    borderColor: FINHITE_LIGHT.line,
+    backgroundColor: FINHITE_LIGHT.primarySoft,
     borderRadius: 16,
   },
   linkTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#1e3a8a',
+    color: FINHITE_LIGHT.ink,
   },
   linkSub: {
     fontSize: 13,
-    color: '#1e40af',
+    color: FINHITE_LIGHT.ink2,
   }
 });

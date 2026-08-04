@@ -4,14 +4,15 @@ import { VStack } from "@/components/ui/vstack";
 import { HStack } from "@/components/ui/hstack";
 import { Pressable } from "@/components/ui/pressable";
 import { InitialAvatar } from "../ui/InitialsAvatar";
-import { LinearGradient } from 'expo-linear-gradient';
 import { View, StyleSheet } from 'react-native';
-import constants from "@/constants/constants"
+import constants from "@/constants/constants";
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { getR2PublicUrl } from "@/utils/upload";
 import { formatWithCommas } from "@/utils/util";
 import { useCartStore } from "@/stores/cart-store";
 import { CART_COPY } from "@/constants/cart";
+import { useFinhiteTheme } from "@/hooks/use-finhite-theme";
+import { WHITE } from "@/constants/theme";
 
 interface MemberTileProps {
   id: string;
@@ -27,13 +28,6 @@ interface MemberTileProps {
   onAddInvestmentPress?: () => void;
 }
 
-const CARD_GRADIENTS: [string, string][] = [
-  ['#4A78B8', '#2A4A78'], // navy
-  ['#3FBFB8', '#1E7A76'], // teal
-  ['#7A6BC4', '#463A80'], // purple
-  ['#4FA398', '#2A6862'], // forest teal
-];
-
 export const MemberTile = ({
   id,
   name,
@@ -44,19 +38,17 @@ export const MemberTile = ({
   index = 0,
   onPress,
 }: MemberTileProps) => {
+  const theme = useFinhiteTheme();
   const positive = change >= 0;
-  const changeColor = positive ? '#7BE0A8' : '#FF8B8B';
+  const changeColor = positive ? theme.greenSoft : theme.dangerSoft;
   const cartCount = useCartStore((s) => (s.investorId === id ? s.items.length : 0));
-  const gradient = CARD_GRADIENTS[index % CARD_GRADIENTS.length];
+
+  const CARD_COLORS = [theme.primary, theme.coral, theme.gold, theme.green];
+  const backgroundColor = CARD_COLORS[index % CARD_COLORS.length];
 
   return (
     <Pressable onPress={onPress} className="flex-1">
-      <LinearGradient
-        colors={gradient}
-        start={[0, 0]}
-        end={[1, 1]}
-        style={styles.card}
-      >
+      <View style={[styles.card, { backgroundColor }]}>
         <VStack space="md">
           <HStack className="justify-between items-center">
             {profileImage ? (
@@ -70,18 +62,18 @@ export const MemberTile = ({
               <InitialAvatar size={38} name={name || ""} />
             )}
             {!isMember && (
-              <View style={styles.headPill}>
-                <Text style={styles.headPillText}>HEAD</Text>
+              <View style={[styles.headPill, { borderColor: 'rgba(255,255,255,0.5)' }]}>
+                <Text style={[styles.headPillText, { color: WHITE }]}>HEAD</Text>
               </View>
             )}
           </HStack>
 
           <VStack space="xs">
-            <Text style={styles.nameText} numberOfLines={1}>{name}</Text>
+            <Text style={[styles.nameText, { color: WHITE }]} numberOfLines={1}>{name}</Text>
             {cartCount > 0 && (
               <HStack space="xs" style={styles.cartChip}>
-                <MaterialCommunityIcons name="cart" size={11} color="#c7d2fe" />
-                <Text style={styles.cartChipText}>
+                <MaterialCommunityIcons name="cart" size={11} color={WHITE} />
+                <Text style={[styles.cartChipText, { color: WHITE }]}>
                   {cartCount} {CART_COPY.MEMBER_CART_CHIP}
                 </Text>
               </HStack>
@@ -89,7 +81,7 @@ export const MemberTile = ({
           </VStack>
 
           <VStack space="xs">
-            <Text style={styles.amountText}>
+            <Text style={[styles.amountText, { color: WHITE }]}>
               {constants.CURRENCY_SYMBOL}{formatWithCommas(investedAmount)}
             </Text>
             <HStack space="xs" className="items-center">
@@ -104,11 +96,14 @@ export const MemberTile = ({
             </HStack>
           </VStack>
 
-          <Pressable onPress={onPress} style={styles.viewButton}>
-            <Text style={styles.viewButtonText}>View ›</Text>
+          <Pressable
+            onPress={onPress}
+            style={[styles.viewButton, { backgroundColor: 'rgba(0,0,0,0.2)' }]}
+          >
+            <Text style={[styles.viewButtonText, { color: WHITE }]}>View ›</Text>
           </Pressable>
         </VStack>
-      </LinearGradient>
+      </View>
     </Pressable>
   );
 };
@@ -124,21 +119,17 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: 'rgba(123, 224, 168, 0.5)',
   },
   headPillText: {
-    color: '#7BE0A8',
     fontSize: 10,
     fontWeight: '700',
     letterSpacing: 0.5,
   },
   nameText: {
-    color: '#ffffff',
     fontSize: 15,
     fontWeight: '700',
   },
   amountText: {
-    color: '#ffffff',
     fontSize: 20,
     fontWeight: '700',
   },
@@ -148,13 +139,11 @@ const styles = StyleSheet.create({
   },
   viewButton: {
     marginTop: 4,
-    backgroundColor: 'rgba(0, 0, 0, 0.25)',
     paddingVertical: 10,
     borderRadius: 8,
     alignItems: 'center',
   },
   viewButtonText: {
-    color: '#ffffff',
     fontSize: 13,
     fontWeight: '600',
   },
@@ -163,11 +152,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 999,
-    backgroundColor: 'rgba(255,255,255,0.12)',
+    backgroundColor: 'rgba(255,255,255,0.15)',
     alignItems: 'center',
   },
   cartChipText: {
-    color: '#c7d2fe',
     fontSize: 10,
     fontWeight: '700',
   },

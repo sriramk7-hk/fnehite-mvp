@@ -1,4 +1,4 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
+import { DarkTheme, DefaultTheme, ThemeProvider as NavigationThemeProvider } from '@react-navigation/native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
@@ -6,29 +6,32 @@ import { AuthProvider } from '@/context/AuthContext';
 import { MessageProvider } from '@/context/MessageContext';
 import { NetworkProvider } from '@/context/NetworkContext';
 import { PinProvider } from '@/context/PinContext';
+import { ThemeProvider as FinhiteThemeProvider, useThemeMode } from '@/context/ThemeContext';
 import { PinGate } from '@/components/pin/pin-gate';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 const queryClient = new QueryClient();
 
-import { useColorScheme } from '@/hooks/use-color-scheme';
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import '@/global.css';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BlurHeaderBackground } from '@/components/ui/blur-header-background';
-import { Platform } from 'react-native';
 
 export const unstable_settings = {
   anchor: '(tabs)',
 };
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
-  const insets = useSafeAreaInsets();
+  return (
+    <FinhiteThemeProvider>
+      <ThemedShell />
+    </FinhiteThemeProvider>
+  );
+}
+
+function ThemedShell() {
+  const { resolved } = useThemeMode();
 
   return (
-
-    <GluestackUIProvider mode="light">
-      <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+    <GluestackUIProvider mode={resolved}>
+      <NavigationThemeProvider value={resolved === 'dark' ? DarkTheme : DefaultTheme}>
         <QueryClientProvider client={queryClient}>
           <NetworkProvider>
             <MessageProvider>
@@ -63,9 +66,8 @@ export default function RootLayout() {
             </MessageProvider>
           </NetworkProvider>
         </QueryClientProvider>
-        <StatusBar style="auto" />
-      </ThemeProvider>
+        <StatusBar style={resolved === 'dark' ? 'light' : 'dark'} />
+      </NavigationThemeProvider>
     </GluestackUIProvider>
-
   );
 }

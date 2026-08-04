@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, StyleSheet, Platform, type ViewStyle } from 'react-native';
+import { useFinhiteTheme } from '@/hooks/use-finhite-theme';
 
 interface ElevatedWrapperProps {
   children: React.ReactNode;
@@ -9,39 +10,37 @@ interface ElevatedWrapperProps {
   style?: ViewStyle;
 }
 
-
 const ElevatedWrapper: React.FC<ElevatedWrapperProps> = ({
   children,
   elevation = 5,
   shadowSpread = 1,
-  shadowColor = '#000000',
+  shadowColor,
   style,
 }) => {
-  
-  const defaultBackgroundColor = '#FFFFFF';
+  const theme = useFinhiteTheme();
+  const resolvedShadowColor = shadowColor ?? theme.ink;
 
   const shadowStyles: ViewStyle = Platform.select({
     ios: {
-      shadowColor: shadowColor,
+      shadowColor: resolvedShadowColor,
       shadowOffset: { width: 0, height: elevation * 0.5 },
-      shadowOpacity: 0.1 * elevation, 
-      shadowRadius: elevation * shadowSpread * 0.7, 
+      shadowOpacity: 0.1 * elevation,
+      shadowRadius: elevation * shadowSpread * 0.7,
     },
     android: {
       elevation: elevation,
     },
     default: {},
-  });
+  })!;
 
   return (
-    <View style={[styles.container, { backgroundColor: defaultBackgroundColor }, shadowStyles, style]}>
+    <View style={[styles.container, { backgroundColor: theme.surface }, shadowStyles, style]}>
       {children}
     </View>
   );
 };
 
 export default ElevatedWrapper;
-
 
 const styles = StyleSheet.create({
   container: {

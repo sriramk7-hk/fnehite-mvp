@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ImageBackground, StyleSheet, Pressable, ScrollView } from 'react-native';
+import { StyleSheet, Pressable, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useMutation } from '@tanstack/react-query';
 import { VStack } from '@/components/ui/vstack';
@@ -8,7 +8,7 @@ import { Text } from '@/components/ui/text';
 import { Surface } from '@/components/ui/surface';
 import { ScreenLayout } from '@/components/ui/screen-layout';
 import { ThemedText } from '@/components/themed-text';
-import { GRADIENT_BACKGROUND_2 } from '@/constants/images';
+import { FINHITE_LIGHT } from '@/constants/theme';
 import SwipeToConfirm from '@/components/ui/swipe-to-confirm';
 import SuccessModal from '@/components/ui/success-modal';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -123,13 +123,12 @@ export default function CartCheckout() {
     };
 
     return (
-        <ImageBackground source={GRADIENT_BACKGROUND_2} className="flex-1" resizeMode="cover">
-            <ScreenLayout className="pb-24">
-                <VStack space="lg">
-                    <HStack className="justify-between items-center">
-                        <Pressable onPress={() => router.back()} hitSlop={12}>
-                            <MaterialCommunityIcons name="arrow-left" size={22} color="#0f172a" />
-                        </Pressable>
+        <ScreenLayout className="pb-24">
+            <VStack space="lg">
+                <HStack className="justify-between items-center">
+                    <Pressable onPress={() => router.back()} hitSlop={12}>
+                        <MaterialCommunityIcons name="arrow-left" size={22} color={FINHITE_LIGHT.ink} />
+                    </Pressable>
                         <ThemedText type="subtitle">Review & Confirm</ThemedText>
                         <VStack style={{ width: 22 }} />
                     </HStack>
@@ -179,9 +178,8 @@ export default function CartCheckout() {
                         message="Cart submitted"
                         onDismiss={() => setShowSuccess(false)}
                     />
-                </VStack>
-            </ScreenLayout>
-        </ImageBackground>
+            </VStack>
+        </ScreenLayout>
     );
 }
 
@@ -194,19 +192,19 @@ const styles = StyleSheet.create({
     },
     totalLabel: {
         fontSize: 14,
-        color: '#475569'
+        color: FINHITE_LIGHT.ink2
     },
     totalValue: {
         fontSize: 18,
         fontWeight: '700',
-        color: '#0f172a'
+        color: FINHITE_LIGHT.ink
     },
     memberChip: {
         paddingHorizontal: 10,
         paddingVertical: 4,
         borderRadius: 999,
-        backgroundColor: '#ecfeff',
-        color: '#0e7490',
+        backgroundColor: FINHITE_LIGHT.coralSoft,
+        color: FINHITE_LIGHT.coral,
         fontSize: 12,
         fontWeight: '700'
     }

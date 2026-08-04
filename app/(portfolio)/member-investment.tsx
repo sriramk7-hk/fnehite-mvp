@@ -1,9 +1,7 @@
 import { useEffect } from "react";
-import { ImageBackground } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import { VStack } from "@/components/ui/vstack";
 import { ScreenLayout } from "@/components/ui/screen-layout";
-import { GRADIENT_BACKGROUND_2 } from "@/constants/images";
 import MemberInfoBadgeContainer from "@/components/members/member-info-badge-container";
 import MemberWealthSummary from "@/components/members/member-wealth-summary";
 import { MemberPortfolioTabs } from "@/components/members/member-portfolio-tabs";
@@ -77,19 +75,17 @@ export default function MemberInvestmentPage() {
 	const transactions = useTransactionsStore((state: any) => state.transactionsList) || [];
 
 	return (
-		<ImageBackground source={GRADIENT_BACKGROUND_2} className="flex-1" resizeMode="cover">
-			<ScreenLayout className="flex-1" fixedHeader={<MemberInfoBadgeContainer />}>
-				<VStack space="xl">
-					<MemberWealthSummary />
-					<MemberPortfolioTabs
-						holdings={holdingsData?.holdings || []}
-						isHoldingsLoading={isHoldingsLoading}
-						pendingOrders={pendingOrdersData?.orders || []}
-						sipOrders={sipData?.sipOrders || []}
-						transactions={transactions}
-					/>
-				</VStack>
-			</ScreenLayout>
-		</ImageBackground>
+		<ScreenLayout className="flex-1" fixedHeader={<MemberInfoBadgeContainer />}>
+			<VStack space="xl">
+				<MemberWealthSummary />
+				<MemberPortfolioTabs
+					holdings={holdingsData?.holdings || []}
+					isHoldingsLoading={isHoldingsLoading}
+					pendingOrders={pendingOrdersData?.orders || []}
+					sipOrders={sipData?.sipOrders || []}
+					transactions={transactions}
+				/>
+			</VStack>
+		</ScreenLayout>
 	);
 }

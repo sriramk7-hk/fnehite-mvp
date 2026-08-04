@@ -1,5 +1,5 @@
 import { useMemo, useState, useCallback } from "react";
-import { ActivityIndicator, ImageBackground, Pressable, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { VStack } from "@/components/ui/vstack";
 import { HStack } from "@/components/ui/hstack";
@@ -7,7 +7,6 @@ import { Text } from "@/components/ui/text";
 import { ScreenLayout } from "@/components/ui/screen-layout";
 import { ThemedText } from "@/components/themed-text";
 import { NoData } from "@/components/ui/no-data";
-import { GRADIENT_BACKGROUND_2 } from "@/constants/images";
 import {
 	GroupedTransactionList,
 	type TransactionRow,
@@ -18,7 +17,7 @@ import { usePendingOrdersStore } from "@/stores/funds-store";
 import { usePaginatedList } from "@/hooks/usePaginatedList";
 import { TRANSACTION_STATUS } from "@/constants/transaction";
 import constants from "@/constants/constants";
-import { ACCENT_COLORS } from "@/constants/theme";
+import { FINHITE_LIGHT, WHITE } from "@/constants/theme";
 
 type TabKey = "all" | TransactionStatus;
 
@@ -86,56 +85,54 @@ export default function TransactionsList() {
 	);
 
 	return (
-		<ImageBackground source={GRADIENT_BACKGROUND_2} className="flex-1" resizeMode="cover">
-			<ScreenLayout className="pb-24" onEndReached={loadMore}>
-				<VStack space="lg">
-					<ThemedText type="title" themed>
-						Transactions
-					</ThemedText>
+		<ScreenLayout className="pb-24" onEndReached={loadMore}>
+			<VStack space="lg">
+				<ThemedText type="title" themed>
+					Transactions
+				</ThemedText>
 
-					<HStack style={styles.tabRow} space="sm">
-						{TABS.map((t) => {
-							const isActive = active === t.key;
-							const count = counts[t.key as string] ?? 0;
-							return (
-								<Pressable
-									key={t.key}
-									onPress={() => setActive(t.key)}
+				<HStack style={styles.tabRow} space="sm">
+					{TABS.map((t) => {
+						const isActive = active === t.key;
+						const count = counts[t.key as string] ?? 0;
+						return (
+							<Pressable
+								key={t.key}
+								onPress={() => setActive(t.key)}
+								style={[
+									styles.tab,
+									isActive ? { backgroundColor: FINHITE_LIGHT.primary } : undefined,
+								]}
+							>
+								<Text
 									style={[
-										styles.tab,
-										isActive ? { backgroundColor: ACCENT_COLORS.finhite_blue } : undefined,
+										styles.tabLabel,
+										{ color: isActive ? WHITE : FINHITE_LIGHT.ink },
 									]}
 								>
-									<Text
-										style={[
-											styles.tabLabel,
-											isActive ? { color: "#fff" } : { color: "#0f172a" },
-										]}
-									>
-										{t.label} {count}
-									</Text>
-								</Pressable>
-							);
-						})}
-					</HStack>
+									{t.label} {count}
+								</Text>
+							</Pressable>
+						);
+					})}
+				</HStack>
 
-					{visible.length === 0 ? (
-						<NoData message="No transactions yet." />
-					) : (
-						<View>
-							<GroupedTransactionList
-								items={visible}
-								onRetryFailed={handleRetryFailed}
-								canRetryFailed={canRetryFailed}
-							/>
-							{hasMore ? (
-								<ActivityIndicator color={ACCENT_COLORS.finhite_blue} style={{ paddingVertical: 12 }} />
-							) : null}
-						</View>
-					)}
-				</VStack>
-			</ScreenLayout>
-		</ImageBackground>
+				{visible.length === 0 ? (
+					<NoData message="No transactions yet." />
+				) : (
+					<View>
+						<GroupedTransactionList
+							items={visible}
+							onRetryFailed={handleRetryFailed}
+							canRetryFailed={canRetryFailed}
+						/>
+						{hasMore ? (
+							<ActivityIndicator color={FINHITE_LIGHT.primary} style={{ paddingVertical: 12 }} />
+						) : null}
+					</View>
+				)}
+			</VStack>
+		</ScreenLayout>
 	);
 }
 
@@ -148,9 +145,9 @@ const styles = StyleSheet.create({
 		paddingHorizontal: 12,
 		paddingVertical: 8,
 		borderRadius: 999,
-		backgroundColor: "#fff",
+		backgroundColor: FINHITE_LIGHT.surface,
 		borderWidth: 1,
-		borderColor: "#E2E8F0",
+		borderColor: FINHITE_LIGHT.line,
 	},
 	tabLabel: {
 		fontSize: 13,

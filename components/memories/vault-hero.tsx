@@ -1,17 +1,16 @@
 import React from 'react';
 import { View } from 'react-native';
-import { Surface } from "@/components/ui/surface";
+import { Box } from "@/components/ui/box";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 import { HStack } from "@/components/ui/hstack";
+import { useFinhiteTheme } from "@/hooks/use-finhite-theme";
+import { WHITE } from "@/constants/theme";
 
 interface VaultHeroProps {
   totalMilestones: number;
   description: string;
-  // Kept for API compatibility with callers that still pass profiles; not rendered.
   memberProfiles?: { id: string, name: string, profileImage?: string }[];
-  // When provided, renders the per-member breakdown row shown in the family
-  // memories screen (e.g. "5 SRIRAM · 1 ADHIN · 6 THIS YEAR").
   breakdown?: { name: string; count: number }[];
   thisYearCount?: number;
 }
@@ -22,6 +21,7 @@ export const TheVaultHeroCard = ({
   breakdown,
   thisYearCount,
 }: VaultHeroProps) => {
+  const theme = useFinhiteTheme();
 
   const breakdownParts: { count: number; label: string }[] = [];
   if (breakdown && breakdown.length > 0) {
@@ -32,31 +32,39 @@ export const TheVaultHeroCard = ({
   }
 
   return (
-    <Surface isGradient>
+    <Box
+      className="rounded-2xl overflow-hidden"
+      style={{ backgroundColor: theme.primary }}
+    >
       <VStack space="md" className="p-6">
-        <Text className="text-[#a0d2eb] text-[10px] font-bold uppercase tracking-widest mb-1">
+        <Text
+          className="text-[10px] font-bold uppercase tracking-widest mb-1"
+          style={{ color: theme.goldSoft }}
+        >
           Family Memories
         </Text>
 
         <HStack space="sm" className="items-baseline">
-          <Text className="text-white text-6xl font-bold font-heading -ml-1">
+          <Text className="text-6xl font-bold font-heading -ml-1" style={{ color: WHITE }}>
             {totalMilestones}
           </Text>
-          <Text className="text-white/80 text-sm font-medium">Milestones Captured</Text>
+          <Text className="text-sm font-medium" style={{ color: 'rgba(255,255,255,0.8)' }}>
+            Milestones Captured
+          </Text>
         </HStack>
 
-        <Text className="text-white/90 text-sm mt-2 leading-relaxed max-w-[95%]">
+        <Text className="text-sm mt-2 leading-relaxed max-w-[95%]" style={{ color: 'rgba(255,255,255,0.9)' }}>
           {description}
         </Text>
 
         {breakdownParts.length > 0 ? (
           <>
-            <View className="h-px bg-white/25 mt-3" />
+            <View style={{ height: 1, backgroundColor: 'rgba(255,255,255,0.25)', marginTop: 12 }} />
             <HStack space="lg" className="items-center mt-1">
               {breakdownParts.map((part, i) => (
                 <HStack key={`${part.label}-${i}`} space="xs" className="items-baseline">
-                  <Text className="text-white text-sm font-bold">{part.count}</Text>
-                  <Text className="text-[#a0d2eb] text-[11px] font-bold tracking-wider">
+                  <Text className="text-sm font-bold" style={{ color: WHITE }}>{part.count}</Text>
+                  <Text className="text-[11px] font-bold tracking-wider" style={{ color: theme.goldSoft }}>
                     {part.label}
                   </Text>
                 </HStack>
@@ -65,6 +73,6 @@ export const TheVaultHeroCard = ({
           </>
         ) : null}
       </VStack>
-    </Surface>
+    </Box>
   );
 };

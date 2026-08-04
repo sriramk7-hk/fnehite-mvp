@@ -19,10 +19,26 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        app: {
-          50: "#e0f7fa",
-          300: "#67e8f9",
-          500: "#06b6d4"
+        finhite: {
+          bg:          '#FAF6EF',
+          surface:     '#FFFFFF',
+          surface2:    '#F4EFE5',
+          ink:         '#231F3D',
+          ink2:        '#4A4663',
+          muted:       '#7A7591',
+          line:        '#EBE3D4',
+          primary:     '#40309B',
+          primaryDeep: '#2E2172',
+          primarySoft: '#EDE9FB',
+          onPrimary:   '#FFFFFF',
+          coral:       '#EF7A57',
+          coralSoft:   '#FCEAE2',
+          gold:        '#C89A3D',
+          goldSoft:    '#F7ECD3',
+          green:       '#1E9C6A',
+          greenSoft:   '#DFF3E8',
+          danger:      '#D64550',
+          dangerSoft:  '#FBE7E8',
         },
         primary: {
           0: 'rgb(var(--color-primary-0)/<alpha-value>)',

@@ -5,6 +5,8 @@ import * as ImagePicker from 'expo-image-picker';
 import { Camera, Image as ImageIcon, Video, X } from 'lucide-react-native';
 import { VStack } from '@/components/ui/vstack';
 import { HStack } from '@/components/ui/hstack';
+import { useFinhiteTheme } from '@/hooks/use-finhite-theme';
+import { WHITE } from '@/constants/theme';
 
 type MediaType = 'images' | 'videos' | 'livePhotos';
 
@@ -27,8 +29,9 @@ export function MediaPicker({
     quality = 0.8,
     title = "Upload Media",
     subtitle = "Images or Videos",
-    containerStyle
+    containerStyle,
 }: MediaPickerProps) {
+    const theme = useFinhiteTheme();
 
     const requestPermissions = async () => {
         const cameraStatus = await ImagePicker.requestCameraPermissionsAsync();
@@ -38,51 +41,33 @@ export function MediaPicker({
 
     const handleLibrary = async () => {
         try {
-
             const hasPermission = await requestPermissions();
             if (!hasPermission) {
                 Alert.alert("Permission Required", "Camera and gallery permissions are needed.");
                 return;
             }
-
-            const result = await ImagePicker.launchImageLibraryAsync({
-                mediaTypes,
-                allowsEditing,
-                quality,
-            });
-
-            console.log("RESULT", result)
-
+            const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes, allowsEditing, quality });
             if (!result.canceled && result.assets?.length > 0) {
                 onSelect(result.assets[0]);
             }
         } catch (err: any) {
-            console.log(err)
+            console.log(err);
         }
     };
 
     const handleCamera = async () => {
         try {
-
             const hasPermission = await requestPermissions();
             if (!hasPermission) {
                 Alert.alert("Permission Required", "Camera and gallery permissions are needed.");
                 return;
             }
-
-            const result = await ImagePicker.launchCameraAsync({
-                mediaTypes,
-                allowsEditing,
-                quality,
-            });
-
-            console.log("RESULT", result)
-
+            const result = await ImagePicker.launchCameraAsync({ mediaTypes, allowsEditing, quality });
             if (!result.canceled && result.assets?.length > 0) {
                 onSelect(result.assets[0]);
             }
         } catch (err: any) {
-            console.log(err)
+            console.log(err);
         }
     };
 
@@ -107,11 +92,11 @@ export function MediaPicker({
     return (
         <View style={[styles.container, containerStyle]}>
             {selectedAsset ? (
-                <View style={styles.selectedContainer}>
+                <View style={[styles.selectedContainer, { backgroundColor: theme.surface2, borderColor: theme.line }]}>
                     {isVideo ? (
                         <View style={styles.videoPlaceholder}>
-                            <Video size={48} color="#94a3b8" />
-                            <Text style={styles.videoText}>Video Selected</Text>
+                            <Video size={48} color={theme.muted} />
+                            <Text style={[styles.videoText, { color: theme.muted }]}>Video Selected</Text>
                         </View>
                     ) : (
                         <Image
@@ -120,23 +105,26 @@ export function MediaPicker({
                             contentFit="cover"
                         />
                     )}
-                    <Pressable style={styles.clearBtn} onPress={handleClear}>
-                        <X size={16} color="#fff" />
+                    <Pressable style={[styles.clearBtn, { backgroundColor: theme.scrim }]} onPress={handleClear}>
+                        <X size={16} color={WHITE} />
                     </Pressable>
                 </View>
             ) : (
-                <Pressable style={styles.pickerArea} onPress={promptOptions}>
+                <Pressable
+                    style={[styles.pickerArea, { borderColor: theme.line, backgroundColor: theme.surface2 }]}
+                    onPress={promptOptions}
+                >
                     <VStack style={styles.placeholderContent} space="sm">
                         <HStack space="md" style={styles.iconRow}>
-                            <View style={styles.iconWrap}>
-                                <Camera size={24} color="#1d4ed8" />
+                            <View style={[styles.iconWrap, { backgroundColor: theme.primarySoft }]}>
+                                <Camera size={24} color={theme.primary} />
                             </View>
-                            <View style={styles.iconWrap}>
-                                <ImageIcon size={24} color="#1d4ed8" />
+                            <View style={[styles.iconWrap, { backgroundColor: theme.primarySoft }]}>
+                                <ImageIcon size={24} color={theme.primary} />
                             </View>
                         </HStack>
-                        <Text style={styles.title}>{title}</Text>
-                        <Text style={styles.subtitle}>{subtitle}</Text>
+                        <Text style={[styles.title, { color: theme.ink }]}>{title}</Text>
+                        <Text style={[styles.subtitle, { color: theme.muted }]}>{subtitle}</Text>
                     </VStack>
                 </Pressable>
             )}
@@ -152,9 +140,7 @@ const styles = StyleSheet.create({
         borderRadius: 16,
         overflow: 'hidden',
         borderWidth: 1.5,
-        borderColor: '#e2e8f0',
         borderStyle: 'dashed',
-        backgroundColor: '#f8fafc',
     },
     placeholderContent: {
         alignItems: 'center',
@@ -168,25 +154,20 @@ const styles = StyleSheet.create({
         width: 48,
         height: 48,
         borderRadius: 24,
-        backgroundColor: '#dbeafe',
         alignItems: 'center',
         justifyContent: 'center',
     },
     title: {
         fontSize: 16,
         fontWeight: '700',
-        color: '#0f172a',
     },
     subtitle: {
         fontSize: 12,
-        color: '#94a3b8',
     },
     selectedContainer: {
         borderRadius: 16,
         overflow: 'hidden',
-        backgroundColor: '#f1f5f9',
         borderWidth: 1,
-        borderColor: '#e2e8f0',
         position: 'relative',
     },
     selectedImage: {
@@ -203,7 +184,6 @@ const styles = StyleSheet.create({
         marginTop: 12,
         fontSize: 14,
         fontWeight: '600',
-        color: '#64748b',
     },
     clearBtn: {
         position: 'absolute',
@@ -212,9 +192,8 @@ const styles = StyleSheet.create({
         width: 32,
         height: 32,
         borderRadius: 16,
-        backgroundColor: 'rgba(0,0,0,0.5)',
         alignItems: 'center',
         justifyContent: 'center',
         zIndex: 10,
-    }
+    },
 });

@@ -1,10 +1,9 @@
 import { useMemo } from 'react';
-import { ActivityIndicator, ImageBackground, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { VStack } from '@/components/ui/vstack';
 import { HStack } from '@/components/ui/hstack';
 import { Text } from '@/components/ui/text';
 import { ScreenLayout } from '@/components/ui/screen-layout';
-import { GRADIENT_BACKGROUND_2 } from '@/constants/images';
 import { ThemedText } from '@/components/themed-text';
 import { NoData } from '@/components/ui/no-data';
 import type { PendingOrder } from '@/components/order/order-card';
@@ -15,7 +14,7 @@ import {
 } from '@/components/order/pending-order-list-card';
 import { usePendingOrdersStore } from '@/stores/funds-store';
 import { usePaginatedList } from '@/hooks/usePaginatedList';
-import { ACCENT_COLORS } from '@/constants/theme';
+import { FINHITE_LIGHT } from '@/constants/theme';
 import constants from '@/constants/constants';
 import { formatWithCommas } from '@/utils/util';
 
@@ -60,76 +59,74 @@ export default function OrdersList() {
   const visibleProcessing = visible.filter((o) => !isNeedsConsent(o) && !isNeedsAction(o));
 
   return (
-    <ImageBackground source={GRADIENT_BACKGROUND_2} className="flex-1" resizeMode="cover">
-      <ScreenLayout className="flex-1" onEndReached={loadMore}>
-        <VStack space="lg">
-          <ThemedText type="title" themed>
-            Pending Orders
-          </ThemedText>
+    <ScreenLayout className="flex-1" onEndReached={loadMore}>
+      <VStack space="lg">
+        <ThemedText type="title" themed>
+          Pending Orders
+        </ThemedText>
 
-          {merged.length === 0 ? (
-            <NoData message="No pending orders." />
-          ) : (
-            <VStack space="lg">
-              {visibleNeedsConsent.length > 0 && (
-                <VStack space="sm">
-                  <SectionHeader
-                    dotColor="#3B82F6"
-                    label="Needs your OTP"
-                    count={needsConsent.length}
-                    total={sectionTotal(needsConsent)}
-                  />
-                  <VStack space="md">
-                    {visibleNeedsConsent.map((order) => (
-                      <PendingConsentCard key={order.id} order={order} />
-                    ))}
-                  </VStack>
-                </VStack>
-              )}
-
-              {visibleNeedsAction.length > 0 && (
-                <VStack space="sm">
-                  <SectionHeader
-                    dotColor={ACCENT_COLORS.finhite_red}
-                    label="Needs your action"
-                    count={needsAction.length}
-                    total={sectionTotal(needsAction)}
-                  />
-                  <VStack space="md">
-                    {visibleNeedsAction.map((order) => (
-                      <PendingActionCard key={order.id} order={order} />
-                    ))}
-                  </VStack>
-                </VStack>
-              )}
-
-              {visibleProcessing.length > 0 && (
-                <VStack space="sm">
-                  <SectionHeader
-                    dotColor="#F59E0B"
-                    label="Processing"
-                    count={processing.length}
-                    suffix="no action needed"
-                  />
-                  <VStack space="sm">
-                    {visibleProcessing.map((order) => (
-                      <PendingProcessingCard key={order.id} order={order} />
-                    ))}
-                  </VStack>
-                </VStack>
-              )}
-
-              {hasMore ? (
-                <ActivityIndicator
-                  color={ACCENT_COLORS.finhite_blue}
-                  style={{ paddingVertical: 12 }}
+        {merged.length === 0 ? (
+          <NoData message="No pending orders." />
+        ) : (
+          <VStack space="lg">
+            {visibleNeedsConsent.length > 0 && (
+              <VStack space="sm">
+                <SectionHeader
+                  dotColor={FINHITE_LIGHT.primary}
+                  label="Needs your OTP"
+                  count={needsConsent.length}
+                  total={sectionTotal(needsConsent)}
                 />
-              ) : null}
-            </VStack>
-          )}
-        </VStack>
-      </ScreenLayout>
-    </ImageBackground>
+                <VStack space="md">
+                  {visibleNeedsConsent.map((order) => (
+                    <PendingConsentCard key={order.id} order={order} />
+                  ))}
+                </VStack>
+              </VStack>
+            )}
+
+            {visibleNeedsAction.length > 0 && (
+              <VStack space="sm">
+                <SectionHeader
+                  dotColor={FINHITE_LIGHT.danger}
+                  label="Needs your action"
+                  count={needsAction.length}
+                  total={sectionTotal(needsAction)}
+                />
+                <VStack space="md">
+                  {visibleNeedsAction.map((order) => (
+                    <PendingActionCard key={order.id} order={order} />
+                  ))}
+                </VStack>
+              </VStack>
+            )}
+
+            {visibleProcessing.length > 0 && (
+              <VStack space="sm">
+                <SectionHeader
+                  dotColor={FINHITE_LIGHT.gold}
+                  label="Processing"
+                  count={processing.length}
+                  suffix="no action needed"
+                />
+                <VStack space="sm">
+                  {visibleProcessing.map((order) => (
+                    <PendingProcessingCard key={order.id} order={order} />
+                  ))}
+                </VStack>
+              </VStack>
+            )}
+
+            {hasMore ? (
+              <ActivityIndicator
+                color={FINHITE_LIGHT.primary}
+                style={{ paddingVertical: 12 }}
+              />
+            ) : null}
+          </VStack>
+        )}
+      </VStack>
+    </ScreenLayout>
   );
 }
 
@@ -167,10 +164,10 @@ const styles = StyleSheet.create({
   sectionLabel: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#0f172a',
+    color: FINHITE_LIGHT.ink,
   },
   sectionMeta: {
     fontSize: 12,
-    color: '#64748B',
+    color: FINHITE_LIGHT.muted,
   },
 });

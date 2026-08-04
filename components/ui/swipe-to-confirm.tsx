@@ -1,10 +1,10 @@
 import React, { useRef } from "react";
 import { View, StyleSheet, Animated, PanResponder, LayoutChangeEvent } from "react-native";
 import * as Haptics from 'expo-haptics';
-import BackgroundGradient from '@/components/ui/background-gradient';
 import { Text } from '@/components/ui/text';
 import { Entypo } from '@expo/vector-icons';
-import { THEME_COLORS } from '@/constants/theme';
+import { useFinhiteTheme } from '@/hooks/use-finhite-theme';
+import { WHITE } from '@/constants/theme';
 
 type Props = {
   onConfirm?: () => void;
@@ -13,6 +13,7 @@ type Props = {
 };
 
 export default function SwipeToConfirm({ onConfirm, confirmed, loading }: Props) {
+  const theme = useFinhiteTheme();
   const translateX = useRef(new Animated.Value(0)).current;
   const trackWidth = useRef(0);
   const thumbWidth = 56;
@@ -57,15 +58,24 @@ export default function SwipeToConfirm({ onConfirm, confirmed, loading }: Props)
 
   return (
     <View style={styles.swipeContainer} onLayout={onLayout}>
-      <BackgroundGradient style={styles.swipeTrack}>
-        <Text size="2xl" style={styles.swipeText}>{!loading ? confirmed ? 'Confirmed' : 'Slide to confirm' : "Processing"}</Text>
+      <View style={[styles.swipeTrack, { backgroundColor: theme.primarySoft }]}>
+        <Text
+          size="2xl"
+          style={[styles.swipeText, { color: theme.ink2 }]}
+        >
+          {!loading ? confirmed ? 'Confirmed' : 'Slide to confirm' : "Processing"}
+        </Text>
         <Animated.View
-          style={[styles.thumb, { transform: [{ translateX }] }]}
+          style={[
+            styles.thumb,
+            { backgroundColor: theme.primary, shadowColor: theme.ink },
+            { transform: [{ translateX }] },
+          ]}
           {...panResponder.panHandlers}
         >
-          <Entypo name="rocket" size={34} color="white" />
+          <Entypo name="rocket" size={34} color={WHITE} />
         </Animated.View>
-      </BackgroundGradient>
+      </View>
     </View>
   );
 }
@@ -83,7 +93,6 @@ const styles = StyleSheet.create({
   swipeText: {
     position: 'absolute',
     alignSelf: 'center',
-    color: '#4b5563',
     fontWeight: '600',
   },
   thumb: {
@@ -92,10 +101,8 @@ const styles = StyleSheet.create({
     width: 58,
     height: 58,
     borderRadius: 999,
-    backgroundColor: THEME_COLORS[500],
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.15,
     shadowRadius: 4,

@@ -1,18 +1,17 @@
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, ImageBackground, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { VStack } from '@/components/ui/vstack';
 import { HStack } from '@/components/ui/hstack';
 import { Text } from '@/components/ui/text';
 import { ScreenLayout } from '@/components/ui/screen-layout';
-import { GRADIENT_BACKGROUND_2 } from '@/constants/images';
 import { ThemedText } from '@/components/themed-text';
 import { NoData } from '@/components/ui/no-data';
 import SIPListCard, { matchesSIPTab } from '@/components/sip/sip-list-card';
 import type { SIPOrder } from '@/components/sip/sip-card';
 import { useSIPOrdersStore } from '@/stores/funds-store';
 import { usePaginatedList } from '@/hooks/usePaginatedList';
-import { ACCENT_COLORS } from '@/constants/theme';
+import { FINHITE_LIGHT, WHITE } from '@/constants/theme';
 
 type SIPTabKey = 'all' | 'active' | 'created' | 'paused';
 
@@ -50,74 +49,72 @@ export default function SipLists() {
   };
 
   return (
-    <ImageBackground source={GRADIENT_BACKGROUND_2} className="flex-1" resizeMode="cover">
-      <ScreenLayout className="flex-1" onEndReached={loadMore}>
-        <VStack space="lg">
-          <HStack className="items-center justify-between">
-            <ThemedText type="title" themed>
-              SIPs
-            </ThemedText>
-            <Pressable onPress={handleNewSIP} style={styles.newSipBtn}>
-              <Text style={styles.newSipBtnText}>+ New SIP</Text>
-            </Pressable>
-          </HStack>
+    <ScreenLayout className="flex-1" onEndReached={loadMore}>
+      <VStack space="lg">
+        <HStack className="items-center justify-between">
+          <ThemedText type="title" themed>
+            SIPs
+          </ThemedText>
+          <Pressable onPress={handleNewSIP} style={styles.newSipBtn}>
+            <Text style={styles.newSipBtnText}>+ New SIP</Text>
+          </Pressable>
+        </HStack>
 
-          <HStack style={styles.tabRow} space="sm">
-            {TABS.map((t) => {
-              const isActive = active === t.key;
-              const count = counts[t.key];
-              return (
-                <Pressable
-                  key={t.key}
-                  onPress={() => setActive(t.key)}
+        <HStack style={styles.tabRow} space="sm">
+          {TABS.map((t) => {
+            const isActive = active === t.key;
+            const count = counts[t.key];
+            return (
+              <Pressable
+                key={t.key}
+                onPress={() => setActive(t.key)}
+                style={[
+                  styles.tab,
+                  isActive ? { backgroundColor: FINHITE_LIGHT.primary } : undefined,
+                ]}
+              >
+                <Text
                   style={[
-                    styles.tab,
-                    isActive ? { backgroundColor: ACCENT_COLORS.finhite_blue } : undefined,
+                    styles.tabLabel,
+                    { color: isActive ? WHITE : FINHITE_LIGHT.ink },
                   ]}
                 >
-                  <Text
-                    style={[
-                      styles.tabLabel,
-                      isActive ? { color: '#fff' } : { color: '#0f172a' },
-                    ]}
-                  >
-                    {t.label} {count}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </HStack>
+                  {t.label} {count}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </HStack>
 
-          {visible.length === 0 ? (
-            <NoData message="No SIPs yet." />
-          ) : (
-            <VStack space="md">
-              {visible.map((sip, idx) => (
-                <SIPListCard key={sip.id || idx} sipOrder={sip} />
-              ))}
-              {hasMore ? (
-                <ActivityIndicator
-                  color={ACCENT_COLORS.finhite_blue}
-                  style={{ paddingVertical: 12 }}
-                />
-              ) : null}
-            </VStack>
-          )}
-        </VStack>
-      </ScreenLayout>
-    </ImageBackground>
+        {visible.length === 0 ? (
+          <NoData message="No SIPs yet." />
+        ) : (
+          <VStack space="md">
+            {visible.map((sip, idx) => (
+              <SIPListCard key={sip.id || idx} sipOrder={sip} />
+            ))}
+            {hasMore ? (
+              <ActivityIndicator
+                color={FINHITE_LIGHT.primary}
+                style={{ paddingVertical: 12 }}
+              />
+            ) : null}
+          </VStack>
+        )}
+      </VStack>
+    </ScreenLayout>
   );
 }
 
 const styles = StyleSheet.create({
   newSipBtn: {
-    backgroundColor: ACCENT_COLORS.finhite_blue,
+    backgroundColor: FINHITE_LIGHT.primary,
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 999,
   },
   newSipBtnText: {
-    color: '#fff',
+    color: WHITE,
     fontWeight: '600',
     fontSize: 13,
   },
@@ -129,9 +126,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 999,
-    backgroundColor: '#fff',
+    backgroundColor: FINHITE_LIGHT.surface,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: FINHITE_LIGHT.line,
   },
   tabLabel: {
     fontSize: 13,

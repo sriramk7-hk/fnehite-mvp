@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, View, Text, Pressable } from 'react-native';
 import { Delete } from 'lucide-react-native';
+import { useFinhiteTheme } from '@/hooks/use-finhite-theme';
 
 type NumPadProps = {
 	onKey: (key: string) => void;
@@ -14,8 +15,10 @@ const ROWS: string[][] = [
 ];
 
 export function NumPad({ onKey }: NumPadProps) {
+	const theme = useFinhiteTheme();
+
 	return (
-		<View style={styles.container}>
+		<View style={[styles.container, { backgroundColor: theme.surface }]}>
 			{ROWS.map((row, ri) => (
 				<View key={ri} style={styles.row}>
 					{row.map((key) => {
@@ -25,16 +28,16 @@ export function NumPad({ onKey }: NumPadProps) {
 							<Pressable
 								key={key}
 								style={styles.key}
-								android_ripple={{ color: '#e2e8f0', borderless: true }}
+								android_ripple={{ color: theme.line, borderless: true }}
 								onPress={() => onKey(key)}
 							>
 								{isBackspace ? (
-									<Delete size={26} color="#0f172a" strokeWidth={2} />
+									<Delete size={26} color={theme.ink} strokeWidth={2} />
 								) : (
 									<Text
 										style={[
 											styles.keyLabel,
-											isDecimal && styles.keyLabelMuted,
+											{ color: isDecimal ? theme.muted : theme.ink },
 										]}
 									>
 										{key}
@@ -52,7 +55,6 @@ export function NumPad({ onKey }: NumPadProps) {
 const styles = StyleSheet.create({
 	container: {
 		width: '100%',
-		backgroundColor: '#ffffff',
 		paddingVertical: 6,
 	},
 	row: {
@@ -69,11 +71,7 @@ const styles = StyleSheet.create({
 	keyLabel: {
 		fontSize: 28,
 		fontWeight: '600',
-		color: '#0f172a',
 		textAlign: 'center',
 		includeFontPadding: false,
-	},
-	keyLabelMuted: {
-		color: '#94a3b8',
 	},
 });
