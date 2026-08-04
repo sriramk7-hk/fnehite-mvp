@@ -22,7 +22,12 @@ export function MemberSwitcherPill() {
   const label = displayMember?.name?.split(' ')[0] ?? 'Select';
 
   const handleAvatarPress = () => {
-    router.push('/(profile)');
+    const target = currentMember ?? membersList?.[0];
+    if (target) {
+      router.push(`/(members)/edit/${target.id}`);
+    } else {
+      router.push('/(members)/add');
+    }
   };
 
   const handleChevronPress = () => {

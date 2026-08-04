@@ -3,20 +3,23 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ChevronLeft, User, Landmark } from 'lucide-react-native';
+import { ChevronLeft, User, Landmark, Moon, Headphones, LogOut } from 'lucide-react-native';
 
 import { VStack } from '@/components/ui/vstack';
 import { Text } from '@/components/ui/text';
 import { Heading } from '@/components/ui/heading';
 import { ListRow } from '@/components/ui/list-row';
+import { Switch } from '@/components/ui/switch';
 import { DashedAvatar } from '@/components/ui/dashed-avatar';
 import { useMembersStore } from '@/stores/membersStore';
 import { getR2PublicUrl } from '@/utils/upload';
 import { investorKeys, fetchInvestorProfileCompletionStatus } from '@/api/investors';
 import { ProfileCompletionBanner } from '@/components/members/profile-completion-banner';
 import { VerificationStatusCard } from '@/components/members/verification-status-card';
+import { useThemeMode } from '@/context/ThemeContext';
+import { useAuth } from '@/context/AuthContext';
+import { useFinhiteTheme } from '@/hooks/use-finhite-theme';
 
-const NAVY = '#0f2b46';
 const ICON_TINT_BG = '#e0f7fa';
 const ICON_TINT_FG = '#0f2b46';
 
@@ -35,6 +38,9 @@ export default function ProfileHubScreen() {
   const { id } = useLocalSearchParams();
   const investorId = id as string;
   const currentMember = useMembersStore((s) => s.currentMember);
+  const { resolved, setMode } = useThemeMode();
+  const { logout } = useAuth();
+  const theme = useFinhiteTheme();
 
   const { data: profileStatus } = useQuery({
     queryKey: investorKeys.investorCompletionStatus(),
@@ -54,15 +60,15 @@ export default function ProfileHubScreen() {
   };
 
   return (
-    <View style={styles.root}>
+    <View style={[styles.root, { backgroundColor: theme.bg }]}>
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <View style={[styles.hero, { paddingTop: insets.top + 12 }]}>
+        <View style={[styles.hero, { backgroundColor: theme.primary, paddingTop: insets.top + 12 }]}>
           <View style={styles.heroTopRow}>
             <Pressable onPress={handleBack} style={styles.backBtn} hitSlop={8}>
-              <ChevronLeft size={20} color={NAVY} />
+              <ChevronLeft size={20} color={theme.primary} />
             </Pressable>
             <Heading size="lg" style={styles.headerTitle}>
               Profile
@@ -107,6 +113,45 @@ export default function ProfileHubScreen() {
               subtitle="Linked accounts, mandates"
               onPress={() => router.push('/(bank-accounts)')}
             />
+            <View style={styles.navDivider} />
+            <ListRow
+              icon={
+                <View style={styles.iconCircle}>
+                  <Moon size={18} color={ICON_TINT_FG} />
+                </View>
+              }
+              label="Dark mode"
+              showChevron={false}
+              rightSlot={
+                <Switch
+                  value={resolved === 'dark'}
+                  onValueChange={(v: boolean) => setMode(v ? 'dark' : 'light')}
+                  trackColor={{ true: theme.primary, false: theme.line }}
+                  thumbColor={theme.surface}
+                />
+              }
+            />
+            <View style={styles.navDivider} />
+            <ListRow
+              icon={
+                <View style={styles.iconCircle}>
+                  <Headphones size={18} color={ICON_TINT_FG} />
+                </View>
+              }
+              label="Customer Support 24x7"
+              onPress={() => router.push('/(profile)/customer-support')}
+            />
+            <View style={styles.navDivider} />
+            <ListRow
+              icon={
+                <View style={[styles.iconCircle, { backgroundColor: theme.dangerSoft }]}>
+                  <LogOut size={18} color={theme.danger} />
+                </View>
+              }
+              label="Logout"
+              showChevron={false}
+              onPress={() => logout()}
+            />
           </View>
         </View>
       </ScrollView>
@@ -117,13 +162,11 @@ export default function ProfileHubScreen() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: '#f5f7fa',
   },
   scrollContent: {
     paddingBottom: 96,
   },
   hero: {
-    backgroundColor: NAVY,
     paddingHorizontal: 16,
     paddingBottom: 56,
     borderBottomLeftRadius: 28,
