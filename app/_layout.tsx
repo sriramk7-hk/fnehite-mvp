@@ -57,6 +57,8 @@ function ThemedShell() {
                     <Stack.Screen name="(portfolio)/member-investment" options={{ headerShown: false }} />
                     <Stack.Screen name="(memories)/add-memory" options={{ headerShown: false }} />
                     <Stack.Screen name="(memories)/memories-timeline" options={{ headerShown: false }} />
+                    <Stack.Screen name="(profile)/index" options={{ headerShown: false }} />
+                    <Stack.Screen name="(profile)/customer-support" options={{ headerShown: false }} />
                     <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
                     <Stack.Screen name="(cart)" options={{ headerShown: false }} />
                   </Stack>

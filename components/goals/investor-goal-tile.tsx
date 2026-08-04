@@ -64,7 +64,7 @@ export const InvestorGoalTile = ({ summary, onPress, onFirstGoal, onAddInvestmen
 
     const renderAvatar = () => (
         summary.profileImage ? (
-            <Image source={{ uri: getR2PublicUrl(summary.profileImage) }} size="sm" className="rounded-full w-12 h-12" alt={summary.name} />
+            <Image source={{ uri: getR2PublicUrl(summary.profileImage) }} size="none" style={{ width: 48, height: 48, borderRadius: 24 }} alt={summary.name} />
         ) : (
             <InitialAvatar size={48} name={summary.name || ""} />
         )

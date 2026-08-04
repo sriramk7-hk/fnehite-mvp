@@ -39,7 +39,8 @@ export const MemberVaultSection = ({
                     {profileImage ? (
                         <Image
                             source={{ uri: getR2PublicUrl(profileImage) }}
-                            className="w-12 h-12 rounded-xl"
+                            size="none"
+                            style={{ width: 48, height: 48, borderRadius: 12 }}
                             alt={name}
                         />
                     ) : (

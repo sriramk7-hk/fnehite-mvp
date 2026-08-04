@@ -1,10 +1,10 @@
 import React from 'react';
-import { View, Text, StyleSheet, Platform } from 'react-native';
+import { View, StyleSheet, Platform } from 'react-native';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { PlatformPressable } from '@react-navigation/elements';
 import Animated, { LinearTransition, FadeIn, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Octicons, FontAwesome, MaterialIcons, Ionicons } from '@expo/vector-icons';
+import { Octicons, FontAwesome, MaterialIcons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { PILL_ACTIVE_TEAL, PILL_DARK_TEAL, THEME_COLORS } from '@/constants/theme';
 
@@ -15,10 +15,11 @@ type TabIconName =
 
 const TAB_META: Record<string, { label: string; icon: TabIconName }> = {
   index: { label: 'Home', icon: { lib: 'octicons', name: 'home-fill' } },
-  '(members)': { label: 'Members', icon: { lib: 'fontawesome', name: 'users' } },
   '(goals)': { label: 'Goals', icon: { lib: 'octicons', name: 'goal' } },
   '(memories)': { label: 'Memories', icon: { lib: 'material', name: 'photo-album' } },
 };
+
+const PROFILE_META = { label: 'Profile', icon: { lib: 'octicons', name: 'person' } as TabIconName };
 
 const ICON_SIZE = 22;
 
@@ -29,13 +30,88 @@ function TabIcon({ icon, color }: { icon: TabIconName; color: string }) {
 }
 
 interface BottomNavBarProps extends BottomTabBarProps {
-  onAddPress: () => void;
+  onInvestPress: () => void;
+  onProfilePress: () => void;
 }
 
-export function BottomNavBar({ state, navigation, onAddPress }: BottomNavBarProps) {
+export function BottomNavBar({ state, navigation, onInvestPress, onProfilePress }: BottomNavBarProps) {
   const insets = useSafeAreaInsets();
 
   const visibleRoutes = state.routes.filter((r) => TAB_META[r.name]);
+  const homeRoute = visibleRoutes.find((r) => r.name === 'index');
+  const goalsRoute = visibleRoutes.find((r) => r.name === '(goals)');
+  const memoriesRoute = visibleRoutes.find((r) => r.name === '(memories)');
+
+  const renderTab = (route: (typeof visibleRoutes)[number]) => {
+    const meta = TAB_META[route.name];
+    const routeIndex = state.routes.findIndex((r) => r.key === route.key);
+    const isFocused = state.index === routeIndex;
+
+    const onPress = () => {
+      if (Platform.OS === 'ios') {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      }
+      const event = navigation.emit({
+        type: 'tabPress',
+        target: route.key,
+        canPreventDefault: true,
+      });
+      if (!isFocused && !event.defaultPrevented) {
+        navigation.navigate(route.name, route.params);
+      }
+    };
+
+    return (
+      <PlatformPressable
+        key={route.key}
+        onPress={onPress}
+        android_ripple={{ color: 'transparent', borderless: true }}
+        pressOpacity={0.85}
+        style={styles.segmentPressable}
+        accessibilityRole="button"
+        accessibilityState={isFocused ? { selected: true } : {}}
+        accessibilityLabel={meta.label}
+      >
+        <Animated.View
+          layout={LinearTransition.duration(260)}
+          style={[styles.segment, isFocused && styles.segmentActive]}
+        >
+          <TabIcon icon={meta.icon} color="#ffffff" />
+          {isFocused && (
+            <Animated.Text
+              entering={FadeIn.duration(180)}
+              exiting={FadeOut.duration(120)}
+              style={styles.label}
+              numberOfLines={1}
+            >
+              {meta.label}
+            </Animated.Text>
+          )}
+        </Animated.View>
+      </PlatformPressable>
+    );
+  };
+
+  const renderProfileTab = () => (
+    <PlatformPressable
+      key="profile-synthetic"
+      onPress={() => {
+        if (Platform.OS === 'ios') {
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        }
+        onProfilePress();
+      }}
+      android_ripple={{ color: 'transparent', borderless: true }}
+      pressOpacity={0.85}
+      style={styles.segmentPressable}
+      accessibilityRole="button"
+      accessibilityLabel={PROFILE_META.label}
+    >
+      <Animated.View layout={LinearTransition.duration(260)} style={styles.segment}>
+        <TabIcon icon={PROFILE_META.icon} color="#ffffff" />
+      </Animated.View>
+    </PlatformPressable>
+  );
 
   return (
     <View
@@ -43,66 +119,26 @@ export function BottomNavBar({ state, navigation, onAddPress }: BottomNavBarProp
       style={[styles.container, { paddingBottom: Math.max(insets.bottom, 12) }]}
     >
       <Animated.View layout={LinearTransition.duration(260)} style={styles.pill}>
-        {visibleRoutes.map((route) => {
-          const meta = TAB_META[route.name];
-          const routeIndex = state.routes.findIndex((r) => r.key === route.key);
-          const isFocused = state.index === routeIndex;
-
-          const onPress = () => {
-            if (Platform.OS === 'ios') {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-            }
-            const event = navigation.emit({
-              type: 'tabPress',
-              target: route.key,
-              canPreventDefault: true,
-            });
-            if (!isFocused && !event.defaultPrevented) {
-              navigation.navigate(route.name, route.params);
-            }
-          };
-
-          return (
-            <PlatformPressable
-              key={route.key}
-              onPress={onPress}
-              android_ripple={{ color: 'transparent', borderless: true }}
-              pressOpacity={0.85}
-              style={styles.segmentPressable}
-              accessibilityRole="button"
-              accessibilityState={isFocused ? { selected: true } : {}}
-              accessibilityLabel={meta.label}
-            >
-              <Animated.View
-                layout={LinearTransition.duration(260)}
-                style={[styles.segment, isFocused && styles.segmentActive]}
-              >
-                <TabIcon icon={meta.icon} color="#ffffff" />
-                {isFocused && (
-                  <Animated.Text
-                    entering={FadeIn.duration(180)}
-                    exiting={FadeOut.duration(120)}
-                    style={styles.label}
-                    numberOfLines={1}
-                  >
-                    {meta.label}
-                  </Animated.Text>
-                )}
-              </Animated.View>
-            </PlatformPressable>
-          );
-        })}
+        {homeRoute && renderTab(homeRoute)}
+        {goalsRoute && renderTab(goalsRoute)}
+        {memoriesRoute && renderTab(memoriesRoute)}
+        {renderProfileTab()}
       </Animated.View>
 
       <PlatformPressable
-        onPress={onAddPress}
+        onPress={() => {
+          if (Platform.OS === 'ios') {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+          }
+          onInvestPress();
+        }}
         pressOpacity={0.85}
         style={styles.addButtonWrapper}
         accessibilityRole="button"
         accessibilityLabel="Add investment"
       >
         <View style={styles.addButton}>
-          <Ionicons name="add" size={30} color="#ffffff" />
+          <FontAwesome name="rupee" size={26} color="#ffffff" />
         </View>
       </PlatformPressable>
     </View>

@@ -53,7 +53,9 @@ export const MemberInfoBageContainer = ({ noEdit }: { noEdit?: Boolean }) => {
           currentMember?.profileImage ?
             <Image
               source={{ uri: getR2PublicUrl(currentMember?.profileImage) }}
-              className="w-10 h-10 rounded-full bg-gray-200"
+              size="none"
+              style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: '#e5e7eb' }}
+              alt={currentMember?.name || 'Member'}
             />
             : <InitialAvatar size={32} name={currentMember?.name || ""} />
         }
