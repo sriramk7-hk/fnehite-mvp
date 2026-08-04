@@ -1,12 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import { View } from 'react-native';
 import { router } from 'expo-router';
 import { useAuth } from '@/context/AuthContext';
 import storage from '@/utils/storage';
 import authConstants from '@/constants/auth';
 import { SplashScreen } from '@/components/splash/splash-screen';
-
-const INDIGO_BG = '#40309B';
 
 export default function Index() {
   const { isLoading, isLoggedIn } = useAuth();
@@ -31,7 +28,7 @@ export default function Index() {
 
   const resolving = isLoading || hasSeenOnboarding === null;
   if (resolving || isLoggedIn) {
-    return <View style={{ flex: 1, backgroundColor: INDIGO_BG }} />;
+    return <SplashScreen />;
   }
 
   return <SplashScreen onContinue={handleContinue} />;

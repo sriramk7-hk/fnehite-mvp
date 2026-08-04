@@ -2,9 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { AccessibilityInfo, Platform, StyleSheet, Text, View } from 'react-native';
 import Animated, {
     Easing,
+    type EasingFunction,
     useAnimatedStyle,
     useSharedValue,
     withDelay,
+    withRepeat,
+    withSequence,
     withTiming,
 } from 'react-native-reanimated';
 import { BlurView } from 'expo-blur';
@@ -13,21 +16,58 @@ const CONTAINER_W = 150;
 const CONTAINER_H = 170;
 const STEM_TARGET_H = 80;
 
+const CYCLE_MS = 2800;
+const FADE_OUT_MS = 300;
+
 const growEasing = Easing.bezier(0.3, 0.9, 0.3, 1);
 const popEasing = Easing.bezier(0.3, 1.4, 0.4, 1);
 const chipEasing = Easing.out(Easing.quad);
 
+type Timing = {
+    inDelay: number;
+    inDuration: number;
+    holdMs: number;
+};
+
+const STEM_TIMING: Timing = { inDelay: 100, inDuration: 700, holdMs: 1700 };
+const LEAF_TIMING: Timing = { inDelay: 700, inDuration: 400, holdMs: 1400 };
+
 type ChipConfig = {
     label: string;
-    delay: number;
+    timing: Timing;
     position: { top: number; left?: number; right?: number };
 };
 
 const CHIPS: ChipConfig[] = [
-    { label: '🎓 Education 2040', delay: 2500, position: { top: 34, left: 6 } },
-    { label: '📷 First steps', delay: 2900, position: { top: 70, right: -6 } },
-    { label: '🎁 Gift from Dadi', delay: 3300, position: { top: 118, left: -2 } },
+    {
+        label: '🎓 Education 2040',
+        timing: { inDelay: 1100, inDuration: 350, holdMs: 1050 },
+        position: { top: 34, left: 6 },
+    },
+    {
+        label: '📷 First steps',
+        timing: { inDelay: 1350, inDuration: 350, holdMs: 800 },
+        position: { top: 70, right: -6 },
+    },
+    {
+        label: '🎁 Gift from Dadi',
+        timing: { inDelay: 1600, inDuration: 350, holdMs: 550 },
+        position: { top: 118, left: -2 },
+    },
 ];
+
+function buildLoop(timing: Timing, easing: EasingFunction) {
+    const tail = CYCLE_MS - timing.inDelay - timing.inDuration - timing.holdMs - FADE_OUT_MS;
+    return withRepeat(
+        withSequence(
+            withDelay(timing.inDelay, withTiming(1, { duration: timing.inDuration, easing })),
+            withDelay(timing.holdMs, withTiming(0, { duration: FADE_OUT_MS, easing: Easing.in(Easing.quad) })),
+            withDelay(Math.max(0, tail), withTiming(0, { duration: 0 })),
+        ),
+        -1,
+        false,
+    );
+}
 
 export function SproutAnimation() {
     const [reduceMotion, setReduceMotion] = useState<boolean | null>(null);
@@ -65,10 +105,7 @@ function Stem({ reduceMotion }: { reduceMotion: boolean }) {
 
     useEffect(() => {
         if (reduceMotion) return;
-        progress.value = withDelay(
-            300,
-            withTiming(1, { duration: 1600, easing: growEasing })
-        );
+        progress.value = buildLoop(STEM_TIMING, growEasing);
     }, [reduceMotion]);
 
     const animatedStyle = useAnimatedStyle(() => ({
@@ -83,10 +120,7 @@ function GoldLeaf({ reduceMotion }: { reduceMotion: boolean }) {
 
     useEffect(() => {
         if (reduceMotion) return;
-        progress.value = withDelay(
-            1500,
-            withTiming(1, { duration: 900, easing: popEasing })
-        );
+        progress.value = buildLoop(LEAF_TIMING, popEasing);
     }, [reduceMotion]);
 
     const animatedStyle = useAnimatedStyle(() => ({
@@ -101,11 +135,8 @@ function Chip({ config, reduceMotion }: { config: ChipConfig; reduceMotion: bool
 
     useEffect(() => {
         if (reduceMotion) return;
-        progress.value = withDelay(
-            config.delay,
-            withTiming(1, { duration: 600, easing: chipEasing })
-        );
-    }, [reduceMotion, config.delay]);
+        progress.value = buildLoop(config.timing, chipEasing);
+    }, [reduceMotion, config.timing]);
 
     const animatedStyle = useAnimatedStyle(() => ({
         opacity: progress.value,

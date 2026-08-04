@@ -11,7 +11,7 @@ const INDIGO_INK = '#3A2C8E';
 const GRADIENT_COLORS = ['#40309B', '#5A46C6', '#7B62E8'] as const;
 
 type Props = {
-    onContinue: () => void;
+    onContinue?: () => void;
 };
 
 export function SplashScreen({ onContinue }: Props) {
@@ -34,23 +34,25 @@ export function SplashScreen({ onContinue }: Props) {
                     </View>
                 </View>
 
-                <View style={styles.footer}>
-                    <Button
-                        size="lg"
-                        onPress={onContinue}
-                        style={styles.continueBtn}
-                    >
-                        <ButtonText style={styles.continueText}>Continue</ButtonText>
-                    </Button>
-                    <View style={styles.secureRow}>
-                        <View style={styles.lockPill}>
-                            <Text style={styles.lockGlyph}>🔒</Text>
+                {onContinue ? (
+                    <View style={styles.footer}>
+                        <Button
+                            size="lg"
+                            onPress={onContinue}
+                            style={styles.continueBtn}
+                        >
+                            <ButtonText style={styles.continueText}>Continue</ButtonText>
+                        </Button>
+                        <View style={styles.secureRow}>
+                            <View style={styles.lockPill}>
+                                <Text style={styles.lockGlyph}>🔒</Text>
+                            </View>
+                            <Text style={styles.secureText}>
+                                Bank-grade 256-bit encryption
+                            </Text>
                         </View>
-                        <Text style={styles.secureText}>
-                            Bank-grade 256-bit encryption
-                        </Text>
                     </View>
-                </View>
+                ) : null}
             </SafeAreaView>
         </LinearGradient>
     );
