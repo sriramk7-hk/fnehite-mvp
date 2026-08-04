@@ -12,11 +12,12 @@ import { Button, ButtonText, ButtonIcon } from "../ui/button";
 import { Input, InputField } from "../ui/input";
 import { useMembersStore } from "@/stores/membersStore";
 import { editMember, memberKeys, requestPhotoUpload, confirmPhotoUpload } from "@/api/member";
+import { investorKeys } from "@/api/investors";
 import { useMessage } from "@/context/MessageContext";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { MediaPicker } from "@/components/ui/media-picker";
 import * as ImagePicker from "expo-image-picker";
-import { uploadToR2, getR2PublicUrl } from "@/utils/upload";
+import { uploadImageAsset, getR2PublicUrl } from "@/utils/upload";
 import { Image } from "expo-image";
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useCartStore } from "@/stores/cart-store";
@@ -42,6 +43,7 @@ export default function MemberDetailsCard({ member }: { member: any }) {
 
     const { showMessage } = useMessage();
     const updateCurrentMember = useMembersStore(s => s.updateCurrentMember);
+    const updateMemberInList = useMembersStore(s => s.updateMemberInList);
     const queryClient = useQueryClient();
 
     const memberId = member?.id || member?._id;
@@ -72,10 +74,8 @@ export default function MemberDetailsCard({ member }: { member: any }) {
             // 1. Request presigned URL
             const { data: uploadData } = await requestPhotoUpload({ memberId, fileType, fileName });
 
-            // 2. Upload blob to R2
-            const response = await fetch(selectedAsset.uri);
-            const blob = await response.blob();
-            await uploadToR2(uploadData.presignedUrl, blob, fileType, (pct) => setUploadProgress(pct));
+            // 2. Upload blob to R2 (RN-safe: reads local file via XHR blob to avoid 0-byte fetch.blob() on Android)
+            await uploadImageAsset(selectedAsset.uri, uploadData.presignedUrl, fileType, (pct) => setUploadProgress(pct));
 
             // 3. Confirm & persist mediaId + storageKey
             await confirmPhotoUpload({ memberId, mediaId: uploadData.mediaId, storageKey: uploadData.storageKey });
@@ -84,12 +84,17 @@ export default function MemberDetailsCard({ member }: { member: any }) {
         },
         onSuccess: (storageKey) => {
             if (storageKey) {
-                updateCurrentMember({ profileImage: storageKey });
+                if (memberId) {
+                    updateMemberInList(memberId, { profileImage: storageKey });
+                } else {
+                    updateCurrentMember({ profileImage: storageKey });
+                }
             }
             showMessage({ message: "Photo updated successfully", type: "success" });
             setSelectedAsset(null);
             setUploadProgress(0);
             queryClient.invalidateQueries({ queryKey: memberKeys.all });
+            queryClient.invalidateQueries({ queryKey: investorKeys.all });
         },
         onError: (error: any) => {
             showMessage({ message: error.message || "Failed to upload photo", type: "error" });

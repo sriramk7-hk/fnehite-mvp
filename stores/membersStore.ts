@@ -10,6 +10,7 @@ type MembersState = {
   membersList: Member[];
   setCurrentMember: (m: Member | null) => void;
   updateCurrentMember: (patch: Partial<Member>) => void;
+  updateMemberInList: (id: string, patch: Partial<Member>) => void;
   getLocalMembersList: () => Promise<Member[]>;
   setMembersList: (list: Member[]) => void;
   clear: () => void;
@@ -42,6 +43,17 @@ export const useMembersStore = create<MembersState>((set, get) => ({
         ? { ...state.currentMember, ...patch }
         : null,
     })),
+
+  updateMemberInList: (id, patch) => {
+    const state = get();
+    const nextList = state.membersList.map((m) => (m.id === id ? { ...m, ...patch } : m));
+    const nextCurrent =
+      state.currentMember?.id === id
+        ? { ...state.currentMember, ...patch }
+        : state.currentMember;
+    storage.setItem(MEMBERS_LIST_KEY, nextList);
+    set({ membersList: nextList, currentMember: nextCurrent });
+  },
 
   setMembersList: (list) => {
     storage.setItem(MEMBERS_LIST_KEY, list);

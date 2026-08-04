@@ -19,8 +19,9 @@ import {
 import { AddContactModal } from '@/components/members/contact-modals';
 import { useMembersStore } from '@/stores/membersStore';
 import { editMember, memberKeys, requestPhotoUpload, confirmPhotoUpload } from '@/api/member';
+import { investorKeys } from '@/api/investors';
 import { useMessage } from '@/context/MessageContext';
-import { uploadToR2, getR2PublicUrl } from '@/utils/upload';
+import { uploadImageAsset, getR2PublicUrl } from '@/utils/upload';
 import {
   getMaskedPhone, getMaskedEmail, getMaskedDob,
 } from '@/utils/util';
@@ -75,6 +76,7 @@ function FieldRow({ label, value, editable, onPress, first }: FieldRowProps) {
 export default function PersonalDetailsScreen() {
   const currentMember = useMembersStore((s) => s.currentMember);
   const updateCurrentMember = useMembersStore((s) => s.updateCurrentMember);
+  const updateMemberInList = useMembersStore((s) => s.updateMemberInList);
   const { showMessage } = useMessage();
   const queryClient = useQueryClient();
 
@@ -110,18 +112,21 @@ export default function PersonalDetailsScreen() {
       const fileName = asset.fileName || `profile_${Date.now()}.jpg`;
       const fileType = asset.mimeType || 'image/jpeg';
       const { data: uploadData } = await requestPhotoUpload({ memberId, fileType, fileName });
-      const response = await fetch(asset.uri);
-      const blob = await response.blob();
-      await uploadToR2(uploadData.presignedUrl, blob, fileType, (pct) => setUploadProgress(pct));
+      await uploadImageAsset(asset.uri, uploadData.presignedUrl, fileType, (pct) => setUploadProgress(pct));
       await confirmPhotoUpload({ memberId, mediaId: uploadData.mediaId, storageKey: uploadData.storageKey });
       return uploadData.storageKey;
     },
     onSuccess: (storageKey) => {
-      updateCurrentMember({ profileImage: storageKey });
+      if (memberId) {
+        updateMemberInList(memberId, { profileImage: storageKey });
+      } else {
+        updateCurrentMember({ profileImage: storageKey });
+      }
       showMessage({ message: 'Photo updated successfully', type: 'success' });
       setSelectedAsset(null);
       setUploadProgress(0);
       queryClient.invalidateQueries({ queryKey: memberKeys.all });
+      queryClient.invalidateQueries({ queryKey: investorKeys.all });
     },
     onError: (error: any) => {
       showMessage({ message: error.message || 'Failed to upload photo', type: 'error' });
