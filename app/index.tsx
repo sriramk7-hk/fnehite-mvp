@@ -1,11 +1,14 @@
-import { useEffect, useState } from 'react';
-import { View, Text, ActivityIndicator, StyleSheet } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { View } from 'react-native';
 import { router } from 'expo-router';
 import { useAuth } from '@/context/AuthContext';
 import storage from '@/utils/storage';
 import authConstants from '@/constants/auth';
+import { SplashScreen } from '@/components/splash/splash-screen';
 
-export default function SplashScreen() {
+const INDIGO_BG = '#40309B';
+
+export default function Index() {
   const { isLoading, isLoggedIn } = useAuth();
   const [hasSeenOnboarding, setHasSeenOnboarding] = useState<boolean | null>(null);
 
@@ -17,33 +20,19 @@ export default function SplashScreen() {
   }, []);
 
   useEffect(() => {
-    if (isLoading) return;
-    if (hasSeenOnboarding === null) return;
-
+    if (isLoading || hasSeenOnboarding === null) return;
     if (isLoggedIn) router.replace('/(tabs)');
-    else if (!hasSeenOnboarding) router.replace('/(auth)/onboarding');
-    else router.replace('/(auth)/landing-page');
   }, [isLoading, isLoggedIn, hasSeenOnboarding]);
 
-  return (
-    <View style={styles.container}>
-      <Text style={styles.title}>FINHITE MEP</Text>
-      <ActivityIndicator size="large" color="#007AFF" />
-    </View>
-  );
-}
+  const handleContinue = useCallback(() => {
+    if (!hasSeenOnboarding) router.replace('/(auth)/onboarding');
+    else router.replace('/(auth)/landing-page');
+  }, [hasSeenOnboarding]);
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#fff',
-  },
-  title: {
-    fontSize: 32,
-    fontWeight: '700',
-    marginBottom: 20,
-    color: '#007AFF',
-  },
-});
+  const resolving = isLoading || hasSeenOnboarding === null;
+  if (resolving || isLoggedIn) {
+    return <View style={{ flex: 1, backgroundColor: INDIGO_BG }} />;
+  }
+
+  return <SplashScreen onContinue={handleContinue} />;
+}
