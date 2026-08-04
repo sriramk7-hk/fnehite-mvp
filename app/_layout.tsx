@@ -8,6 +8,7 @@ import { NetworkProvider } from '@/context/NetworkContext';
 import { PinProvider } from '@/context/PinContext';
 import { ThemeProvider as FinhiteThemeProvider, useThemeMode } from '@/context/ThemeContext';
 import { PinGate } from '@/components/pin/pin-gate';
+import { AuthGate } from '@/components/auth/auth-gate';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 const queryClient = new QueryClient();
 
@@ -63,6 +64,7 @@ function ThemedShell() {
                     <Stack.Screen name="(cart)" options={{ headerShown: false }} />
                   </Stack>
                   <PinGate />
+                  <AuthGate />
                 </PinProvider>
               </AuthProvider>
             </MessageProvider>
