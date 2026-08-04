@@ -22,9 +22,10 @@ export const useMembersStore = create<MembersState>((set, get) => ({
   membersList: [],
 
   getLocalMembersList: async () => {
-    const membersList = await storage.getItem(MEMBERS_LIST_KEY);
+    const stored = await storage.getItem<Member[]>(MEMBERS_LIST_KEY);
+    const membersList = stored ?? [];
     set({ membersList });
-    return membersList || []
+    return membersList;
   },
 
   setCurrentMember: (m) => {

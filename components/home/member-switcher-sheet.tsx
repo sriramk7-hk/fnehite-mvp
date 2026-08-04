@@ -54,7 +54,7 @@ export function MemberSwitcherSheet({ isOpen, onClose }: MemberSwitcherSheetProp
         </VStack>
 
         <VStack space="sm" className="w-full pt-2">
-          {membersList.map((m) => {
+          {(membersList ?? []).map((m) => {
             const isActive = currentMember?.id === m.id;
             return (
               <Pressable
