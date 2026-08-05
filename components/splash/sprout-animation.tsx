@@ -16,8 +16,8 @@ const CONTAINER_W = 150;
 const CONTAINER_H = 170;
 const STEM_TARGET_H = 80;
 
-const CYCLE_MS = 2800;
-const FADE_OUT_MS = 300;
+const CYCLE_MS = 4800;
+const FADE_OUT_MS = 350;
 
 const growEasing = Easing.bezier(0.3, 0.9, 0.3, 1);
 const popEasing = Easing.bezier(0.3, 1.4, 0.4, 1);
@@ -29,8 +29,8 @@ type Timing = {
     holdMs: number;
 };
 
-const STEM_TIMING: Timing = { inDelay: 100, inDuration: 700, holdMs: 1700 };
-const LEAF_TIMING: Timing = { inDelay: 700, inDuration: 400, holdMs: 1400 };
+const STEM_TIMING: Timing = { inDelay: 200, inDuration: 1400, holdMs: 2500 };
+const LEAF_TIMING: Timing = { inDelay: 1500, inDuration: 700, holdMs: 1900 };
 
 type ChipConfig = {
     label: string;
@@ -41,17 +41,17 @@ type ChipConfig = {
 const CHIPS: ChipConfig[] = [
     {
         label: '🎓 Education 2040',
-        timing: { inDelay: 1100, inDuration: 350, holdMs: 1050 },
+        timing: { inDelay: 2300, inDuration: 400, holdMs: 1400 },
         position: { top: 34, left: 6 },
     },
     {
         label: '📷 First steps',
-        timing: { inDelay: 1350, inDuration: 350, holdMs: 800 },
+        timing: { inDelay: 2850, inDuration: 400, holdMs: 850 },
         position: { top: 70, right: -6 },
     },
     {
         label: '🎁 Gift from Dadi',
-        timing: { inDelay: 1600, inDuration: 350, holdMs: 550 },
+        timing: { inDelay: 3400, inDuration: 400, holdMs: 300 },
         position: { top: 118, left: -2 },
     },
 ];
