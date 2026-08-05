@@ -1,50 +1,103 @@
-# Welcome to your Expo app 👋
+# FINHITE — Mobile App (MVP)
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Investor-facing mobile application for FINHITE, a mutual-funds investment platform. Built with Expo (React Native) and TypeScript, targeting iOS and Android.
 
-## Get started
+## Stack
 
-1. Install dependencies
+- **Runtime:** React Native `0.81.5`, React `19.1`, Expo SDK `~54`
+- **Language:** TypeScript `~5.9`
+- **Navigation:** Expo Router (file-based, typed routes)
+- **UI:** Gluestack UI v3, NativeWind (Tailwind for RN), Lucide icons, Reanimated 4
+- **Data:** TanStack Query (server state), Zustand (client state), Axios
+- **Forms:** React Hook Form
+- **Auth/Storage:** Expo Secure Store, Expo Local Authentication (biometric), Async Storage
+- **Media:** Expo Image Picker / Document Picker, Blur, Linear Gradient
+- **Charts:** react-native-chart-kit, react-native-svg
+- **Build:** EAS Build (project id in `app.json`)
 
-   ```bash
-   npm install
-   ```
+## Prerequisites
 
-2. Start the app
+- Node.js **22.15.1**
+- npm or yarn (both lockfiles are present; project defaults to yarn)
+- Xcode (iOS) / Android Studio (Android) for local device builds
+- Expo CLI: `npm i -g expo` (optional — `npx expo` works)
+- EAS CLI for cloud builds: `npm i -g eas-cli`
 
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Getting started
 
 ```bash
-npm run reset-project
+yarn install          # or: npm install
+yarn start            # expo start (dev server + QR code)
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Open on a device:
 
-## Learn more
+- **Dev client (recommended):** `yarn android` or `yarn ios` (installs a native dev build; required because the project uses native modules — secure-store, local-auth, datetimepicker, etc. — that Expo Go does not bundle).
+- **Web preview:** `yarn web` (limited — some native modules are stubs).
 
-To learn more about developing your project with Expo, look at the following resources:
+## Available scripts
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+| Command                | Purpose                                     |
+| ---------------------- | ------------------------------------------- |
+| `yarn start`           | Start Metro / Expo dev server               |
+| `yarn android`         | Build & install Android dev client          |
+| `yarn ios`             | Build & install iOS dev client              |
+| `yarn web`             | Run web build                               |
+| `yarn lint`            | Run ESLint (`eslint-config-expo`)           |
+| `yarn reset-project`   | Reset boilerplate (`scripts/reset-project.js`) |
 
-## Join the community
+## Project layout
 
-Join our community of developers creating universal apps.
+```
+app/                     Expo Router routes (file-based)
+  (auth)/                Login / register / OTP flows
+  (tabs)/                Bottom-tab shell (home, portfolio, etc.)
+  (investment)/          Fund browsing & purchase flows
+  (mandates)/            e-Mandate / autopay setup
+  (goals)/               Goal planning & tracking
+  (portfolio)/           Holdings, XIRR, allocations
+  (orders)/              Orders & transactions history
+  (payments)/            Payment flows
+  (bank-accounts)/       Bank account management
+  (profile)/             KYC, PAN, profile settings
+  (members)/             Family member / related-party mgmt
+  (memories)/            Content / educational memories
+  (cart)/                Multi-fund cart checkout
+  (transaction)/         Transaction detail
+api/                     Axios client wrappers per domain (auth, fund, mandates, …)
+components/              Reusable UI (screens grouped by feature + shared primitives)
+context/                 React Contexts: Auth, Pin, Theme, Network, Message, Layout
+hooks/                   Custom hooks (biometric, OTP, verify, member portfolio, …)
+stores/                  Zustand stores (cart, holdings, funds, goals, members, …)
+utils/                   Formatting, storage, upload, axios wrapper, crypto, projections
+constants/               Static config, theme, menu, images, transaction enums
+enums/                   Shared enum definitions
+types/                   Shared TS types
+data/                    Local seed / static datasets
+assets/                  Fonts and images (icons, splash)
+scripts/                 One-off scripts (e.g. reset-project.js)
+```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Configuration
+
+The Axios client (`utils/axios.ts`) targets the FINHITE server. Point it at your local backend (default `http://localhost:3000/api/v1`) or a deployed instance as needed. Auth tokens are persisted via Expo Secure Store; refresh handling lives in `context/AuthContext.tsx`.
+
+App metadata (name, scheme `fnehitemvp`, bundle id `com.bornasandroiddeveloper.fnehitemvp`, EAS `projectId`) is in `app.json`. Update these before shipping under a different identity.
+
+## Building for distribution (EAS)
+
+Profiles are defined in `eas.json`:
+
+```bash
+eas login
+eas build --profile development --platform android   # or ios
+eas build --profile preview --platform android       # internal distribution
+eas build --profile production --platform all        # store build (auto-increments)
+```
+
+## Notes
+
+- Biometric prompt copy is set in the `expo-local-authentication` plugin block of `app.json`.
+- Reanimated + New Architecture are enabled (`newArchEnabled: true`, React Compiler experiment on).
+- The bottom-tab shell lives under `app/(tabs)/`; add tabs by creating files inside it.
+- When you install a new native module, rebuild the dev client (`yarn android` / `yarn ios`) — Metro reload is not enough.
