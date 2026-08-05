@@ -9,6 +9,7 @@ import { FormSkeleton } from '@/components/ui/loader-skeleton';
 import { NumPad } from '@/components/ui/numpad';
 import { PaymentEntryHeader } from '@/components/payments/payment-entry-header';
 import { AmountDisplay } from '@/components/payments/amount-display';
+import { PreselectedGoalBanner } from '@/components/goals/preselected-goal-banner';
 import { AmountQuickAddChips } from '@/components/payments/amount-quick-add-chips';
 import { PaymentEntryFooter } from '@/components/payments/payment-entry-footer';
 import BundleConstituents from '@/components/portfolio/bundle-constituents';
@@ -120,6 +121,8 @@ export function PremadePaymentEntry({ bundleId }: Props) {
                     title={bundle.name}
                     subtitle={PREMADE_COPY.PAYMENT_HEADER_SUBTITLE(fundCount)}
                 />
+
+                <PreselectedGoalBanner />
 
                 <AmountDisplay amount={amountStr} label={PREMADE_COPY.PAYMENT_AMOUNT_LABEL} />
                 <AmountQuickAddChips

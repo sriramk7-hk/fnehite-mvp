@@ -4,38 +4,36 @@ export interface DraftGoalData {
     category: string;
     goalName: string;
     targetAmount: string;
-    targetDate: string; // ISO string for persistence
-    orderIds: string[];
+    targetYear: string;
+    existingSavings: string;
+    expectedInflation: string;
+    expectedReturn: string;
 }
 
 type GoalsState = {
     draftGoal: DraftGoalData | null;
-    isFromGoalFlow: boolean;
-    linkingOrderId: string | null;
     preselectedGoalIdForInvestment: string | null;
 
     setDraftGoal: (data: DraftGoalData | null) => void;
-    setIsFromGoalFlow: (val: boolean) => void;
-    setLinkingOrderId: (id: string | null) => void;
     setPreselectedGoalIdForInvestment: (id: string | null) => void;
+    // Only nulls the create-goal draft. Use when the draft is done but the
+    // preselected goal id must survive (e.g., handing off to the invest flow).
+    clearDraft: () => void;
+    // Full reset — nulls both fields. Use at app-wide cleanup only.
     clear: () => void;
 };
 
 export const useGoalsStore = create<GoalsState>((set) => ({
     draftGoal: null,
-    isFromGoalFlow: false,
-    linkingOrderId: null,
     preselectedGoalIdForInvestment: null,
 
     setDraftGoal: (data) => set({ draftGoal: data }),
-    setIsFromGoalFlow: (val) => set({ isFromGoalFlow: val }),
-    setLinkingOrderId: (id) => set({ linkingOrderId: id }),
     setPreselectedGoalIdForInvestment: (id) => set({ preselectedGoalIdForInvestment: id }),
+
+    clearDraft: () => set({ draftGoal: null }),
 
     clear: () => set({
         draftGoal: null,
-        isFromGoalFlow: false,
-        linkingOrderId: null,
         preselectedGoalIdForInvestment: null,
     }),
 }));

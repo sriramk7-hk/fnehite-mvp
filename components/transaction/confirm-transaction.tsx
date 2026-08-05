@@ -20,7 +20,8 @@ import { useMessage } from "@/context/MessageContext";
 import { router } from "expo-router";
 import { useGoalsStore } from "@/stores/goalsStore";
 import { LinkToGoalModal } from "@/components/goals/link-to-goal-modal";
-import { updateGoalOrders, goalKeys } from "@/api/goals";
+import { PreselectedGoalBanner } from "@/components/goals/preselected-goal-banner";
+import { goalKeys } from "@/api/goals";
 import { useQueryClient } from '@tanstack/react-query';
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { Button, ButtonText } from "@/components/ui/button";
@@ -69,41 +70,23 @@ export function ConfirmTransaction({ onConfirm }: ConfirmTransactionProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { showMessage } = useMessage();
-  const isFromGoalFlow = useGoalsStore(s => s.isFromGoalFlow);
-  const setLinkingOrderId = useGoalsStore(s => s.setLinkingOrderId);
-  const clearGoalDraft = useGoalsStore(s => s.clear);
   const preselectedGoalIdForInvestment = useGoalsStore(s => s.preselectedGoalIdForInvestment);
   const setPreselectedGoalIdForInvestment = useGoalsStore(s => s.setPreselectedGoalIdForInvestment);
   const queryClient = useQueryClient();
-
-  const linkOrderToPreselectedGoal = async (orderId: string) => {
-    if (!preselectedGoalIdForInvestment || !orderId) return false;
-    try {
-      await updateGoalOrders(preselectedGoalIdForInvestment, { linkOrderIds: [orderId], unlinkOrderIds: [] });
-      queryClient.invalidateQueries({ queryKey: goalKeys.all });
-    } catch (err: any) {
-      showMessage({ message: err?.message || 'Order created but failed to link to goal', type: 'error' });
-    }
-    setPreselectedGoalIdForInvestment(null);
-    return true;
-  };
 
   const preLinkedGoal = orders?.[0]?.linkedGoal ?? null;
   const [selectedGoal, setSelectedGoal] = useState<any>(preLinkedGoal);
   const [showLinkModal, setShowLinkModal] = useState(false);
 
-  const handleLinkSuccess = async (orderId: string) => {
-    if (selectedGoal?.goalId && orderId) {
-      try {
-        await updateGoalOrders(selectedGoal.goalId, {
-          linkOrderIds: [orderId],
-          unlinkOrderIds: []
-        });
-        showMessage({ message: `Investment linked to ${selectedGoal.goalName}!`, type: 'success' });
-      } catch (err) {
-        console.error("Failed to link order to goal:", err);
-      }
-    }
+  // Target goal for this transaction: preselected (from goal-flow) wins over manually-picked one.
+  const targetGoalId = preselectedGoalIdForInvestment || selectedGoal?.goalId || undefined;
+
+  // Common cleanup once any order has been created. The webhook `MF_PURCHASE_SUCCESSFUL`
+  // will credit the goal's currentAmount asynchronously; we just invalidate the cache so
+  // the goals views refetch once the user returns to them.
+  const afterOrderCreated = () => {
+    setPreselectedGoalIdForInvestment(null);
+    queryClient.invalidateQueries({ queryKey: goalKeys.all });
   };
 
   // Mutation for creating MF Lumpsum Order
@@ -112,14 +95,16 @@ export function ConfirmTransaction({ onConfirm }: ConfirmTransactionProps) {
     onSuccess: (data: any) => {
       setShowSuccess(true);
       setLoading(false);
-      handleLinkSuccess(data.orderId);
+      afterOrderCreated();
+      if (preselectedGoalIdForInvestment) {
+        showMessage({ message: "Investment created — proceed to payment to fund the goal.", type: "success" });
+      }
       handleNavigatePayment({ orderId: data.orderId, transactionId: data.transactionId, investmentType: ORDER_TYPE.LUMPSUM });
       onConfirm && onConfirm();
     },
-    onError: (error: any) => {
+    onError: () => {
       setLoading(false);
       showMessage({ message: "Order failed", type: "error" });
-      if (isFromGoalFlow) clearGoalDraft();
     },
   });
 
@@ -129,52 +114,37 @@ export function ConfirmTransaction({ onConfirm }: ConfirmTransactionProps) {
     onSuccess: (data: any) => {
       setShowSuccess(true);
       setLoading(false);
-      handleLinkSuccess(data.uniqueBundleOrderId);
+      afterOrderCreated();
+      if (preselectedGoalIdForInvestment) {
+        showMessage({ message: "Investment created — proceed to payment to fund the goal.", type: "success" });
+      }
       handleNavigatePayment({ orderId: data.uniqueBundleOrderId, bundleId: data.bundleId, investmentType: ORDER_TYPE.PREMADE });
       onConfirm && onConfirm();
     },
-    onError: (error: any) => {
+    onError: () => {
       setLoading(false);
       showMessage({ message: "Order failed", type: "error" });
-      if (isFromGoalFlow) clearGoalDraft();
     },
   });
 
   // Mutation for creating MF SIP Order
   const sipMutation = useMutation({
     mutationFn: createMFSIP,
-    onSuccess: async (data: any) => {
+    onSuccess: (data: any) => {
       setShowSuccess(true);
       setLoading(false);
-      if (preselectedGoalIdForInvestment) {
-        await linkOrderToPreselectedGoal(data.orderId);
-        showMessage({ message: "SIP created and linked to goal!", type: "success" });
-        handleNavigateHome();
-        router.push("/(tabs)/(goals)");
-      } else if (isFromGoalFlow) {
-        setLinkingOrderId(data.orderId);
-        showMessage({ message: "SIP Created! Returning to Goal...", type: "success" });
-        handleNavigateHome()
-        router.push("/(goals)/add-member-goals");
-      } else {
-        handleLinkSuccess(data.orderId);
-        router.dismissAll();
-        router.push({
-          pathname: "/(payments)/payment-success",
-          params: { orderId: data.orderId, investmentType: ORDER_TYPE.SIP },
-        });
-      }
+      afterOrderCreated();
+      router.dismissAll();
+      router.push({
+        pathname: "/(payments)/payment-success",
+        params: { orderId: data.orderId, investmentType: ORDER_TYPE.SIP },
+      });
       onConfirm && onConfirm();
     },
-    onError: (error: any) => {
+    onError: () => {
       setLoading(false);
       showMessage({ message: "SIP Order failed", type: "error" });
-      if (isFromGoalFlow) {
-        clearGoalDraft();
-        handleNavigateHome()
-      } else {
-        handleNavigateHome()
-      }
+      handleNavigateHome();
     },
   });
 
@@ -193,6 +163,7 @@ export function ConfirmTransaction({ onConfirm }: ConfirmTransactionProps) {
         investorId: currentMember?.id,
         isin: lumpsumOrder.fund.isin,
         amount: lumpsumOrder.amount,
+        goalId: targetGoalId,
       });
     } else if (sipOrder) {
       sipMutation.mutate({
@@ -203,12 +174,14 @@ export function ConfirmTransaction({ onConfirm }: ConfirmTransactionProps) {
         frequency: sipOrder?.selectedSIPScheme?.frequency,
         startDate: new Date(), // Assuming start date is today, format as YYYY-MM-DD
         totalInstallments: sipOrder?.selectedSIPScheme?.numberOfInstallments,
+        goalId: targetGoalId,
       });
     } else if (premadeOrder) {
       lumpsumBatchMutation.mutate({
         investorId: currentMember?.id,
         totalAmount: premadeOrder?.amount,
-        bundleId: premadeOrder?.premadeId
+        bundleId: premadeOrder?.premadeId,
+        goalId: targetGoalId,
       })
     } else {
       setLoading(false);
@@ -280,7 +253,9 @@ export function ConfirmTransaction({ onConfirm }: ConfirmTransactionProps) {
         </VStack>
       </Surface>
 
-      {!isFromGoalFlow && (
+      {preselectedGoalIdForInvestment ? (
+        <PreselectedGoalBanner />
+      ) : (
         <Surface style={styles.linkSurface}>
           <HStack className="justify-between items-center">
             <VStack space="xs" className="flex-1">
@@ -318,12 +293,14 @@ export function ConfirmTransaction({ onConfirm }: ConfirmTransactionProps) {
 
       <SwipeToConfirm loading={loading} confirmed={loading ? loading : showSuccess} onConfirm={handleConfirmOrder} />
 
-      <LinkToGoalModal
-        isOpen={showLinkModal}
-        onClose={() => setShowLinkModal(false)}
-        onSelect={(goal) => setSelectedGoal(goal)}
-        selectedGoalId={selectedGoal?.goalId}
-      />
+      {!preselectedGoalIdForInvestment && (
+        <LinkToGoalModal
+          isOpen={showLinkModal}
+          onClose={() => setShowLinkModal(false)}
+          onSelect={(goal) => setSelectedGoal(goal)}
+          selectedGoalId={selectedGoal?.goalId}
+        />
+      )}
 
       <SuccessModal loading={loading} visible={showSuccess} durationSeconds={2} message="Transaction confirmed" onDismiss={() => setShowSuccess(false)} />
     </VStack>

@@ -1,7 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { HStack } from '@/components/ui/hstack';
 import { VStack } from '@/components/ui/vstack';
+import { Text } from '@/components/ui/text';
 import { useFundStore, useOrdersStore, useMembersStore } from '@/stores';
 import { NumPad } from '@/components/ui/numpad';
 import { ORDER_TYPE, SIP_FREQUENCY } from '@/constants/fund';
@@ -16,6 +19,9 @@ import { PaymentEntryFooter } from '@/components/payments/payment-entry-footer';
 import { SipDayPill } from '@/components/sip/sip-day-pill';
 import { SipDayPickerSheet } from '@/components/sip/sip-day-picker-sheet';
 import { MandateScrollPicker } from '@/components/sip/mandate-scroll-picker';
+import { LinkToGoalModal } from '@/components/goals/link-to-goal-modal';
+import { PreselectedGoalBanner } from '@/components/goals/preselected-goal-banner';
+import { usePreselectedGoal } from '@/hooks/use-preselected-goal';
 
 const PRESET_ADDS = [1000, 2000, 5000];
 const DEFAULT_SIP_DAY = 3;
@@ -35,6 +41,9 @@ export default function SIPInvestment({ onProceed }: { onProceed: () => void }) 
 	const [mandateId, setMandateId] = useState<string | null>(null);
 	const [sheetOpen, setSheetOpen] = useState(false);
 	const [conflict, setConflict] = useState<CartAddErrorType | null>(null);
+	const [selectedGoal, setSelectedGoal] = useState<any>(null);
+	const [showLinkModal, setShowLinkModal] = useState(false);
+	const { preselectedGoalId } = usePreselectedGoal();
 
 	const amount = parseFloat(amountStr) || 0;
 
@@ -119,6 +128,7 @@ export default function SIPInvestment({ onProceed }: { onProceed: () => void }) 
 				selectedSIPScheme: buildSchemeSnapshot(),
 				amount,
 				installments: PERPETUAL_INSTALLMENTS,
+				linkedGoal: selectedGoal ?? null,
 			},
 		]);
 		onProceed();
@@ -129,12 +139,31 @@ export default function SIPInvestment({ onProceed }: { onProceed: () => void }) 
 			<VStack space="lg" style={styles.top}>
 				<PaymentEntryHeader title="SIP" fund={fund} />
 
+				<PreselectedGoalBanner />
+
 				<View style={styles.spacer} />
 
 				<AmountDisplay amount={amountStr} />
 				<AmountQuickAddChips values={PRESET_ADDS} onAdd={handleAddDelta} />
 
-				<SipDayPill day={sipDay} onPress={() => setSheetOpen(true)} />
+				<HStack space="sm" className="items-center justify-center">
+					<SipDayPill day={sipDay} onPress={() => setSheetOpen(true)} />
+					{!preselectedGoalId && (
+						<Pressable
+							onPress={() => setShowLinkModal(true)}
+							style={[styles.linkPill, selectedGoal && styles.linkPillActive]}
+						>
+							<MaterialCommunityIcons
+								name={selectedGoal ? 'link-variant' : 'link-variant-plus'}
+								size={14}
+								color="#2563eb"
+							/>
+							<Text style={styles.linkPillText} numberOfLines={1}>
+								{selectedGoal ? selectedGoal.goalName : 'Link to Goal'}
+							</Text>
+						</Pressable>
+					)}
+				</HStack>
 			</VStack>
 
 			<View style={styles.bottom}>
@@ -172,6 +201,15 @@ export default function SIPInvestment({ onProceed }: { onProceed: () => void }) 
 				onCancel={() => setConflict(null)}
 				onClearAndRetry={handleClearAndRetry}
 			/>
+
+			{!preselectedGoalId && (
+				<LinkToGoalModal
+					isOpen={showLinkModal}
+					onClose={() => setShowLinkModal(false)}
+					onSelect={(goal) => setSelectedGoal(goal)}
+					selectedGoalId={selectedGoal?.goalId}
+				/>
+			)}
 		</View>
 	);
 }
@@ -196,5 +234,26 @@ const styles = StyleSheet.create({
 	mandateBlock: {
 		paddingHorizontal: 4,
 		paddingBottom: 10,
+	},
+	linkPill: {
+		flexDirection: 'row',
+		alignItems: 'center',
+		gap: 6,
+		paddingHorizontal: 12,
+		paddingVertical: 8,
+		borderRadius: 999,
+		borderWidth: 1,
+		borderColor: '#dbeafe',
+		backgroundColor: '#eff6ff',
+		maxWidth: '55%',
+	},
+	linkPillActive: {
+		borderColor: '#93c5fd',
+		backgroundColor: '#dbeafe',
+	},
+	linkPillText: {
+		fontSize: 12,
+		fontWeight: '600',
+		color: '#1d4ed8',
 	},
 });

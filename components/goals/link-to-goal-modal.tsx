@@ -12,6 +12,7 @@ import { NoData } from '@/components/ui/no-data';
 import { CircularProgress } from '@/components/ui/CircularProgress';
 import constants from '@/constants/constants';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { getCategoryIcon } from '@/data/goals';
 
 interface LinkToGoalModalProps {
     isOpen: boolean;
@@ -19,17 +20,6 @@ interface LinkToGoalModalProps {
     onSelect: (goal: any) => void;
     selectedGoalId?: string | null;
 }
-
-const getCategoryIcon = (category: string) => {
-    switch (category) {
-        case 'education': return '🎓';
-        case 'vehicle': return '🚗';
-        case 'home': return '🏠';
-        case 'gadgets': return '🎮';
-        case 'vacation': return '🏖️';
-        default: return '⭐';
-    }
-};
 
 export function LinkToGoalModal({ isOpen, onClose, onSelect, selectedGoalId }: LinkToGoalModalProps) {
     const currentMember = useMembersStore(s => s.currentMember);
@@ -116,13 +106,13 @@ export function LinkToGoalModal({ isOpen, onClose, onSelect, selectedGoalId }: L
                 </ModalBody>
 
                 <ModalFooter className="mt-6">
-                    <Button variant="outline" action="secondary" onPress={onClose} className="flex-1">
+                    <Button variant="outline" action="secondary" onPress={onClose} className="flex-1 rounded-full">
                         <ButtonText>Cancel</ButtonText>
                     </Button>
                     <Button
                         onPress={handleConfirm}
                         isDisabled={!tempSelectedId}
-                        className={`flex-1 ${!tempSelectedId ? 'bg-slate-300' : 'bg-blue-600'}`}
+                        className={`flex-1 rounded-full ${!tempSelectedId ? 'bg-slate-300' : 'bg-blue-600'}`}
                     >
                         <ButtonText>Confirm</ButtonText>
                     </Button>

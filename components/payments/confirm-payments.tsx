@@ -16,7 +16,7 @@ import { getOrderStatus } from '@/api/fund'
 import { ORDER_TYPE } from '@/constants/fund'
 import { LumpsumProcessingSteps, type LumpsumStep } from '@/components/payments/lumpsum-processing-steps'
 import { useGoalsStore } from '@/stores/goalsStore'
-import { updateGoalOrders, goalKeys } from '@/api/goals'
+import { goalKeys } from '@/api/goals'
 import { holdingsKey } from '@/api/holdings'
 import { investorKeys } from '@/api/investors'
 import { transactionsKey } from '@/api/transactions'
@@ -139,31 +139,14 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
         queryClient.invalidateQueries({ queryKey: holdingsKey.holdings })
         queryClient.invalidateQueries({ queryKey: investorKeys.all })
         queryClient.invalidateQueries({ queryKey: transactionsKey.transactions })
-        const { isFromGoalFlow, setLinkingOrderId, preselectedGoalIdForInvestment, setPreselectedGoalIdForInvestment } = useGoalsStore.getState()
-        if (preselectedGoalIdForInvestment && effectiveOrderId) {
-          try {
-            await updateGoalOrders(preselectedGoalIdForInvestment, { linkOrderIds: [effectiveOrderId], unlinkOrderIds: [] })
-            queryClient.invalidateQueries({ queryKey: goalKeys.all })
-          } catch (linkErr: any) {
-            showMessage({ type: 'error', message: linkErr?.message || 'Order created but failed to link to goal' })
-          }
+        // The order↔goal association was recorded at order-creation. The `MF_PURCHASE_SUCCESSFUL`
+        // webhook is the single writer of goal.currentAmount. Invalidate the goals cache so the
+        // UI refetches once the webhook lands (goals tab also refetches on focus).
+        const { preselectedGoalIdForInvestment, setPreselectedGoalIdForInvestment } = useGoalsStore.getState()
+        if (preselectedGoalIdForInvestment) {
           setPreselectedGoalIdForInvestment(null)
-          showSuccessModal('Invested and linked to goal!')
-          setTimeout(() => {
-            router.dismissAll()
-            router.push('/(tabs)/(goals)')
-          }, 1200)
-          return
         }
-        if (isFromGoalFlow) {
-          setLinkingOrderId(effectiveOrderId)
-          showSuccessModal('Investment created! Returning to goal...')
-          setTimeout(() => {
-            router.dismissAll()
-            router.push('/(goals)/add-member-goals')
-          }, 1200)
-          return
-        }
+        queryClient.invalidateQueries({ queryKey: goalKeys.all })
         showSuccessModal('Payment successful!')
         setTimeout(() => {
           router.replace({

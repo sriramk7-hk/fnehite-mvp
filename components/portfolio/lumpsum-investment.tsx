@@ -18,8 +18,10 @@ import { AmountDisplay } from '@/components/payments/amount-display';
 import { AmountQuickAddChips } from '@/components/payments/amount-quick-add-chips';
 import { PaymentEntryFooter } from '@/components/payments/payment-entry-footer';
 import { LinkToGoalModal } from '@/components/goals/link-to-goal-modal';
+import { PreselectedGoalBanner } from '@/components/goals/preselected-goal-banner';
 import InvestmentCalculator from '@/components/portfolio/investment-calculator';
 import { useAmountInput } from '@/hooks/use-amount-input';
+import { usePreselectedGoal } from '@/hooks/use-preselected-goal';
 import {
 	Actionsheet,
 	ActionsheetBackdrop,
@@ -56,6 +58,7 @@ export default function LumpsumInvestment({ onProceed }: { onProceed: () => void
 	const currentMember = useMembersStore((s) => s.currentMember);
 
 	const fund = useFundStore((s) => s.currentFund);
+	const { preselectedGoalId } = usePreselectedGoal();
 
 	const navLabel = useMemo(() => formatDayMonth(nextBusinessDay(new Date())), []);
 
@@ -105,6 +108,8 @@ export default function LumpsumInvestment({ onProceed }: { onProceed: () => void
 			<VStack space="lg" style={styles.top}>
 				<PaymentEntryHeader title="One-time" fund={fund} />
 
+				<PreselectedGoalBanner />
+
 				<View style={styles.spacer} />
 
 				<AmountDisplay amount={amountStr} />
@@ -116,19 +121,21 @@ export default function LumpsumInvestment({ onProceed }: { onProceed: () => void
 				</HStack>
 
 				<HStack space="sm" style={styles.optionsRow}>
-					<Pressable
-						onPress={() => setShowLinkModal(true)}
-						style={[styles.optionPill, selectedGoal && styles.optionPillActive]}
-					>
-						<MaterialCommunityIcons
-							name={selectedGoal ? 'link-variant' : 'link-variant-plus'}
-							size={14}
-							color="#2563eb"
-						/>
-						<Text style={styles.optionPillText} numberOfLines={1}>
-							{selectedGoal ? selectedGoal.goalName : 'Link to Goal'}
-						</Text>
-					</Pressable>
+					{!preselectedGoalId && (
+						<Pressable
+							onPress={() => setShowLinkModal(true)}
+							style={[styles.optionPill, selectedGoal && styles.optionPillActive]}
+						>
+							<MaterialCommunityIcons
+								name={selectedGoal ? 'link-variant' : 'link-variant-plus'}
+								size={14}
+								color="#2563eb"
+							/>
+							<Text style={styles.optionPillText} numberOfLines={1}>
+								{selectedGoal ? selectedGoal.goalName : 'Link to Goal'}
+							</Text>
+						</Pressable>
+					)}
 
 					<Pressable
 						onPress={() => setShowCalculator(true)}
@@ -156,12 +163,14 @@ export default function LumpsumInvestment({ onProceed }: { onProceed: () => void
 				onClearAndRetry={handleClearAndRetry}
 			/>
 
-			<LinkToGoalModal
-				isOpen={showLinkModal}
-				onClose={() => setShowLinkModal(false)}
-				onSelect={(goal) => setSelectedGoal(goal)}
-				selectedGoalId={selectedGoal?.goalId}
-			/>
+			{!preselectedGoalId && (
+				<LinkToGoalModal
+					isOpen={showLinkModal}
+					onClose={() => setShowLinkModal(false)}
+					onSelect={(goal) => setSelectedGoal(goal)}
+					selectedGoalId={selectedGoal?.goalId}
+				/>
+			)}
 
 			<Actionsheet isOpen={showCalculator} onClose={() => setShowCalculator(false)}>
 				<ActionsheetBackdrop />
