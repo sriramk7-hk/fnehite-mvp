@@ -85,11 +85,13 @@ export default function HomeScreen() {
           <>
             <MemberWealthSummary />
             <MemberQuickActions onAction={handleAction} />
-            <TopHoldingsCard
-              holdings={holdings}
-              isLoading={isHoldingsLoading}
-              onViewAll={() => router.push('/(portfolio)/portfolio-detail')}
-            />
+            {holdings.length > 0 && (
+              <TopHoldingsCard
+                holdings={holdings}
+                isLoading={isHoldingsLoading}
+                onViewAll={() => router.push('/(portfolio)/portfolio-detail')}
+              />
+            )}
             <MemberActivityCard
               pendingOrders={pendingOrders}
               sipOrders={sipOrders}
