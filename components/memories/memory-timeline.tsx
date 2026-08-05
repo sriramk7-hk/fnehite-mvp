@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
 import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { HStack } from '@/components/ui/hstack';
 import { VStack } from '@/components/ui/vstack';
@@ -11,9 +12,10 @@ import { useTimeline, useGoalTimeline, useFamilyTimeline } from '@/hooks/useMemo
 import { useMembersStore } from '@/stores/membersStore';
 import { getR2PublicUrl } from '@/utils/upload';
 import { usePaginatedList } from '@/hooks/usePaginatedList';
-import { ACCENT_COLORS } from '@/constants/theme';
+import { RADIUS, SHADOW_CARD, type FinhitePalette } from '@/constants/theme';
+import { useFinhiteTheme } from '@/hooks/use-finhite-theme';
 import { TIMELINE_ENTRY_TYPE, MEMORY_FILTER, type MemoryFilter } from '@/enums/memory';
-import { TIMELINE_DOT_COLOR } from '@/constants/memory';
+import { getTimelineDotColor } from '@/constants/memory';
 import {
   groupByMonth,
   filterTimeline,
@@ -36,7 +38,8 @@ import { MemberJoinedCard } from './member-joined-card';
 import { GoalWonCard } from './goal-won-card';
 
 const SPINE_LEFT = 11;
-const DOT_SIZE = 14;
+const DOT_SIZE = 13;
+const DOT_BORDER = 3;
 const GUTTER_WIDTH = 32;
 
 type Variant = 'spine' | 'flat';
@@ -44,30 +47,37 @@ type Variant = 'spine' | 'flat';
 // ---------- Card variants ----------
 
 const MemoryPhotoCard: React.FC<{ entry: MemoryEntry }> = ({ entry }) => {
+  const theme = useFinhiteTheme();
   const attachment = entry.attachments?.[0];
   const uri = attachment?.storageKey ? getR2PublicUrl(attachment.storageKey) : null;
 
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, cardSurface(theme)]}>
       {uri ? (
         <View style={styles.imageWrap}>
           <Image source={{ uri }} style={styles.image} contentFit="cover" />
-          <View style={styles.datePill}>
-            <Text style={styles.datePillText}>{formatShortDate(entry.date)}</Text>
+          <View style={[styles.typePill, { backgroundColor: 'rgba(255,255,255,0.9)' }]}>
+            <Text style={[styles.typePillText, { color: theme.primary }]}>📷 Photo</Text>
           </View>
         </View>
       ) : null}
       <VStack style={styles.cardBody} space="xs">
-        <Text style={styles.cardTitle}>{entry.title}</Text>
+        <Text style={[styles.cardTitle, { color: theme.ink }]}>{entry.title}</Text>
+        <Text style={[styles.hint, { color: theme.muted }]}>
+          {formatShortDate(entry.date)}
+          {entry.investor ? ` · by ${entry.investor.name}` : ''}
+        </Text>
         {entry.description ? (
-          <Text style={styles.cardDesc}>{entry.description}</Text>
+          <Text style={[styles.cardDesc, { color: theme.muted }]}>{entry.description}</Text>
         ) : null}
         {(entry.goal || entry.spentAmount != null) ? (
           <HStack style={styles.chipRow} space="sm">
             {entry.goal ? <GoalLinkedChip goalName={entry.goal.goalName} variant="via" /> : null}
             {entry.spentAmount != null ? (
-              <View style={styles.spentChip}>
-                <Text style={styles.spentChipText}>{formatSpent(entry.spentAmount)}</Text>
+              <View style={[styles.spentChip, { backgroundColor: theme.surface2 }]}>
+                <Text style={[styles.spentChipText, { color: theme.ink2 }]}>
+                  {formatSpent(entry.spentAmount)}
+                </Text>
               </View>
             ) : null}
           </HStack>
@@ -82,58 +92,68 @@ const MemoryPhotoCard: React.FC<{ entry: MemoryEntry }> = ({ entry }) => {
   );
 };
 
-const MemoryTextCard: React.FC<{ entry: MemoryEntry }> = ({ entry }) => (
-  <View style={[styles.card, styles.cardPadded]}>
-    <Text style={styles.cardTitle}>{entry.title}</Text>
-    {entry.description ? (
-      <Text style={[styles.cardDesc, { marginTop: 4 }]}>{entry.description}</Text>
-    ) : null}
-    {entry.investor ? (
-      <View style={{ marginTop: 8 }}>
-        <MemoryCreatorBadge investor={entry.investor} />
-      </View>
-    ) : null}
-    <Text style={styles.footerDate}>{formatFullDate(entry.date)}</Text>
-  </View>
-);
-
-const AutoMilestoneCard: React.FC<{ entry: AutoMilestoneEntry }> = ({ entry }) => (
-  <View style={[styles.card, styles.cardPadded]}>
-    <HStack space="md" style={{ alignItems: 'center' }}>
-      <View style={styles.tile}>
-        <Ionicons name="trophy-outline" size={20} color="#d97706" />
-      </View>
-      <VStack style={{ flex: 1 }} space="xs">
-        <Text style={styles.cardTitle}>{entry.title}</Text>
-        <Text style={styles.subMuted}>Auto-milestone · {formatFullDate(entry.date)}</Text>
-      </VStack>
-    </HStack>
-    <View style={{ marginTop: 10 }}>
-      <ProgressBar
-        percent={entry.progressPercent}
-        width="fluid"
-        height={6}
-        backgroundColor="#fef3c7"
-        fillColor="#f59e0b"
-      />
+const MemoryTextCard: React.FC<{ entry: MemoryEntry }> = ({ entry }) => {
+  const theme = useFinhiteTheme();
+  return (
+    <View style={[styles.card, styles.cardPadded, cardSurface(theme)]}>
+      <Text style={[styles.cardTitle, { color: theme.ink }]}>{entry.title}</Text>
+      {entry.description ? (
+        <Text style={[styles.cardDesc, { color: theme.muted, marginTop: 4 }]}>{entry.description}</Text>
+      ) : null}
+      {entry.investor ? (
+        <View style={{ marginTop: 8 }}>
+          <MemoryCreatorBadge investor={entry.investor} />
+        </View>
+      ) : null}
+      <Text style={[styles.footerDate, { color: theme.muted }]}>{formatFullDate(entry.date)}</Text>
     </View>
-    {entry.investor ? (
-      <View style={{ marginTop: 10 }}>
-        <MemoryCreatorBadge investor={entry.investor} />
-      </View>
-    ) : null}
-  </View>
-);
+  );
+};
 
-const EventCard: React.FC<{ entry: EventEntry }> = ({ entry }) => (
-  <View style={[styles.card, styles.cardPadded]}>
-    <Text style={styles.cardTitle}>{entry.title}</Text>
-    {entry.description ? (
-      <Text style={[styles.cardDesc, { marginTop: 4 }]}>{entry.description}</Text>
-    ) : null}
-    <Text style={styles.footerDate}>{formatFullDate(entry.date)}</Text>
-  </View>
-);
+const AutoMilestoneCard: React.FC<{ entry: AutoMilestoneEntry }> = ({ entry }) => {
+  const theme = useFinhiteTheme();
+  const showProgress = typeof entry.progressPercent === 'number' && entry.progressPercent > 0;
+  return (
+    <View style={[styles.card, styles.cardPadded, cardSurface(theme), { borderLeftWidth: 4, borderLeftColor: theme.green }]}>
+      <View style={[styles.pill, { backgroundColor: theme.greenSoft, alignSelf: 'flex-start' }]}>
+        <Text style={[styles.pillText, { color: theme.green }]}>🏁 Financial milestone</Text>
+      </View>
+      <Text style={[styles.cardTitle, { color: theme.ink, marginTop: 9 }]}>{entry.title}</Text>
+      <Text style={[styles.hint, { color: theme.muted, marginTop: 3 }]}>
+        {formatFullDate(entry.date)} · automatic milestone
+      </Text>
+      {showProgress ? (
+        <View style={{ marginTop: 10 }}>
+          <ProgressBar
+            percent={entry.progressPercent}
+            width="fluid"
+            height={6}
+            backgroundColor={theme.goldSoft}
+            fillColor={theme.gold}
+          />
+        </View>
+      ) : null}
+      {entry.investor ? (
+        <View style={{ marginTop: 10 }}>
+          <MemoryCreatorBadge investor={entry.investor} />
+        </View>
+      ) : null}
+    </View>
+  );
+};
+
+const EventCard: React.FC<{ entry: EventEntry }> = ({ entry }) => {
+  const theme = useFinhiteTheme();
+  return (
+    <View style={[styles.card, styles.cardPadded, cardSurface(theme)]}>
+      <Text style={[styles.cardTitle, { color: theme.ink }]}>{entry.title}</Text>
+      {entry.description ? (
+        <Text style={[styles.cardDesc, { color: theme.muted, marginTop: 4 }]}>{entry.description}</Text>
+      ) : null}
+      <Text style={[styles.footerDate, { color: theme.muted }]}>{formatFullDate(entry.date)}</Text>
+    </View>
+  );
+};
 
 const renderCard = (entry: TimelineEntry) => {
   switch (entry.type) {
@@ -157,33 +177,40 @@ const renderCard = (entry: TimelineEntry) => {
 // ---------- Row / group / list ----------
 
 const TimelineRow: React.FC<{ entry: TimelineEntry; variant: Variant }> = ({ entry, variant }) => {
+  const theme = useFinhiteTheme();
   if (variant === 'flat') {
     return <View style={styles.flatRow}>{renderCard(entry)}</View>;
   }
-  const dotColor = TIMELINE_DOT_COLOR[entry.type];
+  const dotColor = getTimelineDotColor(theme, entry.type);
   return (
     <View style={styles.row}>
       <View style={styles.gutter}>
-        <View style={[styles.dot, { backgroundColor: '#fff', borderColor: dotColor }]}>
-          <View style={[styles.dotInner, { backgroundColor: dotColor }]} />
-        </View>
+        <View
+          style={[
+            styles.dot,
+            { backgroundColor: dotColor, borderColor: theme.bg },
+          ]}
+        />
       </View>
       <View style={styles.cardWrap}>{renderCard(entry)}</View>
     </View>
   );
 };
 
-const MonthSection: React.FC<{ group: MonthGroup; variant: Variant }> = ({ group, variant }) => (
-  <View>
-    <View style={styles.monthRow}>
-      <Text style={styles.monthLabel}>{group.label}</Text>
-      <View style={styles.monthRule} />
+const MonthSection: React.FC<{ group: MonthGroup; variant: Variant }> = ({ group, variant }) => {
+  const theme = useFinhiteTheme();
+  return (
+    <View>
+      <View style={styles.monthRow}>
+        <Text style={[styles.monthLabel, { color: theme.muted }]}>{group.label}</Text>
+        <View style={[styles.monthRule, { backgroundColor: theme.line }]} />
+      </View>
+      {group.entries.map((entry) => (
+        <TimelineRow key={entry.id} entry={entry} variant={variant} />
+      ))}
     </View>
-    {group.entries.map((entry) => (
-      <TimelineRow key={entry.id} entry={entry} variant={variant} />
-    ))}
-  </View>
-);
+  );
+};
 
 interface MemoryTimelineProps {
   // Data source: exactly one of these should apply.
@@ -206,6 +233,7 @@ export function MemoryTimeline({
   limit,
   onEndReachedRef,
 }: MemoryTimelineProps) {
+  const theme = useFinhiteTheme();
   const currentMember = useMembersStore(s => s.currentMember);
   const resolvedId = investorId || currentMember?.id || '';
 
@@ -256,7 +284,7 @@ export function MemoryTimeline({
           <MonthSection key={group.key} group={group} variant="flat" />
         ))}
         {hasMore ? (
-          <ActivityIndicator color={ACCENT_COLORS.finhite_blue} style={{ paddingVertical: 12 }} />
+          <ActivityIndicator color={theme.primary} style={{ paddingVertical: 12 }} />
         ) : null}
       </View>
     );
@@ -265,17 +293,28 @@ export function MemoryTimeline({
   return (
     <View style={styles.container}>
       <View style={styles.spineWrap}>
-        <View style={styles.spine} pointerEvents="none" />
+        <LinearGradient
+          colors={[theme.gold, theme.primary]}
+          start={{ x: 0.5, y: 0 }}
+          end={{ x: 0.5, y: 1 }}
+          style={styles.spine}
+          pointerEvents="none"
+        />
         {groups.map((group) => (
           <MonthSection key={group.key} group={group} variant="spine" />
         ))}
       </View>
       {hasMore ? (
-        <ActivityIndicator color={ACCENT_COLORS.finhite_blue} style={{ paddingVertical: 12 }} />
+        <ActivityIndicator color={theme.primary} style={{ paddingVertical: 12 }} />
       ) : null}
     </View>
   );
 }
+
+const cardSurface = (theme: FinhitePalette) => ({
+  backgroundColor: theme.surface,
+  borderColor: theme.line,
+});
 
 const styles = StyleSheet.create({
   container: {
@@ -290,10 +329,8 @@ const styles = StyleSheet.create({
     left: SPINE_LEFT,
     top: 10,
     bottom: 10,
-    width: 2,
-    backgroundColor: '#7dd3fc',
-    opacity: 0.5,
-    borderRadius: 1,
+    width: 3,
+    borderRadius: 2,
   },
 
   // Month header row
@@ -302,19 +339,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: 12,
     marginBottom: 10,
-    paddingHorizontal: 4,
+    paddingLeft: GUTTER_WIDTH,
+    paddingRight: 4,
   },
   monthLabel: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#64748b',
     letterSpacing: 1.2,
     marginRight: 10,
   },
   monthRule: {
     flex: 1,
     height: 1,
-    backgroundColor: '#e2e8f0',
   },
 
   // Entry row (spine)
@@ -332,15 +368,8 @@ const styles = StyleSheet.create({
     width: DOT_SIZE,
     height: DOT_SIZE,
     borderRadius: DOT_SIZE / 2,
-    borderWidth: 3,
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderWidth: DOT_BORDER,
     marginLeft: SPINE_LEFT - DOT_SIZE / 2 + 1,
-  },
-  dotInner: {
-    width: 4,
-    height: 4,
-    borderRadius: 2,
   },
   cardWrap: {
     flex: 1,
@@ -354,16 +383,10 @@ const styles = StyleSheet.create({
 
   // Cards (shared)
   card: {
-    backgroundColor: '#ffffff',
-    borderRadius: 16,
+    borderRadius: RADIUS.card,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: '#f1f5f9',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 6,
-    elevation: 1,
+    ...SHADOW_CARD,
   },
   cardPadded: {
     padding: 14,
@@ -372,29 +395,26 @@ const styles = StyleSheet.create({
     padding: 14,
   },
   cardTitle: {
-    fontSize: 15,
+    fontSize: 14.5,
     fontWeight: '700',
-    color: '#0f172a',
   },
   cardDesc: {
     fontSize: 13,
-    color: '#64748b',
     lineHeight: 18,
   },
-  subMuted: {
-    fontSize: 12,
-    color: '#94a3b8',
+  hint: {
+    fontSize: 11.5,
+    lineHeight: 16,
   },
   footerDate: {
     fontSize: 12,
-    color: '#94a3b8',
     marginTop: 8,
   },
 
   // Photo memory
   imageWrap: {
     width: '100%',
-    height: 160,
+    height: 150,
     backgroundColor: '#334155',
     position: 'relative',
   },
@@ -402,25 +422,17 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
-  datePill: {
+  typePill: {
     position: 'absolute',
     top: 12,
-    right: 12,
-    backgroundColor: 'rgba(15, 23, 42, 0.85)',
+    left: 12,
     borderRadius: 999,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.25,
-    shadowRadius: 2,
-    elevation: 2,
+    paddingHorizontal: 11,
+    paddingVertical: 5,
   },
-  datePillText: {
-    color: '#fff',
+  typePillText: {
     fontSize: 11,
     fontWeight: '700',
-    letterSpacing: 0.5,
   },
 
   // Chips
@@ -431,24 +443,23 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   spentChip: {
-    backgroundColor: '#f1f5f9',
     borderRadius: 999,
     paddingHorizontal: 10,
     paddingVertical: 4,
   },
   spentChipText: {
-    color: '#334155',
     fontSize: 12,
     fontWeight: '600',
   },
 
-  // Auto-milestone tile
-  tile: {
-    width: 40,
-    height: 40,
-    borderRadius: 10,
-    backgroundColor: '#fef3c7',
-    alignItems: 'center',
-    justifyContent: 'center',
+  // Milestone pill
+  pill: {
+    borderRadius: 999,
+    paddingHorizontal: 11,
+    paddingVertical: 5,
+  },
+  pillText: {
+    fontSize: 11,
+    fontWeight: '700',
   },
 });

@@ -7,6 +7,8 @@ import { InitialAvatar } from '@/components/ui/InitialsAvatar';
 import { Image } from '@/components/ui/image';
 import { getR2PublicUrl } from '@/utils/upload';
 import { getRoleLabel, formatShortDate } from '@/utils/memory';
+import { RADIUS, SHADOW_CARD } from '@/constants/theme';
+import { useFinhiteTheme } from '@/hooks/use-finhite-theme';
 import type { MemberJoinedEntry } from '@/api/memories';
 
 interface Props {
@@ -14,9 +16,15 @@ interface Props {
 }
 
 export const MemberJoinedCard: React.FC<Props> = ({ entry }) => {
+  const theme = useFinhiteTheme();
   const { investor } = entry;
   return (
-    <View style={styles.card}>
+    <View
+      style={[
+        styles.card,
+        { backgroundColor: theme.surface, borderColor: theme.line, borderLeftColor: theme.primary },
+      ]}
+    >
       <HStack space="md" style={styles.row}>
         {investor.profileImage ? (
           <Image
@@ -29,8 +37,8 @@ export const MemberJoinedCard: React.FC<Props> = ({ entry }) => {
           <InitialAvatar name={investor.name} size={44} />
         )}
         <VStack style={{ flex: 1 }} space="xs">
-          <Text style={styles.title}>{entry.title}</Text>
-          <Text style={styles.meta}>
+          <Text style={[styles.title, { color: theme.ink }]}>{entry.title}</Text>
+          <Text style={[styles.meta, { color: theme.muted }]}>
             {getRoleLabel(investor.role)} · {formatShortDate(entry.date)}
           </Text>
         </VStack>
@@ -42,15 +50,15 @@ export const MemberJoinedCard: React.FC<Props> = ({ entry }) => {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#f0fdf4',
-    borderRadius: 16,
+    borderRadius: RADIUS.card,
     padding: 14,
     borderWidth: 1,
-    borderColor: '#bbf7d0',
+    borderLeftWidth: 4,
+    ...SHADOW_CARD,
   },
   row: { alignItems: 'center' },
   avatar: { width: 44, height: 44, borderRadius: 22 },
-  title: { fontSize: 15, fontWeight: '700', color: '#0f172a' },
-  meta: { fontSize: 12, color: '#166534' },
+  title: { fontSize: 14.5, fontWeight: '700' },
+  meta: { fontSize: 12 },
   emoji: { fontSize: 22 },
 });

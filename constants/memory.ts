@@ -1,4 +1,5 @@
 import { MEMBER_ROLE, MEMORY_FILTER, TIMELINE_ENTRY_TYPE, type MemberRole, type TimelineEntryType } from "@/enums/memory";
+import type { FinhitePalette } from "@/constants/theme";
 
 export const MEMORY_CTA_COPY = {
     SUCCESS_TITLE: "Investment complete",
@@ -21,13 +22,15 @@ export const FILTER_LABEL = {
     [MEMORY_FILTER.GOAL_WINS]: "Goal wins",
 } as const;
 
-export const TIMELINE_DOT_COLOR: Record<TimelineEntryType, string> = {
-    [TIMELINE_ENTRY_TYPE.MEMORY]: "#06b6d4",
-    [TIMELINE_ENTRY_TYPE.AUTO_MILESTONE]: "#f59e0b",
-    [TIMELINE_ENTRY_TYPE.EVENT]: "#a855f7",
-    [TIMELINE_ENTRY_TYPE.MEMBER_JOINED]: "#22c55e",
-    [TIMELINE_ENTRY_TYPE.GOAL_WON]: "#ec4899",
-};
+export function getTimelineDotColor(theme: FinhitePalette, type: TimelineEntryType): string {
+    switch (type) {
+        case TIMELINE_ENTRY_TYPE.MEMORY: return theme.gold;
+        case TIMELINE_ENTRY_TYPE.AUTO_MILESTONE: return theme.green;
+        case TIMELINE_ENTRY_TYPE.EVENT: return theme.coral;
+        case TIMELINE_ENTRY_TYPE.MEMBER_JOINED: return theme.primary;
+        case TIMELINE_ENTRY_TYPE.GOAL_WON: return theme.coral;
+    }
+}
 
 export const MONTH_NAMES = [
     "JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE",
