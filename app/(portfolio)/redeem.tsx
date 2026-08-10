@@ -15,6 +15,7 @@ import { ACCENT_COLORS } from '@/constants/theme';
 import { useCurrentHoldingStore } from '@/stores/current-holding-store';
 import { useRedemptionStore } from '@/stores/redemption-store';
 import { useMembersStore } from '@/stores/membersStore';
+import { useGuardianOfCurrentMember } from '@/hooks/useGuardianOfCurrentMember';
 import { useAmountInput } from '@/hooks/use-amount-input';
 import { formatWithCommas } from '@/utils/util';
 import constants from '@/constants/constants';
@@ -48,6 +49,8 @@ export default function RedeemScreen() {
     const fundWithMeta = useCurrentHoldingStore((s) => s.holding);
     const setOrder = useRedemptionStore((s) => s.setOrder);
     const currentMember = useMembersStore((s) => s.currentMember);
+    const guardian = useGuardianOfCurrentMember();
+    const isRecordOnly = !!currentMember?.recordOnly;
 
     const { amountStr, amount, handleKey, setAmountStr } = useAmountInput('');
 
@@ -57,7 +60,8 @@ export default function RedeemScreen() {
     const totalUnits = holding?.totalUnits ?? 0;
     const currentNav = totalUnits > 0 ? availableValue / totalUnits : 0;
 
-    const primaryBank = currentMember?.banks?.find((b) => b.isPrimary) ?? currentMember?.banks?.[0];
+    const bankSource = isRecordOnly ? guardian : currentMember;
+    const primaryBank = bankSource?.banks?.find((b) => b.isPrimary) ?? bankSource?.banks?.[0];
 
     const transferDate = formatTransferDate(nextBusinessDay(nextBusinessDay(new Date())));
 
@@ -151,7 +155,10 @@ export default function RedeemScreen() {
                             <Text style={styles.bankName}>
                                 {primaryBank.bankName} {maskAccount(primaryBank.accountNumber)}
                             </Text>
-                            <Text style={styles.bankSub}>Expected transfer by {transferDate}</Text>
+                            <Text style={styles.bankSub}>
+                                Expected transfer by {transferDate}
+                                {isRecordOnly && guardian ? ` · via ${guardian.name}` : ''}
+                            </Text>
                         </VStack>
                     </HStack>
                 ) : (

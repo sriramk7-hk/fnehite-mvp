@@ -186,7 +186,8 @@ export function WealthCardV2({
                 Est. returns
               </Text>
               <AnimatedNumber
-                value={estReturns}
+                value={Number(estReturns.toFixed(2))}
+                decimals={2}
                 prefix={`${isReturnsPositive ? "+" : "−"}${constants.CURRENCY_SYMBOL}`}
                 style={{
                   color: isReturnsPositive ? positiveColor : negativeColor,
@@ -216,7 +217,7 @@ export function WealthCardV2({
                 XIRR
               </Text>
               <AnimatedNumber
-                value={xirr}
+                value={Number(xirr.toFixed(2))}
                 suffix="%"
                 style={{
                   color: isXirrPositive ? positiveColor : negativeColor,

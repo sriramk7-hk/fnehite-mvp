@@ -5,6 +5,10 @@ export interface Member {
   pan: string;
   dateOfBirth: string;
   isMember: boolean;
+  isMinor?: boolean;
+  recordOnly?: boolean;
+  guardianInvestorProfileId?: string | null;
+  guardianName?: string | null;
   imageUrl: string;
   isPanVerified: boolean;
   investedAmount: number;

@@ -27,7 +27,7 @@ export default function HomeScreen() {
     queryFn: getInvestors,
   });
 
-  const { holdings, isHoldingsLoading, pendingOrders, sipOrders, transactions } =
+  const { holdings, isHoldingsLoading, pendingOrders, sipOrders, transactions, refetch: refetchPortfolio } =
     useMemberPortfolioData();
 
   React.useEffect(() => {
@@ -52,11 +52,11 @@ export default function HomeScreen() {
   const onRefresh = React.useCallback(async () => {
     setRefreshing(true);
     try {
-      await investorsQuery.refetch();
+      await Promise.all([investorsQuery.refetch(), refetchPortfolio()]);
     } finally {
       setRefreshing(false);
     }
-  }, [investorsQuery.refetch]);
+  }, [investorsQuery.refetch, refetchPortfolio]);
 
   const handleAction = (action: MemberActionValue) => {
     switch (action) {

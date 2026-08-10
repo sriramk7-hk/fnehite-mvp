@@ -18,6 +18,7 @@ import { CopyField } from '@/components/ui/copy-field';
 import { THEME_COLORS } from '@/constants/theme';
 import { useMembersStore } from '@/stores/membersStore';
 import { getNomineesByMember, memberKeys } from '@/api/member';
+import { GovernedByGuardianCard } from '@/components/members/governed-by-guardian-card';
 
 export default function AccountDetailsScreen() {
   const router = useRouter();
@@ -25,10 +26,12 @@ export default function AccountDetailsScreen() {
   const investorId = id as string;
   const currentMember = useMembersStore((s) => s.currentMember);
 
+  const isRecordOnly = !!currentMember?.recordOnly;
+
   const nomineesQuery = useQuery({
     queryKey: memberKeys.nominees(investorId),
     queryFn: () => getNomineesByMember(investorId),
-    enabled: !!investorId,
+    enabled: !!investorId && !isRecordOnly,
   });
 
   const activeCount = (nomineesQuery.data?.nominees ?? []).filter((n) => n.isActive).length;
@@ -70,80 +73,88 @@ export default function AccountDetailsScreen() {
             label="Personal details"
             onPress={goToPersonalDetails}
           />
-          <ListRow
-            icon={<Users size={20} color="#0f172a" />}
-            label="Nominees"
-            subtitle={nomineeSubtitle}
-            divider
-            showChevron={activeCount > 0}
-            onPress={activeCount > 0 ? goToNominees : undefined}
-            rightSlot={
-              activeCount === 0 ? (
-                <Pressable onPress={goToAddNominee} style={styles.addPill}>
-                  <Text style={styles.addPillText}>Add nominees</Text>
-                </Pressable>
-              ) : undefined
-            }
-          />
+          {!isRecordOnly && (
+            <ListRow
+              icon={<Users size={20} color="#0f172a" />}
+              label="Nominees"
+              subtitle={nomineeSubtitle}
+              divider
+              showChevron={activeCount > 0}
+              onPress={activeCount > 0 ? goToNominees : undefined}
+              rightSlot={
+                activeCount === 0 ? (
+                  <Pressable onPress={goToAddNominee} style={styles.addPill}>
+                    <Text style={styles.addPillText}>Add nominees</Text>
+                  </Pressable>
+                ) : undefined
+              }
+            />
+          )}
         </Surface>
 
-        {/* TRADING DETAILS */}
-        <SectionLabel title="Trading Details" />
-        <Surface className="rounded-xl overflow-hidden">
-          <CopyField label="Unique Client Code" value={uniqueClientCode} copyable first />
-          <CopyField label="Segments" value={segments} rightAction="chevron" onPress={() => { }} />
-        </Surface>
+        {isRecordOnly ? (
+          <GovernedByGuardianCard />
+        ) : (
+          <>
+            {/* TRADING DETAILS */}
+            <SectionLabel title="Trading Details" />
+            <Surface className="rounded-xl overflow-hidden">
+              <CopyField label="Unique Client Code" value={uniqueClientCode} copyable first />
+              <CopyField label="Segments" value={segments} rightAction="chevron" onPress={() => { }} />
+            </Surface>
 
-        {/* DEMAT DETAILS */}
-        <SectionLabel title="Demat Details" />
-        <Surface className="rounded-xl overflow-hidden">
-          <CopyField label="Demat Acc Number / BOID" value={(currentMember as any)?.dematAccountNumber} copyable first />
-          <CopyField label="DP ID" value={(currentMember as any)?.dpId} copyable />
-          <CopyField label="Depository Participant (DP)" value={(currentMember as any)?.dpName} copyable />
-          <CopyField label="Depository Name" value={(currentMember as any)?.depositoryName} copyable />
-          <CopyField label="Sell Authorisation" value={(currentMember as any)?.sellAuthorisation ?? 'eDIS'} rightAction="chevron" onPress={() => { }} />
-        </Surface>
+            {/* DEMAT DETAILS */}
+            <SectionLabel title="Demat Details" />
+            <Surface className="rounded-xl overflow-hidden">
+              <CopyField label="Demat Acc Number / BOID" value={(currentMember as any)?.dematAccountNumber} copyable first />
+              <CopyField label="DP ID" value={(currentMember as any)?.dpId} copyable />
+              <CopyField label="Depository Participant (DP)" value={(currentMember as any)?.dpName} copyable />
+              <CopyField label="Depository Name" value={(currentMember as any)?.depositoryName} copyable />
+              <CopyField label="Sell Authorisation" value={(currentMember as any)?.sellAuthorisation ?? 'eDIS'} rightAction="chevron" onPress={() => { }} />
+            </Surface>
 
-        {/* DOCUMENTS */}
-        <SectionLabel title="Documents" />
-        <Surface className="rounded-xl overflow-hidden">
-          <ListRow
-            icon={<ClipboardList size={20} color="#0f172a" />}
-            label="Account related forms"
-            subtitle="KYC, Account opening form"
-            onPress={() => { }}
-          />
-          <ListRow
-            icon={<FileText size={20} color="#0f172a" />}
-            label="SEBI related documents"
-            onPress={() => { }}
-            divider
-          />
-          <ListRow
-            icon={<FileIcon size={20} color="#0f172a" />}
-            label="Risk Policy"
-            onPress={() => { }}
-            divider
-          />
-        </Surface>
+            {/* DOCUMENTS */}
+            <SectionLabel title="Documents" />
+            <Surface className="rounded-xl overflow-hidden">
+              <ListRow
+                icon={<ClipboardList size={20} color="#0f172a" />}
+                label="Account related forms"
+                subtitle="KYC, Account opening form"
+                onPress={() => { }}
+              />
+              <ListRow
+                icon={<FileText size={20} color="#0f172a" />}
+                label="SEBI related documents"
+                onPress={() => { }}
+                divider
+              />
+              <ListRow
+                icon={<FileIcon size={20} color="#0f172a" />}
+                label="Risk Policy"
+                onPress={() => { }}
+                divider
+              />
+            </Surface>
 
-        {/* MORE */}
-        <SectionLabel title="More" />
-        <Surface className="rounded-xl overflow-hidden">
-          <ListRow
-            icon={<AlertCircle size={20} color="#0f172a" />}
-            label="Report suspicious activity"
-            onPress={() => { }}
-          />
-          <ListRow
-            icon={<XCircle size={20} color="#ef4444" />}
-            label="Close demat & trading account"
-            labelClassName="text-red-500"
-            onPress={confirmClose}
-            divider
-            showChevron={false}
-          />
-        </Surface>
+            {/* MORE */}
+            <SectionLabel title="More" />
+            <Surface className="rounded-xl overflow-hidden">
+              <ListRow
+                icon={<AlertCircle size={20} color="#0f172a" />}
+                label="Report suspicious activity"
+                onPress={() => { }}
+              />
+              <ListRow
+                icon={<XCircle size={20} color="#ef4444" />}
+                label="Close demat & trading account"
+                labelClassName="text-red-500"
+                onPress={confirmClose}
+                divider
+                showChevron={false}
+              />
+            </Surface>
+          </>
+        )}
       </VStack>
     </ScreenLayout>
   );

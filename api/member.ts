@@ -7,6 +7,15 @@ export const memberKeys = {
   nominees: (memberId: string) => [...memberKeys.all, 'nominees', memberId] as const,
 };
 
+export const getGuardianCandidates = async (): Promise<{ message: string; candidates: Array<{ investorProfileId: string; name: string; userType?: string; pan?: string; dateOfBirth?: string; }> }> => {
+  try {
+    const response = await axios.api.get('/get/guardian/candidates');
+    return response.data;
+  } catch (error: AxiosError | any) {
+    throw new Error(error.response?.data?.message || 'Failed to fetch guardian candidates')
+  }
+}
+
 export const getMembers = async () => {
   try {
     const response = await axios.api.get('/get/members/byparent');

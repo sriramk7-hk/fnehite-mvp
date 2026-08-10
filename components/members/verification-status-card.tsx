@@ -22,6 +22,7 @@ export function VerificationStatusCard() {
   const bankPending = !primaryBank?.isVerified;
 
   if (!panPending && !bankPending) return null;
+  if (currentMember?.recordOnly) return null;
 
   const onVerify = async () => {
     try {

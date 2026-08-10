@@ -25,6 +25,7 @@ export function ProfileCompletionBanner({
   const { showMessage } = useMessage();
 
   if (percentage >= 100) return null;
+  if (currentMember?.recordOnly) return null;
 
   const panPending = !currentMember?.isPanVerified;
   const banks = currentMember?.banks || [];

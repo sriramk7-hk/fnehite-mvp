@@ -166,13 +166,23 @@ export function ConfirmTransaction({ onConfirm }: ConfirmTransactionProps) {
         goalId: targetGoalId,
       });
     } else if (sipOrder) {
+      const installmentDay: number | undefined = sipOrder?.selectedSIPScheme?.sipDay;
+      const now = new Date();
+      const monthsAhead = installmentDay && installmentDay >= now.getDate() ? 1 : 2;
+      const startDateObj = installmentDay
+        ? new Date(now.getFullYear(), now.getMonth() + monthsAhead, installmentDay)
+        : now;
+      const yyyy = startDateObj.getFullYear();
+      const mm = String(startDateObj.getMonth() + 1).padStart(2, '0');
+      const dd = String(startDateObj.getDate()).padStart(2, '0');
       sipMutation.mutate({
         investorId: currentMember?.id,
         isin: sipOrder.fund.isin,
         amount: sipOrder.amount,
         mandateId: sipOrder?.selectedSIPScheme?.mandateId,
         frequency: sipOrder?.selectedSIPScheme?.frequency,
-        startDate: new Date(), // Assuming start date is today, format as YYYY-MM-DD
+        startDate: `${yyyy}-${mm}-${dd}`,
+        installmentDay,
         totalInstallments: sipOrder?.selectedSIPScheme?.numberOfInstallments,
         goalId: targetGoalId,
       });

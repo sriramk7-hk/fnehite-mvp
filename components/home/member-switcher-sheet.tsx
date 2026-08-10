@@ -74,9 +74,18 @@ export function MemberSwitcherSheet({ isOpen, onClose }: MemberSwitcherSheetProp
                     <InitialAvatar size={52} name={m.name || ''} />
                   )}
                   <VStack className="flex-1">
-                    <Text className="text-lg font-semibold text-typography-900" numberOfLines={1}>
-                      {m.name}
-                    </Text>
+                    <HStack space="xs" className="items-center">
+                      <Text className="text-lg font-semibold text-typography-900" numberOfLines={1}>
+                        {m.name}
+                      </Text>
+                      {m.recordOnly && (
+                        <View style={styles.recordOnlyChip}>
+                          <Text className="text-[10px] font-semibold" style={{ color: FINHITE_LIGHT.primary }}>
+                            RECORD ONLY
+                          </Text>
+                        </View>
+                      )}
+                    </HStack>
                     <Text className="text-xs text-typography-500" numberOfLines={1}>
                       ₹{(m.currentValue || 0).toLocaleString('en-IN')} · {m.isMember ? 'Member' : 'Head of Family'}
                     </Text>
@@ -145,5 +154,11 @@ const styles = StyleSheet.create({
     backgroundColor: FINHITE_LIGHT.primarySoft,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  recordOnlyChip: {
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 8,
+    backgroundColor: FINHITE_LIGHT.primarySoft,
   },
 });

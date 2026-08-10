@@ -14,6 +14,7 @@ interface AnimatedNumberProps extends TextProps {
   suffix?: string;
   duration?: number;
   className?: string;
+  decimals?: number;
 }
 
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
@@ -23,6 +24,7 @@ export function AnimatedNumber({
   prefix = '',
   suffix = '',
   duration = 3000,
+  decimals = 0,
   style,
   className,
   ...props
@@ -34,15 +36,32 @@ export function AnimatedNumber({
   }, [value, duration]);
 
   const animatedProps = useAnimatedProps(() => {
-    const num = Math.floor(animatedValue.value);
-    let formatted = num.toString();
+    const raw = animatedValue.value;
+    const abs = Math.abs(raw);
+    const sign = raw < 0 ? '-' : '';
 
+    // Worklet-safe integer and fractional split.
+    const factor = decimals > 0 ? Math.pow(10, decimals) : 1;
+    const totalUnits = Math.floor(abs * factor + 0.5);
+    const intPart = Math.floor(totalUnits / factor);
+    const fracPart = decimals > 0 ? (totalUnits - intPart * factor) : 0;
+
+    let intStr = intPart.toString();
     // Simple worklet-safe Indian numbering system formatter (1,23,456)
-    if (formatted.length > 3) {
-      const lastThree = formatted.substring(formatted.length - 3);
-      const otherNumbers = formatted.substring(0, formatted.length - 3);
-      formatted = otherNumbers.replace(/\B(?=(\d{2})+(?!\d))/g, ",") + "," + lastThree;
+    if (intStr.length > 3) {
+      const lastThree = intStr.substring(intStr.length - 3);
+      const otherNumbers = intStr.substring(0, intStr.length - 3);
+      intStr = otherNumbers.replace(/\B(?=(\d{2})+(?!\d))/g, ',') + ',' + lastThree;
     }
+
+    let fracStr = '';
+    if (decimals > 0) {
+      let f = fracPart.toString();
+      while (f.length < decimals) f = '0' + f;
+      fracStr = '.' + f;
+    }
+
+    const formatted = `${sign}${intStr}${fracStr}`;
 
     return {
       text: `${prefix}${formatted}${suffix}`,

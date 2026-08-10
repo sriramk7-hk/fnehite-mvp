@@ -1,5 +1,13 @@
 import type { GenderPillValue } from '@/components/auth/registration/gender-pill-group';
 
+export type GuardianCandidate = {
+    investorProfileId: string;
+    name: string;
+    userType?: string;
+    pan?: string;
+    dateOfBirth?: string;
+};
+
 export type AddMemberFormValues = {
     firstName: string;
     lastName: string;
@@ -11,6 +19,9 @@ export type AddMemberFormValues = {
     aadhaarLastFour: string;
     emailVerificationToken: string;
     mobileVerificationToken: string;
+    recordOnly?: boolean;
+    guardianInvestorProfileId?: string;
+    guardianDisplayName?: string;
     employmentStatus: string;
     occupation: string;
     wealthSource: string;

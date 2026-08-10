@@ -31,10 +31,8 @@ function ordinal(n: number) {
 
 function nextInstalmentLabel(day: number) {
 	const today = new Date();
-	const target = new Date(today.getFullYear(), today.getMonth(), day);
-	if (target.getTime() <= today.getTime()) {
-		target.setMonth(target.getMonth() + 1);
-	}
+	const monthsAhead = day >= today.getDate() ? 1 : 2;
+	const target = new Date(today.getFullYear(), today.getMonth() + monthsAhead, day);
 	return `${ordinal(day)} ${MONTHS[target.getMonth()]}`;
 }
 

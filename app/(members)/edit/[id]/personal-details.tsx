@@ -29,6 +29,7 @@ import { OCCUPATION_OPTIONS } from '@/constants/select';
 import { THEME_COLORS } from '@/constants/theme';
 import { PanStatusRow } from '@/components/members/pan-status-row';
 import { AddressEditModal } from '@/components/members/address-edit-modal';
+import { GovernedByGuardianCard } from '@/components/members/governed-by-guardian-card';
 
 const MARITAL_STATUS_OPTIONS = [
   { name: 'Single', value: 'single' },
@@ -189,41 +190,48 @@ export default function PersonalDetailsScreen() {
         </VStack>
 
         <Surface className="rounded-xl overflow-hidden">
-          <FieldRow first label="Full name (as on PAN card)" value={currentMember?.name} />
+          <FieldRow first label="Full name" value={currentMember?.name} />
           <FieldRow label="Date of Birth" value={getMaskedDob(currentMember?.dateOfBirth)} />
-          <FieldRow
-            label="Mobile Number"
-            value={primaryPhone ? getMaskedPhone(primaryPhone.phoneNumber) : '—'}
-            editable
-            onPress={() => setContactModal({ isOpen: true, type: 'phone' })}
-          />
-          <FieldRow
-            label="Email"
-            value={primaryEmail ? getMaskedEmail(primaryEmail.email) : '—'}
-            editable
-            onPress={() => setContactModal({ isOpen: true, type: 'email' })}
-          />
-          <PanStatusRow />
           <FieldRow label="Gender" value={(currentMember as any)?.gender} />
-          <FieldRow
-            label="Marital Status"
-            value={(currentMember as any)?.maritalStatus}
-            editable
-            onPress={() => setSheet('maritalStatus')}
-          />
-          <FieldRow
-            label="Occupation"
-            value={(currentMember as any)?.occupation}
-            editable
-            onPress={() => setSheet('occupation')}
-          />
-          <FieldRow
-            label="Address"
-            value={formatAddress(currentMember?.address)}
-            editable
-            onPress={() => setAddressOpen(true)}
-          />
+
+          {!currentMember?.recordOnly && (
+            <>
+              <FieldRow
+                label="Mobile Number"
+                value={primaryPhone ? getMaskedPhone(primaryPhone.phoneNumber) : '—'}
+                editable
+                onPress={() => setContactModal({ isOpen: true, type: 'phone' })}
+              />
+              <FieldRow
+                label="Email"
+                value={primaryEmail ? getMaskedEmail(primaryEmail.email) : '—'}
+                editable
+                onPress={() => setContactModal({ isOpen: true, type: 'email' })}
+              />
+              <PanStatusRow />
+              <FieldRow
+                label="Marital Status"
+                value={(currentMember as any)?.maritalStatus}
+                editable
+                onPress={() => setSheet('maritalStatus')}
+              />
+              <FieldRow
+                label="Occupation"
+                value={(currentMember as any)?.occupation}
+                editable
+                onPress={() => setSheet('occupation')}
+              />
+              <FieldRow
+                label="Address"
+                value={formatAddress(currentMember?.address)}
+                editable
+                onPress={() => setAddressOpen(true)}
+              />
+            </>
+          )}
         </Surface>
+
+        {currentMember?.recordOnly && <GovernedByGuardianCard />}
       </VStack>
 
       <AddressEditModal isOpen={addressOpen} onClose={() => setAddressOpen(false)} />

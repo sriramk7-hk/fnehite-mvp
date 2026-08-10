@@ -16,29 +16,43 @@ export function useMemberPortfolioData() {
   const setSIPOrders = useSIPOrdersStore((state: any) => state.setCurrentOrders);
   const setPendingOrders = usePendingOrdersStore((state: any) => state.setCurrentOrders);
 
-  const { data: holdingsData, isLoading: isHoldingsLoading } = useQuery({
+  const holdingsQuery = useQuery({
     queryKey: [...holdingsKey.holdings, memberId],
     queryFn: () => getHoldingsOfInvestor(memberId),
     enabled: !!memberId,
   });
+  const { data: holdingsData, isLoading: isHoldingsLoading } = holdingsQuery;
 
-  const { data: transactionsData } = useQuery({
+  const transactionsQuery = useQuery({
     queryKey: [...transactionsKey.transactions, memberId],
     queryFn: () => getTransactionsOfInvestor(memberId),
     enabled: !!memberId,
   });
+  const { data: transactionsData } = transactionsQuery;
 
-  const { data: sipData } = useQuery({
+  const sipQuery = useQuery({
     queryKey: [...fundKeys.sipLists, memberId],
     queryFn: () => getSIPsForInvestor(memberId),
     enabled: !!memberId,
   });
+  const { data: sipData } = sipQuery;
 
-  const { data: pendingOrdersData } = useQuery({
+  const pendingOrdersQuery = useQuery({
     queryKey: [...fundKeys.pendingOrders, memberId],
     queryFn: () => getPendngOrdersForInvestor(memberId),
     enabled: !!memberId,
   });
+  const { data: pendingOrdersData } = pendingOrdersQuery;
+
+  const refetch = async () => {
+    if (!memberId) return;
+    await Promise.all([
+      holdingsQuery.refetch(),
+      transactionsQuery.refetch(),
+      sipQuery.refetch(),
+      pendingOrdersQuery.refetch(),
+    ]);
+  };
 
   useEffect(() => {
     if (pendingOrdersData?.orders) setPendingOrders(pendingOrdersData.orders);
@@ -75,5 +89,6 @@ export function useMemberPortfolioData() {
     pendingOrders: pendingOrdersData?.orders || [],
     sipOrders: sipData?.sipOrders || [],
     transactions,
+    refetch,
   };
 }

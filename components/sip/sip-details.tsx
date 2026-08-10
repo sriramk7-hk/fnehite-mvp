@@ -194,7 +194,7 @@ const SIPDetails: React.FC<Props> = ({ sipOrder, onClose, onOrderComplete, onCan
           </VStack>
 
           {/* Action */}
-          {sipOrder.isReviewCompleted && (
+          {sipOrder.isReviewCompleted && !sipOrder.isConsentUpdated && (
             <Button onPress={onOrderComplete} style={styles.completeButton}>
               <ButtonText style={styles.buttonText}>Complete Order</ButtonText>
             </Button>
@@ -505,6 +505,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     paddingVertical: 14,
     marginTop: 4,
+    minHeight: 52,
   },
   cancelButton: {
     backgroundColor: ACCENT_COLORS.finhite_red,

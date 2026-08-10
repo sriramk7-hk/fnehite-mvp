@@ -16,6 +16,7 @@ import { getR2PublicUrl } from '@/utils/upload';
 import { investorKeys, fetchInvestorProfileCompletionStatus } from '@/api/investors';
 import { ProfileCompletionBanner } from '@/components/members/profile-completion-banner';
 import { VerificationStatusCard } from '@/components/members/verification-status-card';
+import { GovernedByGuardianCard } from '@/components/members/governed-by-guardian-card';
 import { useThemeMode } from '@/context/ThemeContext';
 import { useAuth } from '@/context/AuthContext';
 import { useFinhiteTheme } from '@/hooks/use-finhite-theme';
@@ -83,13 +84,21 @@ export default function ProfileHubScreen() {
         </View>
 
         <View style={styles.content}>
-          {percentage < 100 && (
+          {currentMember?.recordOnly ? (
             <View style={styles.kycOverlap}>
-              <ProfileCompletionBanner percentage={percentage} missingFields={missingFields} />
+              <GovernedByGuardianCard />
             </View>
-          )}
+          ) : (
+            <>
+              {percentage < 100 && (
+                <View style={styles.kycOverlap}>
+                  <ProfileCompletionBanner percentage={percentage} missingFields={missingFields} />
+                </View>
+              )}
 
-          <VerificationStatusCard />
+              <VerificationStatusCard />
+            </>
+          )}
 
           <View style={styles.navGroup}>
             <ListRow

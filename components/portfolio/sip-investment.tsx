@@ -22,9 +22,9 @@ import { MandateScrollPicker } from '@/components/sip/mandate-scroll-picker';
 import { LinkToGoalModal } from '@/components/goals/link-to-goal-modal';
 import { PreselectedGoalBanner } from '@/components/goals/preselected-goal-banner';
 import { usePreselectedGoal } from '@/hooks/use-preselected-goal';
+import { useGuardianOfCurrentMember } from '@/hooks/useGuardianOfCurrentMember';
 
 const PRESET_ADDS = [1000, 2000, 5000];
-const DEFAULT_SIP_DAY = 3;
 const PERPETUAL_INSTALLMENTS = 999;
 
 export default function SIPInvestment({ onProceed }: { onProceed: () => void }) {
@@ -35,9 +35,13 @@ export default function SIPInvestment({ onProceed }: { onProceed: () => void }) 
 
 	const fund = useFundStore((s) => s.currentFund);
 	const member = useMembersStore((s) => s.currentMember);
+	const guardian = useGuardianOfCurrentMember();
+	const isRecordOnly = !!member?.recordOnly;
+	const mandateSource = isRecordOnly ? guardian : member;
+	const availableMandates = (mandateSource?.mandates || []) as any[];
 
 	const [amountStr, setAmountStr] = useState('');
-	const [sipDay, setSipDay] = useState(DEFAULT_SIP_DAY);
+	const [sipDay, setSipDay] = useState(() => new Date().getDate());
 	const [mandateId, setMandateId] = useState<string | null>(null);
 	const [sheetOpen, setSheetOpen] = useState(false);
 	const [conflict, setConflict] = useState<CartAddErrorType | null>(null);
@@ -48,8 +52,8 @@ export default function SIPInvestment({ onProceed }: { onProceed: () => void }) 
 	const amount = parseFloat(amountStr) || 0;
 
 	const selectedMandate = useMemo(
-		() => (member?.mandates || []).find((m: any) => m.id === mandateId) || null,
-		[member, mandateId]
+		() => availableMandates.find((m: any) => m.id === mandateId) || null,
+		[availableMandates, mandateId]
 	);
 
 	const canAct = amount > 0 && !!mandateId;
@@ -168,11 +172,16 @@ export default function SIPInvestment({ onProceed }: { onProceed: () => void }) 
 
 			<View style={styles.bottom}>
 				<View style={styles.mandateBlock}>
+					{isRecordOnly && guardian ? (
+						<Text style={styles.mandateSubtitle}>
+							Using {guardian.name}'s AutoPay
+						</Text>
+					) : null}
 					<MandateScrollPicker
-						mandates={(member?.mandates || []) as any}
+						mandates={availableMandates}
 						selectedMandateId={mandateId}
 						onSelect={setMandateId}
-						onAddNew={() => router.push('/(bank-accounts)')}
+						onAddNew={isRecordOnly ? () => {} : () => router.push('/(bank-accounts)')}
 					/>
 				</View>
 
@@ -234,6 +243,13 @@ const styles = StyleSheet.create({
 	mandateBlock: {
 		paddingHorizontal: 4,
 		paddingBottom: 10,
+	},
+	mandateSubtitle: {
+		fontSize: 11,
+		fontWeight: '600',
+		color: '#40309B',
+		paddingHorizontal: 8,
+		paddingBottom: 6,
 	},
 	linkPill: {
 		flexDirection: 'row',

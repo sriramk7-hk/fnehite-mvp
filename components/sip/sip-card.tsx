@@ -24,6 +24,7 @@ export type SIPOrder = {
   numberOfInstallments: number;
   completedInstallments: number;
   isReviewCompleted: boolean;
+  isConsentUpdated?: boolean;
   placedAt?: string;
   isLinkedToGoal?: boolean;
   goalName?: string;

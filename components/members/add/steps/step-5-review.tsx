@@ -8,19 +8,53 @@ import { THEME_COLORS } from '@/constants/theme';
 
 import type { AddMemberFormValues } from '../types';
 
-type StepKey = 'personal' | 'address' | 'identity' | 'finances' | 'bank' | 'guardian' | 'review';
+type StepKey =
+    | 'personal'
+    | 'personal-minor-only'
+    | 'address'
+    | 'identity'
+    | 'finances'
+    | 'bank'
+    | 'guardian'
+    | 'guardian-picker'
+    | 'review';
 
 type Props = {
     values: AddMemberFormValues;
     minor: boolean;
+    recordOnly?: boolean;
     eyebrow: string;
     onEdit: (step: StepKey) => void;
 };
 
-export function Step5Review({ values, minor, eyebrow, onEdit }: Props) {
+export function Step5Review({ values, minor, recordOnly = false, eyebrow, onEdit }: Props) {
     const fullName = `${values.firstName ?? ''} ${values.lastName ?? ''}`.trim() || '—';
     const birthday = formatDate(values.birthday);
     const genderLabel = genderText(values.gender);
+
+    if (recordOnly) {
+        return (
+            <View style={{ gap: 20 }}>
+                <View style={{ gap: 8 }}>
+                    <SectionEyebrow tone="last">{eyebrow}</SectionEyebrow>
+                    <StepIntro
+                        title="Ready to track them?"
+                        subtitle="No KYC will be created. Investments will run through the chosen guardian."
+                    />
+                </View>
+
+                <ReviewCard title="Minor" onEdit={() => onEdit('personal-minor-only')}>
+                    <ReviewRow label="Name" value={fullName} />
+                    <ReviewRow label="Birthday" value={birthday} />
+                    <ReviewRow label="Gender" value={genderLabel} />
+                </ReviewCard>
+
+                <ReviewCard title="Guardian (Bank & KYC)" onEdit={() => onEdit('guardian-picker')}>
+                    <ReviewRow label="Name" value={values.guardianDisplayName || '—'} />
+                </ReviewCard>
+            </View>
+        );
+    }
 
     return (
         <View style={{ gap: 20 }}>
