@@ -38,18 +38,18 @@ export function MemberSwitcherPill() {
     <>
       <View style={styles.pill}>
         <Pressable onPress={handleAvatarPress} style={styles.avatarPress} hitSlop={6}>
-          <HStack space="sm" className="items-center">
+          <HStack space="sm" style={styles.memberRow}>
             {displayMember?.profileImage ? (
               <Image
                 source={{ uri: getR2PublicUrl(displayMember.profileImage) }}
                 size="none"
-                style={{ width: 34, height: 34, borderRadius: 17 }}
+                style={styles.avatar}
                 alt={displayMember.name}
               />
             ) : (
               <InitialAvatar size={34} name={displayMember?.name || 'Select'} />
             )}
-            <Text style={styles.label} numberOfLines={1}>
+            <Text style={styles.label} numberOfLines={1} ellipsizeMode="tail">
               {label}
             </Text>
           </HStack>
@@ -66,6 +66,8 @@ export function MemberSwitcherPill() {
 
 const styles = StyleSheet.create({
   pill: {
+    maxWidth: '50%',
+    flexShrink: 0,
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: FINHITE_LIGHT.surface,
@@ -77,9 +79,22 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   avatarPress: {
+    flexShrink: 1,
+    minWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
     paddingRight: 10,
+  },
+  memberRow: {
+    alignItems: 'center',
+    flexShrink: 1,
+    minWidth: 0,
+  },
+  avatar: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    flexShrink: 0,
   },
   divider: {
     width: 1,
@@ -89,11 +104,15 @@ const styles = StyleSheet.create({
     backgroundColor: FINHITE_LIGHT.line,
   },
   chevronPress: {
+    flexShrink: 0,
+    minHeight: 36,
+    justifyContent: 'center',
     paddingLeft: 8,
     paddingRight: 6,
     paddingVertical: 4,
   },
   label: {
+    flexShrink: 1,
     fontSize: 14,
     fontWeight: '700',
     color: FINHITE_LIGHT.ink,

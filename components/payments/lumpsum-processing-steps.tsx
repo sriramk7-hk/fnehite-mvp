@@ -1,26 +1,30 @@
 import React from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
-import { Check } from 'lucide-react-native';
+import { Check, X } from 'lucide-react-native';
 import { VStack } from '@/components/ui/vstack';
 import { HStack } from '@/components/ui/hstack';
 import { Text } from '@/components/ui/text';
 import { ACCENT_COLORS } from '@/constants/theme';
 
-export type LumpsumStepStatus = 'pending' | 'active' | 'done';
+import { PAYMENT_STEP_STATUS, type PaymentStepId, type PaymentStepStatus } from '@/enums/payment';
+
+export type LumpsumStepStatus = PaymentStepStatus;
 
 export type LumpsumStep = {
-	id: 'confirm' | 'payment' | 'finalize';
+	id: PaymentStepId;
 	title: string;
 	subtitle: string;
 	status: LumpsumStepStatus;
 };
 
-export function LumpsumProcessingSteps({ steps }: { steps: LumpsumStep[] }) {
+type Props = { steps: LumpsumStep[]; title?: string; subtitle?: string };
+
+export function LumpsumProcessingSteps({ steps, title = 'Processing your investment', subtitle = 'Your progress is saved. You can check your order at any time.' }: Props) {
 	return (
 		<View style={styles.container}>
 			<VStack space="md">
-				<Text style={styles.heading}>Processing your investment</Text>
-				<Text style={styles.subheading}>Paying via UPI. Please keep this screen open.</Text>
+				<Text style={styles.heading}>{title}</Text>
+				<Text style={styles.subheading}>{subtitle}</Text>
 			</VStack>
 
 			<VStack space="lg" style={styles.stepsList}>
@@ -31,7 +35,7 @@ export function LumpsumProcessingSteps({ steps }: { steps: LumpsumStep[] }) {
 							<Text
 								style={[
 									styles.stepTitle,
-									step.status === 'pending' && styles.stepTitlePending,
+									step.status === PAYMENT_STEP_STATUS.PENDING && styles.stepTitlePending,
 								]}
 							>
 								{step.title}
@@ -51,19 +55,22 @@ function StepIndicator({ status, isLast }: { status: LumpsumStepStatus; isLast: 
 			<View
 				style={[
 					styles.circle,
-					status === 'done' && styles.circleDone,
-					status === 'active' && styles.circleActive,
+					status === PAYMENT_STEP_STATUS.DONE && styles.circleDone,
+					status === PAYMENT_STEP_STATUS.ACTIVE && styles.circleActive,
+					status === PAYMENT_STEP_STATUS.FAILED && styles.circleFailed,
 				]}
 			>
-				{status === 'done' ? (
+				{status === PAYMENT_STEP_STATUS.FAILED ? (
+					<X size={16} color="#ffffff" strokeWidth={3} accessibilityLabel="Needs attention" />
+				) : status === PAYMENT_STEP_STATUS.DONE ? (
 					<Check size={16} color="#ffffff" strokeWidth={3} />
-				) : status === 'active' ? (
+				) : status === PAYMENT_STEP_STATUS.ACTIVE ? (
 					<ActivityIndicator size="small" color="#ffffff" />
 				) : (
 					<View style={styles.dotPending} />
 				)}
 			</View>
-			{!isLast && <View style={[styles.connector, status === 'done' && styles.connectorDone]} />}
+			{!isLast && <View style={[styles.connector, status === PAYMENT_STEP_STATUS.DONE && styles.connectorDone]} />}
 		</View>
 	);
 }
@@ -101,6 +108,9 @@ const styles = StyleSheet.create({
 	},
 	circleActive: {
 		backgroundColor: ACCENT_COLORS.finhite_green,
+	},
+	circleFailed: {
+		backgroundColor: '#dc2626',
 	},
 	circleDone: {
 		backgroundColor: ACCENT_COLORS.finhite_green,

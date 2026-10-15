@@ -1,18 +1,19 @@
-import React from 'react';
-import { View } from 'react-native';
-import { HStack } from '@/components/ui/hstack';
-import { VStack } from '@/components/ui/vstack';
-import { ThemedText } from '@/components/themed-text';
-import TouchableOpacityLink from '@/components/ui/touchableopacitylink';
-import MandateCard from './mandate-card';
-import { useMembersStore } from '@/stores/membersStore';
-import { useRouter } from 'expo-router';
-import { Surface } from '@/components/ui/surface';
-import { NoData } from '@/components/ui/no-data';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { cancelMandate, investorKeys } from '@/api/investors';
+import { authorizeMandate, getMandateById } from '@/api/mandates';
+import { ThemedText } from '@/components/themed-text';
+import { HStack } from '@/components/ui/hstack';
+import { NoData } from '@/components/ui/no-data';
+import { Surface } from '@/components/ui/surface';
+import TouchableOpacityLink from '@/components/ui/touchableopacitylink';
+import { VStack } from '@/components/ui/vstack';
 import { useMessage } from '@/context/MessageContext';
+import { useMembersStore } from '@/stores/membersStore';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useRouter } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
+import React from 'react';
 import { Alert } from 'react-native';
+import MandateCard from './mandate-card';
 
 export default function MandatesList() {
 	const router = useRouter();
@@ -42,6 +43,17 @@ export default function MandatesList() {
 		}
 	});
 
+    const handleResume = async (mandateId: string) => {
+        try {
+            const response = await authorizeMandate(mandateId);
+            if (response.authorizationUrl) await WebBrowser.openBrowserAsync(response.authorizationUrl);
+            const result = await getMandateById(mandateId);
+            const current = useMembersStore.getState().currentMember;
+            if (current?.id === currentMember?.id) updateCurrentMember({ mandates: current?.mandates?.map(m => m.id === mandateId ? result.mandate : m) });
+            void queryClient.invalidateQueries({ queryKey: investorKeys.all });
+        } catch (error: any) { showMessage({ type: 'error', message: error.message || 'AutoPay confirmation is pending.' }); }
+    };
+
 	const handleCancel = (mandateId: string, mandateName?: string) => {
 		Alert.alert(
 			"Cancel AutoPay",
@@ -69,6 +81,7 @@ export default function MandatesList() {
 								key={m.id || i}
 								{...m}
 								onCancel={() => handleCancel(m.id, m.mandateName)}
+                                onResume={() => void handleResume(m.id)}
 								isPending={cancelMutation.isPending}
 							/>
 						))

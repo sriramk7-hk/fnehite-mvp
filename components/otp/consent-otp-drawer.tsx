@@ -63,6 +63,7 @@ export function ConsentOtpDrawer({
     const [resendCooldown, setResendCooldown] = useState<number>(0);
     const [expired, setExpired] = useState(false);
 
+    const sendInFlightRef = useRef(false);
     const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
     const resendRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -113,7 +114,8 @@ export function ConsentOtpDrawer({
     };
 
     const sendCode = useCallback(async () => {
-        if (initializing) return;
+        if (sendInFlightRef.current) return;
+        sendInFlightRef.current = true;
         setInitializing(true);
         try {
             const resp = await initTransactionConsent({
@@ -134,6 +136,7 @@ export function ConsentOtpDrawer({
         } catch (err: any) {
             showMessage({ type: 'error', message: err?.message || 'Failed to send consent code' });
         } finally {
+            sendInFlightRef.current = false;
             setInitializing(false);
         }
     }, [transactionType, investorId, orderId, uniqueBundleOrderId, snapshot, initializing, showMessage]);

@@ -1,34 +1,26 @@
-import React, { useState } from 'react';
-import { StyleSheet, Pressable, ScrollView } from 'react-native';
-import { useRouter } from 'expo-router';
-import { useMutation } from '@tanstack/react-query';
-import { VStack } from '@/components/ui/vstack';
-import { HStack } from '@/components/ui/hstack';
-import { Text } from '@/components/ui/text';
-import { Surface } from '@/components/ui/surface';
-import { ScreenLayout } from '@/components/ui/screen-layout';
+import { createCartLumpsumOrder, createCartSIPOrder } from '@/api/cart';
+import CartItemCard from '@/components/cart/cart-item-card';
 import { ThemedText } from '@/components/themed-text';
-import { FINHITE_LIGHT } from '@/constants/theme';
-import SwipeToConfirm from '@/components/ui/swipe-to-confirm';
+import { HStack } from '@/components/ui/hstack';
+import { ScreenLayout } from '@/components/ui/screen-layout';
 import SuccessModal from '@/components/ui/success-modal';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { Surface } from '@/components/ui/surface';
+import SwipeToConfirm from '@/components/ui/swipe-to-confirm';
+import { Text } from '@/components/ui/text';
+import { VStack } from '@/components/ui/vstack';
+import { CART_COPY, CART_MODE } from '@/constants/cart';
+import constants from '@/constants/constants';
+import { FINHITE_LIGHT } from '@/constants/theme';
+import { useMessage } from '@/context/MessageContext';
 import { useCartStore, type CartLumpsumItem, type CartSIPItem } from '@/stores/cart-store';
 import { useMembersStore } from '@/stores/membersStore';
-import { createCartLumpsumOrder, createCartSIPOrder } from '@/api/cart';
-import { useMessage } from '@/context/MessageContext';
-import { CART_COPY, CART_MODE } from '@/constants/cart';
-import CartItemCard from '@/components/cart/cart-item-card';
-import constants from '@/constants/constants';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useMutation } from '@tanstack/react-query';
+import { useRouter } from 'expo-router';
+import React, { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet } from 'react-native';
 
-/**
- * Cart checkout screen. Mirrors the swipe-to-confirm pattern used by
- * `components/transaction/confirm-transaction.tsx`. On lumpsum success,
- * routes into the existing `/(payments)/confirm-payment` flow using the
- * `uniqueBundleOrderId` returned by the server (the CART_ prefix is
- * recognised by the shared payment pipeline). On SIP success, clears
- * the cart and returns home — no payment step because mandates are
- * pre-authorized.
- */
+/** Saves checkout identity until the reviewed selection is accepted. */
 export default function CartCheckout() {
     const router = useRouter();
     const { showMessage } = useMessage();
@@ -53,7 +45,7 @@ export default function CartCheckout() {
     const lumpsumMutation = useMutation({
         mutationFn: createCartLumpsumOrder,
         onSuccess: (data) => {
-            setShowSuccess(true);
+            setShowSuccess(data.successCount > 0);
             setLoading(false);
             const failed = data.failedItems?.length ?? 0;
             if (failed > 0) {
@@ -62,8 +54,8 @@ export default function CartCheckout() {
                     type: 'warning'
                 } as any);
             }
-            if (data.successCount > 0) {
-                clear();
+            if (data.successCount > 0 || data.requiresVerification) {
+                useCartStore.setState({ pendingCheckout: data.uniqueBundleOrderId });
                 router.replace({
                     pathname: '/(payments)/confirm-payment',
                     params: {
@@ -82,7 +74,7 @@ export default function CartCheckout() {
     const sipMutation = useMutation({
         mutationFn: createCartSIPOrder,
         onSuccess: (data) => {
-            setShowSuccess(true);
+            setShowSuccess(data.successCount > 0);
             setLoading(false);
             const failed = data.failedItems?.length ?? 0;
             if (failed > 0) {
@@ -91,11 +83,11 @@ export default function CartCheckout() {
                     type: 'warning'
                 } as any);
             } else {
-                showMessage({ message: 'SIPs registered successfully', type: 'success' });
+                showMessage({ message: 'SIPs created. Continue to consent and activation.', type: 'success' });
             }
-            if (data.successCount > 0) {
-                clear();
-                router.dismissAll();
+            if (data.successCount > 0 || data.requiresVerification) {
+                useCartStore.setState({ pendingCheckout: data.uniqueBundleOrderId });
+                router.replace({ pathname: '/(payments)/confirm-payment', params: { orderId: data.uniqueBundleOrderId, investmentType: 'SIP' } });
             }
         },
         onError: (err: any) => {
@@ -105,7 +97,9 @@ export default function CartCheckout() {
     });
 
     const handleConfirm = () => {
-        if (!investorId || items.length === 0) return;
+        if (!investorId || items.length === 0 || loading) return;
+        const pending = useCartStore.getState().pendingCheckout;
+        if (pending) { router.push({ pathname: '/(payments)/confirm-payment', params: { orderId: pending, investmentType: mode || '' } }); return; }
         setLoading(true);
         if (mode === CART_MODE.LUMPSUM) {
             lumpsumMutation.mutate({

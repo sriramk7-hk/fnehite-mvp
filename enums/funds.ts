@@ -139,3 +139,5 @@ export {
 	SIP_CANCELLATION_CODE,
 	SIP_CANCELLATION_CODE_LABELS,
 };
+
+export type SipFrequencyValue = (typeof SIP_FREQUENCY)[keyof typeof SIP_FREQUENCY];

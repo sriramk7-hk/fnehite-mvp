@@ -3,7 +3,7 @@ import { NATURE_OF_ADDRESS } from "./fund"
 
 const INVESTMENT_OPTIONS = {
     SIP: SIP, LUMPSUM: LUMPSUM
-}
+} as const
 
 const ADDRESS_NATURE = [
     { name: "Residential", value: NATURE_OF_ADDRESS.RESIDENTIAL },
@@ -12,3 +12,4 @@ const ADDRESS_NATURE = [
 ]
 
 export { INVESTMENT_OPTIONS, ADDRESS_NATURE }
+export type InvestmentOption = (typeof INVESTMENT_OPTIONS)[keyof typeof INVESTMENT_OPTIONS];

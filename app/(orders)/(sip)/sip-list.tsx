@@ -1,17 +1,19 @@
-import { useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet } from 'react-native';
-import { useRouter } from 'expo-router';
-import { VStack } from '@/components/ui/vstack';
-import { HStack } from '@/components/ui/hstack';
-import { Text } from '@/components/ui/text';
-import { ScreenLayout } from '@/components/ui/screen-layout';
-import { ThemedText } from '@/components/themed-text';
-import { NoData } from '@/components/ui/no-data';
-import SIPListCard, { matchesSIPTab } from '@/components/sip/sip-list-card';
+import { fundKeys, getSIPsForInvestor } from '@/api/fund';
 import type { SIPOrder } from '@/components/sip/sip-card';
-import { useSIPOrdersStore } from '@/stores/funds-store';
-import { usePaginatedList } from '@/hooks/usePaginatedList';
+import SIPListCard, { matchesSIPTab } from '@/components/sip/sip-list-card';
+import { ThemedText } from '@/components/themed-text';
+import { HStack } from '@/components/ui/hstack';
+import { NoData } from '@/components/ui/no-data';
+import { ScreenLayout } from '@/components/ui/screen-layout';
+import { Text } from '@/components/ui/text';
+import { VStack } from '@/components/ui/vstack';
 import { FINHITE_LIGHT, WHITE } from '@/constants/theme';
+import { usePaginatedList } from '@/hooks/usePaginatedList';
+import { useMembersStore } from '@/stores/membersStore';
+import { useQuery } from '@tanstack/react-query';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useMemo, useState } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet } from 'react-native';
 
 type SIPTabKey = 'all' | 'active' | 'created' | 'paused';
 
@@ -23,7 +25,11 @@ const TABS: { key: SIPTabKey; label: string }[] = [
 ];
 
 export default function SipLists() {
-  const sipLists = useSIPOrdersStore((state: any) => state.currentOrders) as SIPOrder[] | null;
+  const memberId = useMembersStore(state => state.currentMember?.id);
+  const { data, refetch } = useQuery({ queryKey: [...fundKeys.sipLists, memberId], enabled: !!memberId,
+    queryFn: () => getSIPsForInvestor(memberId!), refetchInterval: 15000 });
+  useFocusEffect(useCallback(() => { if (memberId) void refetch(); }, [memberId, refetch]));
+  const sipLists = (data?.sipOrders || []) as SIPOrder[];
   const [active, setActive] = useState<SIPTabKey>('all');
   const router = useRouter();
 

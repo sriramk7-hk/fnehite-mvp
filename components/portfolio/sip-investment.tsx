@@ -1,28 +1,28 @@
-import React, { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
-import { useRouter } from 'expo-router';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { HStack } from '@/components/ui/hstack';
-import { VStack } from '@/components/ui/vstack';
-import { Text } from '@/components/ui/text';
-import { useFundStore, useOrdersStore, useMembersStore } from '@/stores';
-import { NumPad } from '@/components/ui/numpad';
-import { ORDER_TYPE, SIP_FREQUENCY } from '@/constants/fund';
-import { useCartStore } from '@/stores/cart-store';
-import { CART_MODE, CART_ITEM_TYPE, CART_COPY, type CartAddErrorType } from '@/constants/cart';
 import CartModeConflictDrawer from '@/components/cart/cart-mode-conflict-drawer';
-import { useMessage } from '@/context/MessageContext';
-import { PaymentEntryHeader } from '@/components/payments/payment-entry-header';
+import { LinkToGoalModal } from '@/components/goals/link-to-goal-modal';
+import { PreselectedGoalBanner } from '@/components/goals/preselected-goal-banner';
 import { AmountDisplay } from '@/components/payments/amount-display';
 import { AmountQuickAddChips } from '@/components/payments/amount-quick-add-chips';
 import { PaymentEntryFooter } from '@/components/payments/payment-entry-footer';
-import { SipDayPill } from '@/components/sip/sip-day-pill';
-import { SipDayPickerSheet } from '@/components/sip/sip-day-picker-sheet';
+import { PaymentEntryHeader } from '@/components/payments/payment-entry-header';
 import { MandateScrollPicker } from '@/components/sip/mandate-scroll-picker';
-import { LinkToGoalModal } from '@/components/goals/link-to-goal-modal';
-import { PreselectedGoalBanner } from '@/components/goals/preselected-goal-banner';
+import { SipDayPickerSheet } from '@/components/sip/sip-day-picker-sheet';
+import { SipDayPill } from '@/components/sip/sip-day-pill';
+import { HStack } from '@/components/ui/hstack';
+import { NumPad } from '@/components/ui/numpad';
+import { Text } from '@/components/ui/text';
+import { VStack } from '@/components/ui/vstack';
+import { CART_COPY, CART_ITEM_TYPE, CART_MODE, type CartAddErrorType } from '@/constants/cart';
+import { ORDER_TYPE, SIP_FREQUENCY } from '@/constants/fund';
+import { useMessage } from '@/context/MessageContext';
 import { usePreselectedGoal } from '@/hooks/use-preselected-goal';
 import { useGuardianOfCurrentMember } from '@/hooks/useGuardianOfCurrentMember';
+import { useFundStore, useMembersStore, useOrdersStore } from '@/stores';
+import { useCartStore } from '@/stores/cart-store';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import React, { useMemo, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 const PRESET_ADDS = [1000, 2000, 5000];
 const PERPETUAL_INSTALLMENTS = 999;
@@ -106,6 +106,7 @@ export default function SIPInvestment({ onProceed }: { onProceed: () => void }) 
 				mandateName: (selectedMandate as any)?.mandateName,
 				frequency: SIP_FREQUENCY.MONTHLY,
 				totalInstallments: PERPETUAL_INSTALLMENTS,
+                installmentDay: sipDay,
 			},
 			String(member.id)
 		);

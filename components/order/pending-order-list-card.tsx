@@ -1,27 +1,22 @@
-import React, { useState } from 'react';
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
-import { useRouter } from 'expo-router';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { completeMFOrder } from '@/api/purchase';
+import type { PendingOrder } from '@/components/order/order-card';
+import { OrderCardDetails } from '@/components/order/order-details-drawer';
+import { RetryPaymentConfirmModal } from '@/components/order/retry-payment-confirm-modal';
+import { IndividualFundHeader } from '@/components/portfolio/individual-fund-header';
 import {
-  Actionsheet,
-  ActionsheetBackdrop,
-  ActionsheetContent,
-  ActionsheetDragIndicator,
-  ActionsheetDragIndicatorWrapper,
-} from '@/components/ui/actionsheet';
+Actionsheet, ActionsheetBackdrop, ActionsheetContent, ActionsheetDragIndicator, ActionsheetDragIndicatorWrapper, } from '@/components/ui/actionsheet';
 import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
 import { HStack } from '@/components/ui/hstack';
-import { VStack } from '@/components/ui/vstack';
 import { Text } from '@/components/ui/text';
-import { IndividualFundHeader } from '@/components/portfolio/individual-fund-header';
-import { OrderCardDetails } from '@/components/order/order-details-drawer';
-import type { PendingOrder } from '@/components/order/order-card';
-import { RetryPaymentConfirmModal } from '@/components/order/retry-payment-confirm-modal';
-import { completeMFOrder } from '@/api/purchase';
-import { useMessage } from '@/context/MessageContext';
+import { VStack } from '@/components/ui/vstack';
 import constants from '@/constants/constants';
 import { ACCENT_COLORS } from '@/constants/theme';
+import { useMessage } from '@/context/MessageContext';
 import { formatDateWithTime, formatWithCommas } from '@/utils/util';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import React, { useState } from 'react';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 
 type Props = {
   order: PendingOrder;
@@ -66,13 +61,7 @@ const useDrawerAndFlows = () => {
     }
   };
 
-  const handleCompleteOrder = (ord: any) => {
-    if (ord?.isPaymentCompleted) {
-      handleFinalizeOrder(ord);
-    } else {
-      goToConfirmPayment(ord);
-    }
-  };
+  const handleCompleteOrder = (ord: any) => goToConfirmPayment(ord);
 
   const handleCompletePayment = (ord: any) => {
     goToConfirmPayment(ord, { isRetry: 'true', amount: ord?.amount });

@@ -1,21 +1,22 @@
-import React, { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { getMandateById } from '@/api/mandates';
 import { useMutation } from '@tanstack/react-query';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
+import React, { useCallback, useEffect, useState } from 'react';
+import { AppState, StyleSheet, View } from 'react-native';
 
-import { ScreenLayout } from '@/components/ui/screen-layout';
-import { VStack } from '@/components/ui/vstack';
-import { HStack } from '@/components/ui/hstack';
-import { Text } from '@/components/ui/text';
-import { Surface } from '@/components/ui/surface';
-import { Input, InputField } from '@/components/ui/input';
-import { Button, ButtonText, ButtonSpinner } from '@/components/ui/button';
+import { authorizeMandate, createMandate } from '@/api/mandates';
 import { BackHeader } from '@/components/ui/back-header';
-import { useMembersStore } from '@/stores/membersStore';
-import { createMandate, authorizeMandate } from '@/api/mandates';
-import { useMessage } from '@/context/MessageContext';
+import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
+import { HStack } from '@/components/ui/hstack';
+import { Input, InputField } from '@/components/ui/input';
+import { ScreenLayout } from '@/components/ui/screen-layout';
+import { Surface } from '@/components/ui/surface';
+import { Text } from '@/components/ui/text';
+import { VStack } from '@/components/ui/vstack';
 import { MANDATE_DEFAULT_MAX_AMOUNT } from '@/constants/constants';
+import { useMessage } from '@/context/MessageContext';
+import { useMembersStore } from '@/stores/membersStore';
 import { getMaskedAccount } from '@/utils/util';
 
 const TILE_COLORS = [
@@ -45,6 +46,25 @@ export default function CreateAutoPayScreen() {
   const banks = currentMember?.banks || [];
   const bank = banks.find((b: any) => (b.id || b._id) === bankId);
 
+  const [createdMandateId, setCreatedMandateId] = useState<string | null>(null);
+  const [authorizationUrl, setAuthorizationUrl] = useState<string | null>(null);
+  const [mandateStatus, setMandateStatus] = useState('pending_auth');
+  const refreshMandate = useCallback(async () => {
+    if (!createdMandateId) return;
+    try {
+      const result = await getMandateById(createdMandateId);
+      setMandateStatus(result.mandate?.status || 'pending_auth');
+      const latest = useMembersStore.getState();
+      if (latest.currentMember?.id === currentMember?.id) latest.updateCurrentMember({
+        mandates: (latest.currentMember?.mandates || []).map((m: any) => m.id === createdMandateId ? result.mandate : m),
+      });
+    } catch { showMessage({ type: 'info', message: 'AutoPay is saved. Check its status again shortly.' }); }
+  }, [createdMandateId, currentMember?.id, showMessage]);
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', state => { if (state === 'active') void refreshMandate(); });
+    return () => subscription.remove();
+  }, [refreshMandate]);
+
   const [mandateName, setMandateName] = useState<string>('');
   const [maxAmount, setMaxAmount] = useState<string>(MANDATE_DEFAULT_MAX_AMOUNT.toString());
 
@@ -59,9 +79,11 @@ export default function CreateAutoPayScreen() {
       updateCurrentMember({ mandates: updated });
 
       if (mandate?.id) {
+        setCreatedMandateId(mandate.id);
         try {
           const resp = await authorizeMandate(mandate.id);
           if (resp?.authorizationUrl) {
+            setAuthorizationUrl(resp.authorizationUrl);
             await WebBrowser.openBrowserAsync(resp.authorizationUrl);
             showMessage({
               type: 'info',
@@ -79,7 +101,7 @@ export default function CreateAutoPayScreen() {
       } else {
         showMessage({ type: 'success', message: 'AutoPay created' });
       }
-      router.canGoBack() && router.back();
+
     },
     onError: (error: any) => {
       showMessage({ type: 'error', message: error.message || 'Failed to create AutoPay' });
@@ -87,6 +109,7 @@ export default function CreateAutoPayScreen() {
   });
 
   const onSubmit = () => {
+    if (createdMandateId || createMutation.isPending) return;
     if (!bank) {
       showMessage({ type: 'error', message: 'Bank account not found' });
       return;
@@ -102,6 +125,14 @@ export default function CreateAutoPayScreen() {
       mandateName,
     });
   };
+
+  if (createdMandateId) return <ScreenLayout><VStack space="lg">
+    <Text>{mandateStatus === 'active' ? 'AutoPay active' : 'Waiting for bank authorization'}</Text>
+    <Text>Your AutoPay is saved. Closing the browser does not cancel it.</Text>
+    {authorizationUrl && mandateStatus === 'pending_auth' && <Button onPress={async () => { await WebBrowser.openBrowserAsync(authorizationUrl); await refreshMandate(); }}><ButtonText>Resume authorization</ButtonText></Button>}
+    <Button onPress={refreshMandate}><ButtonText>Check status</ButtonText></Button>
+    <Button variant="outline" onPress={() => router.back()}><ButtonText>Return to bank account</ButtonText></Button>
+  </VStack></ScreenLayout>;
 
   const color = TILE_COLORS[hashName(bank?.bankName || 'x') % TILE_COLORS.length];
 

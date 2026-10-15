@@ -1,16 +1,10 @@
-import { create } from 'zustand';
-import { persist, createJSONStorage } from 'zustand/middleware';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import type { SipFrequencyValue } from '@/enums/funds';
 import {
-    CART_MODE,
-    CART_ITEM_TYPE,
-    CART_STORAGE_KEY,
-    CART_LIMITS,
-    CART_ADD_ERROR,
-    type CartModeType,
-    type CartItemTypeType,
-    type CartAddErrorType
+CART_ADD_ERROR, CART_ITEM_TYPE, CART_LIMITS, CART_MODE, CART_STORAGE_KEY, type CartAddErrorType, type CartItemTypeType, type CartModeType
 } from '@/constants/cart';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
 
 /**
  * Client cart store. Persisted to AsyncStorage so the cart survives
@@ -49,8 +43,10 @@ export type CartSIPFundItem = BaseCartItem & {
     isin: string;
     mandateId: string;
     mandateName?: string;
-    frequency: string;
+    frequency: SipFrequencyValue;
     totalInstallments: number;
+    installmentDay?: number;
+    startDate?: string;
 };
 
 export type CartSIPBundleItem = BaseCartItem & {
@@ -59,8 +55,10 @@ export type CartSIPBundleItem = BaseCartItem & {
     bundleId: string;
     mandateId: string;
     mandateName?: string;
-    frequency: string;
+    frequency: SipFrequencyValue;
     totalInstallments: number;
+    installmentDay?: number;
+    startDate?: string;
 };
 
 export type CartLumpsumItem = CartLumpsumFundItem | CartLumpsumBundleItem;
@@ -76,6 +74,7 @@ export type CartAddResult =
 // -------------------- Store shape --------------------
 
 type CartState = {
+    pendingCheckout: string | null;
     mode: CartModeType | null;
     investorId: string | null;
     items: CartItem[];
@@ -90,6 +89,7 @@ type CartActions = {
 };
 
 const initialState: CartState = {
+    pendingCheckout: null,
     mode: null,
     investorId: null,
     items: []
@@ -155,6 +155,7 @@ export const useCartStore = create<CartState & CartActions>()(
             name: CART_STORAGE_KEY,
             storage: createJSONStorage(() => AsyncStorage),
             partialize: (state) => ({
+                pendingCheckout: state.pendingCheckout,
                 mode: state.mode,
                 investorId: state.investorId,
                 items: state.items

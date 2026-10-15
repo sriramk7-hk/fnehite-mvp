@@ -9,13 +9,6 @@ import { Image as UIImage } from '@/components/ui/image';
 import { InitialAvatar } from '@/components/ui/InitialsAvatar';
 import { Divider } from '@/components/ui/divider';
 import { ListSkeleton } from '@/components/ui/loader-skeleton';
-import {
-    Actionsheet,
-    ActionsheetBackdrop,
-    ActionsheetContent,
-    ActionsheetDragIndicator,
-    ActionsheetDragIndicatorWrapper,
-} from '@/components/ui/actionsheet';
 import FundDetailDrawer from '@/components/portfolio/fund-detail-drawer';
 import { useMessage } from '@/context/MessageContext';
 import { useFundStore } from '@/stores';
@@ -129,15 +122,7 @@ export function FundsTabSection() {
                 </VStack>
             )}
 
-            <Actionsheet isOpen={drawerVisible} onClose={handleCloseDrawer}>
-                <ActionsheetBackdrop />
-                <ActionsheetContent>
-                    <ActionsheetDragIndicatorWrapper>
-                        <ActionsheetDragIndicator />
-                    </ActionsheetDragIndicatorWrapper>
-                    <FundDetailDrawer onFundClose={handleCloseDrawer} />
-                </ActionsheetContent>
-            </Actionsheet>
+            <FundDetailDrawer isOpen={drawerVisible} onFundClose={handleCloseDrawer} />
         </View>
     );
 }

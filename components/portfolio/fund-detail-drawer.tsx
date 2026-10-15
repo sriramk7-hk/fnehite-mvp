@@ -1,5 +1,8 @@
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Actionsheet, ActionsheetBackdrop, ActionsheetContent, ActionsheetDragIndicatorWrapper, ActionsheetDragIndicator } from '@/components/ui/actionsheet';
+import { INVESTMENT_OPTIONS, type InvestmentOption } from '@/constants/menu';
 import React, { useState } from 'react';
-import { View, StyleSheet, Dimensions, ScrollView, Pressable } from 'react-native';
+import { View, StyleSheet, useWindowDimensions, ScrollView, Pressable } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { LineChart } from 'react-native-chart-kit';
 import { VStack } from '@/components/ui/vstack';
@@ -7,15 +10,13 @@ import { HStack } from '@/components/ui/hstack';
 import { Divider } from '@/components/ui/divider';
 import { Center } from '@/components/ui/center';
 import constants from '@/constants/constants'
-import { MUTUAL_FUNDS_ANALYTICS_TIMELINE } from '@/enums/funds';
+import { MUTUAL_FUNDS_ANALYTICS_TIMELINE, type MutualFundsAnalyticsTimelineValue } from '@/enums/funds';
 import { useFundStore } from '@/stores';
 import InvestmentCalculator from './investment-calculator';
 import { useRouter } from "expo-router"
 import { IndividualFundHeader } from "@/components/portfolio/individual-fund-header"
 import { formatWithCommas } from '@/utils/util';
 
-const chartWidth = Dimensions.get('window').width - 48;
-const drawerHeight = Dimensions.get('window').height - 32;
 const chartHeight = 180;
 
 const GRAPH_TIME_LINE = [
@@ -26,12 +27,14 @@ const GRAPH_TIME_LINE = [
   { name: "1W", id: MUTUAL_FUNDS_ANALYTICS_TIMELINE.ONE_WEEK },
 ]
 
-const FundDetailDrawer = ({ onFundClose }: { onFundClose: () => void }) => {
+const FundDetailContent = ({ onFundClose }: { onFundClose: () => void }) => {
   const router = useRouter()
-  const [selectedInvestmentType, setSelectedInvestmentType] = useState()
-  const [selectedGraphTimeLine, setSelectedGraphTimeLine] = useState<any | null>(MUTUAL_FUNDS_ANALYTICS_TIMELINE.ONE_WEEK)
+  const { width } = useWindowDimensions();
+  const chartWidth = Math.max(0, width - 48);
+  const [selectedInvestmentType, setSelectedInvestmentType] = useState<InvestmentOption>(INVESTMENT_OPTIONS.SIP)
+  const [selectedGraphTimeLine, setSelectedGraphTimeLine] = useState<MutualFundsAnalyticsTimelineValue>(MUTUAL_FUNDS_ANALYTICS_TIMELINE.ONE_WEEK)
 
-  const handlePressTimeTime = (timeline: string) => {
+  const handlePressTimeTime = (timeline: MutualFundsAnalyticsTimelineValue) => {
     setSelectedGraphTimeLine(timeline)
   }
 
@@ -46,8 +49,8 @@ const FundDetailDrawer = ({ onFundClose }: { onFundClose: () => void }) => {
   let chartData = fund?.analytics?.charts[selectedGraphTimeLine]?.map((val: any) => val.value) || []
 
   return (
-    <View style={[styles.container, { maxHeight: drawerHeight }]}>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+    <View style={styles.container}>
+      <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
         <VStack space="xl">
           <IndividualFundHeader fund={fund || {}} />
           <HStack space="xl">
@@ -117,7 +120,10 @@ const FundDetailDrawer = ({ onFundClose }: { onFundClose: () => void }) => {
           {
             fund.sip || fund.lumpsum ?
               <VStack>
-                <InvestmentCalculator onInvestmentTypeChange={setSelectedInvestmentType} />
+                <InvestmentCalculator onInvestmentTypeChange={value => {
+                  const option = Object.values(INVESTMENT_OPTIONS).find(option => option === value);
+                  if (option) setSelectedInvestmentType(option);
+                }} />
                 <Pressable style={styles.investButton} onPress={handleNavigateInvestmentDetails}>
                   <Text style={styles.investButtonText}>Invest Now</Text>
                 </Pressable>
@@ -131,11 +137,36 @@ const FundDetailDrawer = ({ onFundClose }: { onFundClose: () => void }) => {
   );
 };
 
+const FundDetailDrawer = ({ isOpen, onFundClose }: { isOpen: boolean; onFundClose: () => void }) => {
+  const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
+  // Bound the entire sheet, including its handle and padding, below the safe area.
+  const maxHeight = Math.max(0, Math.min(height * 0.9, height - insets.top - 16));
+
+  return (
+    <Actionsheet isOpen={isOpen} onClose={onFundClose}>
+      <ActionsheetBackdrop />
+      <ActionsheetContent style={{ maxHeight, paddingBottom: Math.max(insets.bottom, 16) }}>
+        <ActionsheetDragIndicatorWrapper>
+          <ActionsheetDragIndicator />
+        </ActionsheetDragIndicatorWrapper>
+        <FundDetailContent onFundClose={onFundClose} />
+      </ActionsheetContent>
+    </Actionsheet>
+  );
+};
+
 export default FundDetailDrawer;
 
 const styles = StyleSheet.create({
   container: {
+    width: '100%',
+    flexShrink: 1,
+    minHeight: 0,
     paddingTop: 18,
+  },
+  scroll: {
+    flexShrink: 1,
   },
   scrollContent: {
     paddingBottom: 40,

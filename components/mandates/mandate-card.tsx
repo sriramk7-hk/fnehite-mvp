@@ -1,17 +1,16 @@
+import { MANDATE_STATUS, type MandateStatus } from '@/enums/payment';
 
-import React from 'react';
-import { Surface } from '@/components/ui/surface';
-import { HStack } from '@/components/ui/hstack';
-import { VStack } from '@/components/ui/vstack';
-import { ThemedText } from '@/components/themed-text';
-import { Text } from '@/components/ui/text';
-import { View, StyleSheet } from 'react-native';
-import { ACCENT_COLORS } from '@/constants/theme';
-import { Button, ButtonText, ButtonSpinner } from '@/components/ui/button';
 import { Badge, BadgeText } from '@/components/ui/badge';
-import { Landmark, Clock } from 'lucide-react-native';
+import { Button, ButtonSpinner, ButtonText } from '@/components/ui/button';
+import { HStack } from '@/components/ui/hstack';
+import { Surface } from '@/components/ui/surface';
+import { Text } from '@/components/ui/text';
+import { VStack } from '@/components/ui/vstack';
 import constants from '@/constants/constants';
 import { formatWithCommas } from '@/utils/util';
+import { Clock, Landmark } from 'lucide-react-native';
+import React from 'react';
+import { StyleSheet, View } from 'react-native';
 
 export default function MandateCard({
   mandateName,
@@ -23,6 +22,7 @@ export default function MandateCard({
   startDate,
   endDate,
   onCancel,
+  onResume,
   isPending
 }: {
   mandateType: string;
@@ -31,16 +31,17 @@ export default function MandateCard({
   bankAccountName: string;
   isActive?: boolean;
   maxAmount: number;
-  status?: string;
+  status?: MandateStatus;
   startDate?: string;
   endDate?: string;
   onCancel?: () => void;
+  onResume?: () => void;
   isPending?: boolean;
 }) {
 
   const badgeColor = isActive ? '#059669' : '#dc2626';
   const badgeBg = isActive ? '#a5f3e4' : '#fde0df';
-  const badgeText = isActive ? 'ACTIVE' : 'INACTIVE';
+  const badgeText = isActive ? 'ACTIVE' : status === MANDATE_STATUS.PENDING_AUTH ? 'AWAITING AUTHORIZATION' : 'INACTIVE';
 
   return (
     <Surface className={`p-4`}>
@@ -83,6 +84,7 @@ export default function MandateCard({
 
         <HStack className="items-center justify-end">
 
+          {!isActive && status === MANDATE_STATUS.PENDING_AUTH && onResume && <Button size="sm" onPress={onResume}><ButtonText>Resume / check</ButtonText></Button>}
           {isActive && onCancel ? (
             <Button size="sm" onPress={onCancel} isDisabled={isPending} className="px-6 rounded-lg border-red-100 bg-red-400">
               {isPending && <ButtonSpinner color={badgeColor} />}

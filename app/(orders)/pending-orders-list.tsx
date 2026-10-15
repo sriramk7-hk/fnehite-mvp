@@ -1,22 +1,22 @@
-import { useMemo } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
-import { VStack } from '@/components/ui/vstack';
-import { HStack } from '@/components/ui/hstack';
-import { Text } from '@/components/ui/text';
-import { ScreenLayout } from '@/components/ui/screen-layout';
-import { ThemedText } from '@/components/themed-text';
-import { NoData } from '@/components/ui/no-data';
+import { fundKeys, getPendngOrdersForInvestor } from '@/api/fund';
 import type { PendingOrder } from '@/components/order/order-card';
 import {
-  PendingActionCard,
-  PendingConsentCard,
-  PendingProcessingCard,
-} from '@/components/order/pending-order-list-card';
-import { usePendingOrdersStore } from '@/stores/funds-store';
-import { usePaginatedList } from '@/hooks/usePaginatedList';
-import { FINHITE_LIGHT } from '@/constants/theme';
+PendingActionCard, PendingConsentCard, PendingProcessingCard, } from '@/components/order/pending-order-list-card';
+import { ThemedText } from '@/components/themed-text';
+import { HStack } from '@/components/ui/hstack';
+import { NoData } from '@/components/ui/no-data';
+import { ScreenLayout } from '@/components/ui/screen-layout';
+import { Text } from '@/components/ui/text';
+import { VStack } from '@/components/ui/vstack';
 import constants from '@/constants/constants';
+import { FINHITE_LIGHT } from '@/constants/theme';
+import { usePaginatedList } from '@/hooks/usePaginatedList';
+import { useMembersStore } from '@/stores/membersStore';
 import { formatWithCommas } from '@/utils/util';
+import { useQuery } from '@tanstack/react-query';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useMemo } from 'react';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 const isNeedsConsent = (o: PendingOrder) =>
   o.isConsentUpdated === false
@@ -33,7 +33,11 @@ const sectionTotal = (orders: PendingOrder[]) =>
   orders.reduce((sum, o) => sum + (o.amount || 0), 0);
 
 export default function OrdersList() {
-  const orders = usePendingOrdersStore((state: any) => state.currentOrders) as PendingOrder[] | null;
+  const memberId = useMembersStore(state => state.currentMember?.id);
+  const { data, refetch } = useQuery({ queryKey: [...fundKeys.pendingOrders, memberId], enabled: !!memberId,
+      queryFn: () => getPendngOrdersForInvestor(memberId!), refetchInterval: 15000 });
+  useFocusEffect(useCallback(() => { if (memberId) void refetch(); }, [memberId, refetch]));
+  const orders = (data?.orders || []) as PendingOrder[];
 
   const { needsConsent, needsAction, processing } = useMemo(() => {
     const list = orders || [];

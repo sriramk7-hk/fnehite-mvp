@@ -1,32 +1,24 @@
-import React, { useState } from 'react';
-import { StyleSheet, TouchableOpacity, View, Pressable } from 'react-native';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
-  Actionsheet,
-  ActionsheetBackdrop,
-  ActionsheetContent,
-  ActionsheetDragIndicator,
-  ActionsheetDragIndicatorWrapper,
-} from '@/components/ui/actionsheet';
-import { HStack } from '@/components/ui/hstack';
-import { VStack } from '@/components/ui/vstack';
-import { Text } from '@/components/ui/text';
-import { InitialAvatar } from '@/components/ui/InitialsAvatar';
-import { SIPDetails } from '@/components/sip/sip-details';
+cancelSIP, fundKeys, updateSIPOrderConsent, type CancelSIPPayload, } from '@/api/fund';
+import { ConsentOtpDrawer } from '@/components/otp/consent-otp-drawer';
 import type { SIPOrder } from '@/components/sip/sip-card';
+import { SIPDetails } from '@/components/sip/sip-details';
 import {
-  cancelSIP,
-  fundKeys,
-  updateSIPOrderConsent,
-  type CancelSIPPayload,
-} from '@/api/fund';
+Actionsheet, ActionsheetBackdrop, ActionsheetContent, ActionsheetDragIndicator, ActionsheetDragIndicatorWrapper, } from '@/components/ui/actionsheet';
+import { HStack } from '@/components/ui/hstack';
+import { InitialAvatar } from '@/components/ui/InitialsAvatar';
+import { Text } from '@/components/ui/text';
+import { VStack } from '@/components/ui/vstack';
+import constants from '@/constants/constants';
+import { SIP_STATUS_BADGE, SIP_STATUS_LABELS } from '@/constants/member-portfolio';
 import { useMessage } from '@/context/MessageContext';
 import { SIP_PLAN_STATUS } from '@/enums/funds';
-import { SIP_STATUS_BADGE, SIP_STATUS_LABELS } from '@/constants/member-portfolio';
-import constants from '@/constants/constants';
-import { formatWithCommas } from '@/utils/util';
-import { ConsentOtpDrawer } from '@/components/otp/consent-otp-drawer';
 import { useMembersStore } from '@/stores/membersStore';
+import { formatWithCommas } from '@/utils/util';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useRouter } from 'expo-router';
+import React, { useState } from 'react';
+import { Pressable, StyleSheet, TouchableOpacity, View } from 'react-native';
 
 type SIPTabKey = 'all' | 'active' | 'created' | 'paused';
 
@@ -60,12 +52,13 @@ export const matchesSIPTab = (status: string | undefined, tab: SIPTabKey): boole
       s === SIP_PLAN_STATUS.SUBMITTED
     );
   }
-  if (tab === 'created') return s === SIP_PLAN_STATUS.CREATED;
+  if (tab === 'created') return ['created', 'review_completed'].includes(s);
   if (tab === 'paused') return s === 'paused';
   return true;
 };
 
 export default function SIPListCard({ sipOrder, onPress }: Props) {
+  const router = useRouter();
   const [drawerVisible, setDrawerVisible] = useState(false);
   const [consentDrawerOpen, setConsentDrawerOpen] = useState(false);
   const currentMember = useMembersStore((s) => s.currentMember);
@@ -107,7 +100,8 @@ export default function SIPListCard({ sipOrder, onPress }: Props) {
 
   const handleConsent = () => {
     if (!currentMember?.id || !sipOrder?.id) return;
-    setConsentDrawerOpen(true);
+    closeDrawer();
+    router.push({ pathname: '/(payments)/confirm-payment', params: { orderId: (sipOrder as any).uniqueBundleOrderId || sipOrder.id, investmentType: 'SIP' } });
   };
   const handleConsentVerified = (consentId: string) => {
     setConsentDrawerOpen(false);

@@ -1,7 +1,9 @@
 import axios from "@/utils/axios";
 import { AxiosError } from "axios";
 
-export type ConsentTransactionType = 'PURCHASE' | 'SIP' | 'REDEMPTION';
+import type { ConsentType, ConsentStatus } from '@/enums/payment';
+
+export type ConsentTransactionType = ConsentType;
 
 export type ConsentHolder = {
     holderId: string;
@@ -24,7 +26,7 @@ export type InitConsentResponse = {
 export type VerifyConsentResponse = {
     status: string;
     consent: {
-        status: string;
+        status: ConsentStatus;
         allVerified: boolean;
         holdersVerified: string[];
         holdersPending: string[];
@@ -36,7 +38,7 @@ export type ConsentStatusResponse = {
     consent: {
         consentId: string;
         transactionType: ConsentTransactionType;
-        status: string;
+        status: ConsentStatus;
         orderId?: string;
         requestedAt: string;
         verifiedAt?: string;

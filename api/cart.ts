@@ -1,7 +1,8 @@
-import axios from "@/utils/axios";
-import { AxiosError } from "axios";
-import { CART_API_PATHS } from "@/constants/cart";
+import type { SipFrequencyValue } from '@/enums/funds';
+import { CART_API_PATHS, CART_ITEM_TYPE } from "@/constants/cart";
 import type { CartLumpsumItem, CartSIPItem } from "@/stores/cart-store";
+import { AxiosError } from "axios";
+import { investmentMutation } from './payment-lifecycle';
 
 /**
  * API client for the cart checkout endpoints. Payload shapes match the
@@ -10,45 +11,48 @@ import type { CartLumpsumItem, CartSIPItem } from "@/stores/cart-store";
  */
 
 type LumpsumCheckoutPayloadItem =
-    | { type: 'FUND'; isin: string; amount: number }
-    | { type: 'BUNDLE'; bundleId: string; amount: number };
+    | { sourceItemId: string; type: typeof CART_ITEM_TYPE.FUND; isin: string; amount: number }
+    | { sourceItemId: string; type: typeof CART_ITEM_TYPE.BUNDLE; bundleId: string; amount: number };
 
 type SIPCheckoutPayloadItem =
-    | { type: 'FUND'; isin: string; amount: number; mandateId: string; frequency: string; totalInstallments: number }
-    | { type: 'BUNDLE'; bundleId: string; amount: number; mandateId: string; frequency: string; totalInstallments: number };
+    | { sourceItemId: string; type: typeof CART_ITEM_TYPE.FUND; isin: string; amount: number; mandateId: string; frequency: SipFrequencyValue; totalInstallments: number; installmentDay?: number; startDate?: string }
+    | { sourceItemId: string; type: typeof CART_ITEM_TYPE.BUNDLE; bundleId: string; amount: number; mandateId: string; frequency: SipFrequencyValue; totalInstallments: number; installmentDay?: number; startDate?: string };
 
 type CheckoutResponse = {
     status: string;
     uniqueBundleOrderId: string;
     successCount: number;
+    requiresVerification?: boolean;
     failedItems: Array<{ isin?: string; amount?: number; errors: unknown }>;
 };
 
 const toLumpsumPayload = (items: CartLumpsumItem[]): LumpsumCheckoutPayloadItem[] =>
     items.map((it) =>
-        it.type === 'FUND'
-            ? { type: 'FUND', isin: it.isin, amount: it.amount }
-            : { type: 'BUNDLE', bundleId: it.bundleId, amount: it.amount }
+        it.type === CART_ITEM_TYPE.FUND
+            ? { sourceItemId: it.itemId, type: CART_ITEM_TYPE.FUND, isin: it.isin, amount: it.amount }
+            : { sourceItemId: it.itemId, type: CART_ITEM_TYPE.BUNDLE, bundleId: it.bundleId, amount: it.amount }
     );
 
 const toSIPPayload = (items: CartSIPItem[]): SIPCheckoutPayloadItem[] =>
     items.map((it) =>
-        it.type === 'FUND'
+        it.type === CART_ITEM_TYPE.FUND
             ? {
-                  type: 'FUND',
+                  sourceItemId: it.itemId,
+                  type: CART_ITEM_TYPE.FUND,
                   isin: it.isin,
                   amount: it.amount,
                   mandateId: it.mandateId,
                   frequency: it.frequency,
-                  totalInstallments: it.totalInstallments
+                  totalInstallments: it.totalInstallments, installmentDay: it.installmentDay, startDate: it.startDate
               }
             : {
-                  type: 'BUNDLE',
+                  sourceItemId: it.itemId,
+                  type: CART_ITEM_TYPE.BUNDLE,
                   bundleId: it.bundleId,
                   amount: it.amount,
                   mandateId: it.mandateId,
                   frequency: it.frequency,
-                  totalInstallments: it.totalInstallments
+                  totalInstallments: it.totalInstallments, installmentDay: it.installmentDay, startDate: it.startDate
               }
     );
 
@@ -61,7 +65,7 @@ export async function createCartLumpsumOrder(payload: {
             investorId: payload.investorId,
             items: toLumpsumPayload(payload.items)
         };
-        const response = await axios.api.post(CART_API_PATHS.CHECKOUT_LUMPSUM, body);
+        const response = { data: await investmentMutation<CheckoutResponse>(CART_API_PATHS.CHECKOUT_LUMPSUM, body) };
         return response.data;
     } catch (error: AxiosError | any) {
         throw new Error(error.response?.data?.message || 'Cart lumpsum checkout failed');
@@ -77,7 +81,7 @@ export async function createCartSIPOrder(payload: {
             investorId: payload.investorId,
             items: toSIPPayload(payload.items)
         };
-        const response = await axios.api.post(CART_API_PATHS.CHECKOUT_SIP, body);
+        const response = { data: await investmentMutation<CheckoutResponse>(CART_API_PATHS.CHECKOUT_SIP, body) };
         return response.data;
     } catch (error: AxiosError | any) {
         throw new Error(error.response?.data?.message || 'Cart SIP checkout failed');

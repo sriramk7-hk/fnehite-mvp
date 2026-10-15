@@ -9,14 +9,7 @@ export default function ConfirmPage() {
   return (
     <ScreenLayout className="flex-1">
       <VStack space="xl">
-        <ConfirmPayments
-          investmentType={params.investmentType as string}
-          orderId={params.orderId as string}
-          transactionId={params.transactionId as string}
-          bundleId={params.bundleId as string ?? null}
-          isRetry={params.isRetry as string}
-          amountProp={params.amount as string}
-        />
+        <ConfirmPayments orderId={typeof params.orderId === "string" ? params.orderId : ""} />
       </VStack>
     </ScreenLayout>
   );

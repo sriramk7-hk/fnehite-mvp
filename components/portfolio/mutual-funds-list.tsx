@@ -14,7 +14,6 @@ import { getIndividualFunds, fundKeys } from "@/api/fund"
 import { useQuery } from "@tanstack/react-query";
 import { useMessage } from "@/context/MessageContext";
 import { useFundStore } from '@/stores';
-import { Actionsheet, ActionsheetBackdrop, ActionsheetContent, ActionsheetDragIndicatorWrapper, ActionsheetDragIndicator } from "@/components/ui/actionsheet"
 import { ListSkeleton } from "@/components/ui/loader-skeleton"
 import { Divider } from '@/components/ui/divider';
 import TouchableOpacityLink from '@/components/ui/touchableopacitylink';
@@ -98,17 +97,7 @@ const MutualFundsList: React.FC = () => {
 					}
 				</VStack>
 
-				<Actionsheet isOpen={drawerVisible} onClose={handleCloseDrawer}>
-					<ActionsheetBackdrop />
-					<ActionsheetContent>
-					<ActionsheetDragIndicatorWrapper>
-						<ActionsheetDragIndicator />
-					</ActionsheetDragIndicatorWrapper>
-					{selectedFund && (
-						<FundDetailDrawer onFundClose={handleCloseDrawer} />
-					)}
-					</ActionsheetContent>
-				</Actionsheet>
+				{selectedFund && <FundDetailDrawer isOpen={drawerVisible} onFundClose={handleCloseDrawer} />}
 			</VStack>
 		</Surface>
 	);

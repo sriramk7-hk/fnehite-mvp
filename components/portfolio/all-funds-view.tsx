@@ -3,13 +3,6 @@ import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { Text } from '@/components/ui/text';
-import {
-	Actionsheet,
-	ActionsheetBackdrop,
-	ActionsheetContent,
-	ActionsheetDragIndicator,
-	ActionsheetDragIndicatorWrapper,
-} from '@/components/ui/actionsheet';
 import FundDetailDrawer from '@/components/portfolio/fund-detail-drawer';
 import { AllFundsHeader } from '@/components/portfolio/all-funds-header';
 import { FundFilterChips } from '@/components/portfolio/fund-filter-chips';
@@ -180,15 +173,7 @@ export function AllFundsView() {
 				onSelect={handleSelectSort}
 			/>
 
-			<Actionsheet isOpen={drawerVisible} onClose={handleCloseDrawer}>
-				<ActionsheetBackdrop />
-				<ActionsheetContent>
-					<ActionsheetDragIndicatorWrapper>
-						<ActionsheetDragIndicator />
-					</ActionsheetDragIndicatorWrapper>
-					{selectedFund && <FundDetailDrawer onFundClose={handleCloseDrawer} />}
-				</ActionsheetContent>
-			</Actionsheet>
+			{selectedFund && <FundDetailDrawer isOpen={drawerVisible} onFundClose={handleCloseDrawer} />}
 		</View>
 	);
 }

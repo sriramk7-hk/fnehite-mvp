@@ -1,31 +1,28 @@
-import React, { useRef, useState } from "react";
-import { View, StyleSheet, Animated, PanResponder, LayoutChangeEvent } from "react-native";
-import * as Haptics from 'expo-haptics';
-import { Surface } from "@/components/ui/surface";
-import { VStack } from "@/components/ui/vstack";
-import { HStack } from "@/components/ui/hstack";
-import { ThemedText } from "@/components/themed-text";
-import { Text } from "@/components/ui/text";
-import { FINHITE_LIGHT } from "@/constants/theme";
-import SwipeToConfirm from '@/components/ui/swipe-to-confirm';
-import SuccessModal from '@/components/ui/success-modal';
-import { Entypo } from '@expo/vector-icons';
-import { useMembersStore, useOrdersStore } from '@/stores';
-import constants from "@/constants/constants"
-import { ORDER_TYPE } from "@/constants/fund";
-import BundleConstituents from '@/components/portfolio/bundle-constituents';
-import { useMutation } from '@tanstack/react-query';
-import { createMFLumpsumOrder, createMFSIP, createMFBatchLumpsumOrder } from '@/api/purchase';
-import { useMessage } from "@/context/MessageContext";
-import { router } from "expo-router";
-import { useGoalsStore } from "@/stores/goalsStore";
+import { goalKeys } from "@/api/goals";
+import { createMFBatchLumpsumOrder, createMFLumpsumOrder, createMFSIP } from '@/api/purchase';
 import { LinkToGoalModal } from "@/components/goals/link-to-goal-modal";
 import { PreselectedGoalBanner } from "@/components/goals/preselected-goal-banner";
-import { goalKeys } from "@/api/goals";
-import { useQueryClient } from '@tanstack/react-query';
-import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { Button, ButtonText } from "@/components/ui/button";
 import { TermsDisclosureCard } from "@/components/legal/terms-disclosure-card";
+import BundleConstituents from '@/components/portfolio/bundle-constituents';
+import { ThemedText } from "@/components/themed-text";
+import { Button, ButtonText } from "@/components/ui/button";
+import { HStack } from "@/components/ui/hstack";
+import SuccessModal from '@/components/ui/success-modal';
+import { Surface } from "@/components/ui/surface";
+import SwipeToConfirm from '@/components/ui/swipe-to-confirm';
+import { Text } from "@/components/ui/text";
+import { VStack } from "@/components/ui/vstack";
+import constants from "@/constants/constants";
+import { ORDER_TYPE } from "@/constants/fund";
+import { FINHITE_LIGHT } from "@/constants/theme";
+import { useMessage } from "@/context/MessageContext";
+import { useMembersStore, useOrdersStore } from '@/stores';
+import { useGoalsStore } from "@/stores/goalsStore";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { router } from "expo-router";
+import React, { useState } from "react";
+import { StyleSheet, View } from "react-native";
 
 type ConfirmTransactionProps = {
   onConfirm?: () => void;
@@ -136,7 +133,7 @@ export function ConfirmTransaction({ onConfirm }: ConfirmTransactionProps) {
       afterOrderCreated();
       router.dismissAll();
       router.push({
-        pathname: "/(payments)/payment-success",
+        pathname: "/(payments)/confirm-payment",
         params: { orderId: data.orderId, investmentType: ORDER_TYPE.SIP },
       });
       onConfirm && onConfirm();
@@ -149,6 +146,7 @@ export function ConfirmTransaction({ onConfirm }: ConfirmTransactionProps) {
   });
 
   const handleConfirmOrder = () => {
+    if (loading) return;
     setLoading(true);
     setError(null);
     // Handle both LUMPSUM and SIP orders
