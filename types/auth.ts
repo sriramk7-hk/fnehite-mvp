@@ -1,10 +1,19 @@
 import { Gender } from "@/components/gender-toggle";
 
-type User = { id: string; } | null;
+type User = {
+  id?: string;
+  _id?: string;
+  userId?: string;
+  userName?: string;
+  email?: string;
+  profileImage?: string;
+  createdAt?: string;
+  registrationYear: number | null;
+} | null;
 type LoginCredentials = { userId: string; password: string };
 
 type AuthContextType = {
-  user: any;
+  user: User;
   login: () => void;
   logout: () => void;
   isLoading: boolean;

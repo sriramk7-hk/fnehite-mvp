@@ -1,5 +1,6 @@
 'use client';
 import React from 'react';
+import { useDrawerMaxHeight } from '@/hooks/use-drawer-max-height';
 import { H4 } from '@expo/html-elements';
 import { createActionsheet } from '@gluestack-ui/core/actionsheet/creator';
 import {
@@ -157,7 +158,7 @@ const actionsheetBackdropStyle = tva({
 });
 
 const actionsheetScrollViewStyle = tva({
-  base: 'w-full h-auto',
+  base: 'w-full h-auto shrink min-h-0',
 });
 
 const actionsheetVirtualizedListStyle = tva({
@@ -234,6 +235,8 @@ type IActionsheetProps = VariantProps<typeof actionsheetStyle> &
 type IActionsheetContentProps = VariantProps<typeof actionsheetContentStyle> &
   React.ComponentPropsWithoutRef<typeof UIActionsheet.Content> & {
     className?: string;
+    /** Disable only when the sheet already contains its own scrollable body. */
+    scrollable?: boolean;
   };
 
 type IActionsheetItemProps = VariantProps<typeof actionsheetItemStyle> &
@@ -306,7 +309,12 @@ const Actionsheet = React.forwardRef<
 const ActionsheetContent = React.forwardRef<
   React.ComponentRef<typeof UIActionsheet.Content>,
   IActionsheetContentProps
->(function ActionsheetContent({ className, ...props }, ref) {
+>(function ActionsheetContent({ className, style, children, scrollable = true, ...props }, ref) {
+  const maxHeight = useDrawerMaxHeight();
+  const childArray = React.Children.toArray(children);
+  const isHandle = (child: React.ReactNode) =>
+    React.isValidElement(child) && child.type === ActionsheetDragIndicatorWrapper;
+
   return (
     <UIActionsheet.Content
       className={actionsheetContentStyle({
@@ -314,7 +322,23 @@ const ActionsheetContent = React.forwardRef<
       })}
       ref={ref}
       {...props}
-    />
+      style={[style, { maxHeight }]}
+    >
+      {scrollable ? (
+        <>
+          {childArray.filter(isHandle)}
+          <UIActionsheet.ScrollView
+            style={{ width: '100%', flexShrink: 1, minHeight: 0 }}
+            contentContainerStyle={{ alignItems: 'center' }}
+            keyboardShouldPersistTaps="handled"
+            nestedScrollEnabled
+            showsVerticalScrollIndicator={false}
+          >
+            {childArray.filter((child) => !isHandle(child))}
+          </UIActionsheet.ScrollView>
+        </>
+      ) : children}
+    </UIActionsheet.Content>
   );
 });
 

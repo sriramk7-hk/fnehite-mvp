@@ -43,14 +43,14 @@ export function MemberSwitcherSheet({ isOpen, onClose }: MemberSwitcherSheetProp
   return (
     <Actionsheet isOpen={isOpen} onClose={onClose}>
       <ActionsheetBackdrop />
-      <ActionsheetContent className="pb-8 px-4 bg-white rounded-t-3xl max-h-[85%]">
+      <ActionsheetContent className="pb-8 px-4 bg-white rounded-t-3xl">
         <ActionsheetDragIndicatorWrapper>
           <ActionsheetDragIndicator />
         </ActionsheetDragIndicatorWrapper>
 
         <VStack space="xs" className="w-full mt-2 mb-3">
           <Text className="text-2xl font-bold text-typography-900">Whose future are we growing?</Text>
-          <Text className="text-sm text-typography-600">Switch to see this member's portfolio, goals & memories.</Text>
+          <Text className="text-sm text-typography-600">Switch to see this member&apos;s portfolio, goals & memories.</Text>
         </VStack>
 
         <VStack space="sm" className="w-full pt-2">

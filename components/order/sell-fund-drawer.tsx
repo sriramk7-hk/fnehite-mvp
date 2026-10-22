@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, Dimensions, ScrollView } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { VStack } from '@/components/ui/vstack';
 import { HStack } from '@/components/ui/hstack';
@@ -17,9 +17,6 @@ type Props = {
   onClose: () => void;
   onSell?: (order: any, amount: number) => void;
 };
-
-const screenWidth = Dimensions.get('window').width;
-const drawerHeight = Dimensions.get('window').height - 40;
 
 /**
  * Generates a smooth holding performance curve between invested and current value.
@@ -44,7 +41,7 @@ function getChartLabels(dateStr?: string): string[] {
 
 const SellFundDrawer: React.FC<Props> = ({ order, onClose, onSell }) => {
   const [amount, setAmount] = useState<string>('');
-  const [chartWidth, setChartWidth] = useState<number>(screenWidth - 60);
+  const [chartWidth, setChartWidth] = useState(0);
 
   const handleSell = () => {
     const value = parseFloat(amount as any) || 0;
@@ -64,8 +61,8 @@ const SellFundDrawer: React.FC<Props> = ({ order, onClose, onSell }) => {
   const labels = getChartLabels(order?.date);
 
   return (
-    <View style={[styles.container, { height: drawerHeight }]}>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+    <View style={styles.container}>
+      <View style={styles.scrollContent}>
         <VStack space="lg">
 
           {/* Header */}
@@ -119,7 +116,8 @@ const SellFundDrawer: React.FC<Props> = ({ order, onClose, onSell }) => {
                 </View>
               </HStack>
 
-              <LineChart
+              <View onLayout={(event) => setChartWidth(event.nativeEvent.layout.width)}>
+              {chartWidth > 0 && <LineChart
                 data={{
                   labels: labels,
                   datasets: [{
@@ -154,7 +152,8 @@ const SellFundDrawer: React.FC<Props> = ({ order, onClose, onSell }) => {
                 segments={4}
                 bezier
                 style={styles.chart}
-              />
+              />}
+              </View>
 
               {/* Stats Row */}
               <HStack style={styles.statsRow}>
@@ -180,7 +179,7 @@ const SellFundDrawer: React.FC<Props> = ({ order, onClose, onSell }) => {
             </VStack>
           )}
         </VStack>
-      </ScrollView>
+      </View>
     </View>
   );
 };

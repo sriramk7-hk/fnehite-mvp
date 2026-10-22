@@ -24,15 +24,6 @@ import { useFinhiteTheme } from '@/hooks/use-finhite-theme';
 const ICON_TINT_BG = '#e0f7fa';
 const ICON_TINT_FG = '#0f2b46';
 
-function formatGrowingSince(dateStr?: string) {
-  if (!dateStr) return 'GROWING SINCE —';
-  const d = new Date(dateStr);
-  if (Number.isNaN(d.getTime())) return 'GROWING SINCE —';
-  const month = d.toLocaleString('en-US', { month: 'short' }).toUpperCase();
-  const year = String(d.getFullYear()).slice(-2);
-  return `GROWING SINCE ${month} '${year}`;
-}
-
 export default function ProfileHubScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -40,7 +31,7 @@ export default function ProfileHubScreen() {
   const investorId = id as string;
   const currentMember = useMembersStore((s) => s.currentMember);
   const { resolved, setMode } = useThemeMode();
-  const { logout } = useAuth();
+  const { user, logout } = useAuth();
   const theme = useFinhiteTheme();
 
   const { data: profileStatus } = useQuery({
@@ -54,7 +45,9 @@ export default function ProfileHubScreen() {
 
   const profileImageUrl = currentMember?.profileImage ? getR2PublicUrl(currentMember.profileImage) : null;
   const name = currentMember?.name || (currentMember as any)?.userName || 'Member';
-  const growingSince = formatGrowingSince((currentMember as any)?.createdAt);
+  const growingSince = user?.registrationYear != null
+    ? `GROWING SINCE ${user.registrationYear}`
+    : 'GROWING SINCE —';
 
   const handleBack = () => {
     if (router.canGoBack()) router.back();
@@ -226,6 +219,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#ffffff',
     borderRadius: 16,
     overflow: 'hidden',
+    marginTop: -32,
     shadowColor: '#0f172a',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.05,

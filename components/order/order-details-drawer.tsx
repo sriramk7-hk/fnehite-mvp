@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, StyleSheet, Dimensions, ScrollView } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { VStack } from '@/components/ui/vstack';
 import { Divider } from '@/components/ui/divider';
@@ -18,8 +18,6 @@ type Props = {
   onCompletePayment?: (order: any) => void;
 };
 
-const drawerHeight = Dimensions.get('window').height - 300;
-
 const OrderCardDetails: React.FC<Props> = ({ order, onClose, onCompleteOrder, loading, onCompletePayment }) => {
 
   const isBundleOrder = order?.isBundleOrder;
@@ -33,11 +31,8 @@ const OrderCardDetails: React.FC<Props> = ({ order, onClose, onCompleteOrder, lo
   }
 
   return (
-    <View style={[styles.container, { height: drawerHeight }]}>
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}
-      >
+    <View style={styles.container}>
+      <View style={styles.scrollContent}>
         <VStack space="lg" style={styles.contentWrapper}>
           <VStack space="xs">
             <IndividualFundHeader fund={{ name: order?.fundName || 'Order Details', amcLogo: order?.logo }} />
@@ -138,7 +133,7 @@ const OrderCardDetails: React.FC<Props> = ({ order, onClose, onCompleteOrder, lo
             </HStack>
           )}
         </VStack>
-      </ScrollView>
+      </View>
     </View>
   );
 };

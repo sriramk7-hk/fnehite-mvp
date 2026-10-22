@@ -174,7 +174,7 @@ export default function LumpsumInvestment({ onProceed }: { onProceed: () => void
 
 			<Actionsheet isOpen={showCalculator} onClose={() => setShowCalculator(false)}>
 				<ActionsheetBackdrop />
-				<ActionsheetContent className="pb-6 px-4 bg-white rounded-t-3xl">
+				<ActionsheetContent scrollable={false} className="pb-6 px-4 bg-white rounded-t-3xl">
 					<ActionsheetDragIndicatorWrapper>
 						<ActionsheetDragIndicator />
 					</ActionsheetDragIndicatorWrapper>
@@ -250,6 +250,7 @@ const styles = StyleSheet.create({
 	},
 	sheetScroll: {
 		width: '100%',
-		maxHeight: 520,
+		flexShrink: 1,
+		minHeight: 0,
 	},
 });

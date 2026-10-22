@@ -532,7 +532,7 @@ export default function AddNomineeScreen() {
 
       <Actionsheet isOpen={sheet !== null} onClose={() => setSheet(null)}>
         <ActionsheetBackdrop />
-        <ActionsheetContent className="pb-8 bg-white rounded-t-3xl max-h-[70%]">
+        <ActionsheetContent scrollable={false} className="pb-8 bg-white rounded-t-3xl">
           <ActionsheetDragIndicatorWrapper>
             <ActionsheetDragIndicator />
           </ActionsheetDragIndicatorWrapper>

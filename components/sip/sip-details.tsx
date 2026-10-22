@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { View, StyleSheet, ScrollView, Dimensions, Pressable, ActivityIndicator } from 'react-native';
+import { View, StyleSheet, ScrollView, Pressable, ActivityIndicator } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { VStack } from '@/components/ui/vstack';
 import { HStack } from '@/components/ui/hstack';
@@ -37,7 +37,6 @@ type Props = {
   cancelling?: boolean;
 };
 
-const drawerHeight = Dimensions.get('window').height - 280;
 
 const CANCELLABLE_STATUSES: SipPlanStatusValue[] = [
   SIP_PLAN_STATUS.CREATED,
@@ -98,8 +97,8 @@ const SIPDetails: React.FC<Props> = ({ sipOrder, onClose, onOrderComplete, onCan
   };
 
   return (
-    <View style={[styles.container, { height: drawerHeight }]}>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+    <View style={styles.container}>
+      <View style={styles.scrollContent}>
         <VStack space="lg">
 
           {/* Header */}
@@ -207,7 +206,7 @@ const SIPDetails: React.FC<Props> = ({ sipOrder, onClose, onOrderComplete, onCan
           )}
 
         </VStack>
-      </ScrollView>
+      </View>
 
       <Modal isOpen={cancelModalOpen} onClose={closeCancelModal} size="md">
         <ModalBackdrop />

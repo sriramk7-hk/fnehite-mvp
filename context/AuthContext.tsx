@@ -16,7 +16,7 @@ const AuthContext = createContext<authType.AuthContextType>({
 });
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<authType.User>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isLoggingOut, setIsloggingOut] = useState(false);
   const queryClient = useQueryClient();
@@ -29,7 +29,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         staleTime: Infinity
       });
 
-      const nextUser = userDetails?.user?.userInfo || null;
+      const userInfo = userDetails?.user?.userInfo;
+      const registeredAt = userInfo?.createdAt ? new Date(userInfo.createdAt) : null;
+      const registrationYear = registeredAt && !Number.isNaN(registeredAt.getTime())
+        ? registeredAt.getUTCFullYear()
+        : null;
+      const nextUser: authType.User = userInfo ? { ...userInfo, registrationYear } : null;
       setUser(nextUser);
       axios.setHasActiveSession(!!nextUser);
       return userDetails;

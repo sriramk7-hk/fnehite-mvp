@@ -80,7 +80,7 @@ export function SelectRow({ label, placeholder = 'Select…', options, value, on
 
             <Actionsheet isOpen={open} onClose={() => setOpen(false)}>
                 <ActionsheetBackdrop />
-                <ActionsheetContent>
+                <ActionsheetContent scrollable={false}>
                     <ActionsheetDragIndicatorWrapper>
                         <ActionsheetDragIndicator />
                     </ActionsheetDragIndicatorWrapper>

@@ -5,7 +5,7 @@ import {
   Pressable,
   View,
   ScrollView,
-  Dimensions,
+  useWindowDimensions,
   ViewStyle,
 } from 'react-native';
 import {
@@ -21,6 +21,7 @@ import {
 } from '@gluestack-ui/utils/nativewind-utils';
 import { cssInterop } from 'nativewind';
 import type { VariantProps } from '@gluestack-ui/utils/nativewind-utils';
+import { useDrawerMaxHeight } from '@/hooks/use-drawer-max-height';
 
 type IAnimatedPressableProps = React.ComponentProps<typeof Pressable> &
   MotionComponentProps<typeof Pressable, ViewStyle, unknown, unknown, unknown>;
@@ -30,8 +31,6 @@ const AnimatedPressable = createMotionAnimatedComponent(
 ) as React.ComponentType<IAnimatedPressableProps>;
 
 const SCOPE = 'MODAL';
-const screenWidth = Dimensions.get('window').width;
-const screenHeight = Dimensions.get('window').height;
 const sizes: { [key: string]: number } = {
   sm: 0.25,
   md: 0.5,
@@ -230,8 +229,10 @@ const DrawerBackdrop = React.forwardRef<
 const DrawerContent = React.forwardRef<
   React.ComponentRef<typeof UIDrawer.Content>,
   IDrawerContentProps
->(function DrawerContent({ className, ...props }, ref) {
+>(function DrawerContent({ className, style, ...props }, ref) {
   const { size: parentSize, anchor: parentAnchor } = useStyleContext(SCOPE);
+  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
+  const maxHeight = useDrawerMaxHeight();
 
   const drawerHeight = screenHeight * (sizes[parentSize] || sizes.md);
   const drawerWidth = screenWidth * (sizes[parentSize] || sizes.md);
@@ -263,6 +264,7 @@ const DrawerContent = React.forwardRef<
         duration: 300,
       }}
       {...props}
+      style={[style, parentAnchor === 'bottom' ? { maxHeight } : undefined]}
       className={drawerContentStyle({
         parentVariants: {
           size: parentSize,

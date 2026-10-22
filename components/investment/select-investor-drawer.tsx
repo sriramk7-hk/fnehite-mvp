@@ -45,7 +45,7 @@ export const SelectInvestorDrawer = ({ isOpen, onClose }: SelectInvestorDrawerPr
   return (
     <Actionsheet isOpen={isOpen} onClose={onClose}>
       <ActionsheetBackdrop />
-      <ActionsheetContent className="pb-8 px-4 bg-white rounded-t-3xl max-h-[85%]">
+      <ActionsheetContent className="pb-8 px-4 bg-white rounded-t-3xl">
         <ActionsheetDragIndicatorWrapper>
           <ActionsheetDragIndicator />
         </ActionsheetDragIndicatorWrapper>

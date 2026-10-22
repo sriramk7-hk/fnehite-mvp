@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, Dimensions, ScrollView, Pressable } from 'react-native';
+import { View, StyleSheet, Pressable } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { LineChart } from 'react-native-chart-kit';
 import { VStack } from '@/components/ui/vstack';
@@ -13,9 +13,8 @@ import InvestmentCalculator from './investment-calculator';
 import { useRouter } from "expo-router"
 import { IndividualFundHeader } from "@/components/portfolio/individual-fund-header"
 import { formatWithCommas } from '@/utils/util';
+import { useFinhiteTheme } from '@/hooks/use-finhite-theme';
 
-const chartWidth = Dimensions.get('window').width - 48;
-const drawerHeight = Dimensions.get('window').height - 32;
 const chartHeight = 180;
 
 const GRAPH_TIME_LINE = [
@@ -28,8 +27,10 @@ const GRAPH_TIME_LINE = [
 
 const FundDetailDrawer = ({ onFundClose }: { onFundClose: () => void }) => {
   const router = useRouter()
+  const [chartWidth, setChartWidth] = useState(0);
   const [selectedInvestmentType, setSelectedInvestmentType] = useState()
   const [selectedGraphTimeLine, setSelectedGraphTimeLine] = useState<any | null>(MUTUAL_FUNDS_ANALYTICS_TIMELINE.ONE_WEEK)
+  const theme = useFinhiteTheme();
 
   const handlePressTimeTime = (timeline: string) => {
     setSelectedGraphTimeLine(timeline)
@@ -46,8 +47,8 @@ const FundDetailDrawer = ({ onFundClose }: { onFundClose: () => void }) => {
   let chartData = fund?.analytics?.charts[selectedGraphTimeLine]?.map((val: any) => val.value) || []
 
   return (
-    <View style={[styles.container, { maxHeight: drawerHeight }]}>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+    <View style={styles.container} onLayout={(event) => setChartWidth(event.nativeEvent.layout.width)}>
+      <View style={styles.scrollContent}>
         <VStack space="xl">
           <IndividualFundHeader fund={fund || {}} />
           <HStack space="xl">
@@ -75,7 +76,7 @@ const FundDetailDrawer = ({ onFundClose }: { onFundClose: () => void }) => {
             </VStack>
           </HStack>
           <VStack space="sm">
-            <LineChart
+            {chartWidth > 0 && <LineChart
               data={{
                 labels: chartLabel,
                 datasets: [{ data: chartData, color: () => (fund.analytics.changeValue >= 0 ? '#1DCB6C' : '#F75555'), strokeWidth: 2, }],
@@ -97,7 +98,7 @@ const FundDetailDrawer = ({ onFundClose }: { onFundClose: () => void }) => {
               }}
               style={{ marginVertical: 16, borderRadius: 12 }}
               bezier
-            />
+            />}
             <HStack space="xl" className="items-center justify-center">
               {
                 GRAPH_TIME_LINE.map((val, ind) => {
@@ -118,14 +119,14 @@ const FundDetailDrawer = ({ onFundClose }: { onFundClose: () => void }) => {
             fund.sip || fund.lumpsum ?
               <VStack>
                 <InvestmentCalculator onInvestmentTypeChange={setSelectedInvestmentType} />
-                <Pressable style={styles.investButton} onPress={handleNavigateInvestmentDetails}>
+                <Pressable style={[styles.investButton, { backgroundColor: theme.primary }]} onPress={handleNavigateInvestmentDetails}>
                   <Text style={styles.investButtonText}>Invest Now</Text>
                 </Pressable>
               </VStack>
               : null
           }
         </VStack>
-      </ScrollView>
+      </View>
       {/* Add more details here as needed, e.g. holdings, management, etc. */}
     </View>
   );
@@ -135,6 +136,7 @@ export default FundDetailDrawer;
 
 const styles = StyleSheet.create({
   container: {
+    width: '100%',
     paddingTop: 18,
   },
   scrollContent: {
