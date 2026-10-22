@@ -7,7 +7,7 @@ export async function createMFLumpsumOrder(obj: any) {
       console.log("Create MF Lumpsum Order:", response.data);
       return response.data;
     } catch (error: AxiosError | any) {
-      throw new Error(error.response?.data?.message || 'Create zLumpsum Failed')
+      throw new Error(error.response?.data?.message || 'Failed to create one-time investment')
     }
 }
 
@@ -17,7 +17,7 @@ export async function createMFBatchLumpsumOrder(obj: any) {
       console.log("Create Batch MF Lumpsum Order:", response.data);
       return response.data;
     } catch (error: AxiosError | any) {
-      throw new Error(error.response?.data?.message || 'Create zLumpsum Failed')
+      throw new Error(error.response?.data?.message || 'Failed to create batch investment')
     }
 }
 
@@ -27,7 +27,7 @@ export async function createMFBatchSIPOrder(obj: any) {
         console.log("Create Batch MF SIP Order:", response.data);
         return response.data;
       } catch (error: AxiosError | any) {
-        throw new Error(error.response?.data?.message || 'Create zLumpsum Failed')
+        throw new Error(error.response?.data?.message || 'Failed to create SIP investments')
       }
 }
 

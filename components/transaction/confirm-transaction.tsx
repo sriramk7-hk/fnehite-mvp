@@ -102,9 +102,9 @@ export function ConfirmTransaction({ onConfirm }: ConfirmTransactionProps) {
       handleNavigatePayment({ orderId: data.orderId, transactionId: data.transactionId, investmentType: ORDER_TYPE.LUMPSUM });
       onConfirm && onConfirm();
     },
-    onError: () => {
+    onError: (error: Error) => {
       setLoading(false);
-      showMessage({ message: "Order failed", type: "error" });
+      showMessage({ message: error.message || "Order failed", type: "error" });
     },
   });
 
@@ -121,9 +121,9 @@ export function ConfirmTransaction({ onConfirm }: ConfirmTransactionProps) {
       handleNavigatePayment({ orderId: data.uniqueBundleOrderId, bundleId: data.bundleId, investmentType: ORDER_TYPE.PREMADE });
       onConfirm && onConfirm();
     },
-    onError: () => {
+    onError: (error: Error) => {
       setLoading(false);
-      showMessage({ message: "Order failed", type: "error" });
+      showMessage({ message: error.message || "Order failed", type: "error" });
     },
   });
 
@@ -141,10 +141,9 @@ export function ConfirmTransaction({ onConfirm }: ConfirmTransactionProps) {
       });
       onConfirm && onConfirm();
     },
-    onError: () => {
+    onError: (error: Error) => {
       setLoading(false);
-      showMessage({ message: "SIP Order failed", type: "error" });
-      handleNavigateHome();
+      showMessage({ message: error.message || "SIP Order failed", type: "error" });
     },
   });
 
@@ -198,10 +197,6 @@ export function ConfirmTransaction({ onConfirm }: ConfirmTransactionProps) {
       setShowSuccess(true);
       onConfirm && onConfirm();
     }
-  }
-
-  const handleNavigateHome = () => {
-    router.dismissAll();
   }
 
   const handleNavigatePayment = (data: { orderId: string, transactionId?: string, bundleId?: string, investmentType: string }) => {

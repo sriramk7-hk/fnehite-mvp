@@ -1,11 +1,11 @@
 
 import { create } from 'zustand';
-import { Order } from '@/data/funds';
+import type { Fund } from '@/types/fund';
 
 type FundState = {
-  currentFund: any;
-  setCurrentFund: (m: any | null) => void;
-  updateCurrentFund: (patch: any) => void;
+  currentFund: Fund | null;
+  setCurrentFund: (m: Fund | null) => void;
+  updateCurrentFund: (patch: Partial<Fund>) => void;
   clear: () => void;
 };
 

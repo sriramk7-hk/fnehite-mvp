@@ -23,7 +23,7 @@ const InvestmentCalculator = ({ onInvestmentTypeChange, initialMode }: Investmen
   const [annualReturn, setAnnualReturn] = useState(15);
   const [timePeriod, setTimePeriod] = useState(10);
 
-  let fund = useFundStore.getState().currentFund
+  const fund = useFundStore((state) => state.currentFund)
   const nav = fund?.analytics?.nav || 1;
 
   const sip = fund?.sip || []
@@ -51,11 +51,11 @@ const InvestmentCalculator = ({ onInvestmentTypeChange, initialMode }: Investmen
   }, [mode])
 
   const filtered_menu = () => {
-    if (fund.sip && fund.lumpsum) {
+    if (fund?.sip && fund?.lumpsum) {
       return INVESTMENT_MENU
-    } else if (fund.sip || !fund.lumpsum) {
+    } else if (fund?.sip || !fund?.lumpsum) {
       return INVESTMENT_MENU.filter((val) => val.value === INVESTMENT_OPTIONS.SIP)
-    } else if (!fund.sip || fund.lumpsum) {
+    } else if (!fund?.sip || fund?.lumpsum) {
       return INVESTMENT_MENU.filter((val) => val.value !== INVESTMENT_OPTIONS.SIP)
     }
   }
@@ -95,8 +95,8 @@ const InvestmentCalculator = ({ onInvestmentTypeChange, initialMode }: Investmen
                 orientation="horizontal"
                 isDisabled={false}
                 isReversed={false}
-                minValue={sip[0] ? sip[0].amountMin : 100}
-                maxValue={sip[0] ? sip[0].amountMax : 10000}
+                minValue={sip[0]?.amountMin ?? 100}
+                maxValue={sip[0]?.amountMax ?? 10000}
                 step={1000}
                 onChange={setMonthlyInvestment}
                 style={styles.slider}

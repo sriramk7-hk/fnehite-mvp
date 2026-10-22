@@ -97,6 +97,12 @@ eas build --profile production --platform all        # store build (auto-increme
 
 ## Notes
 
+- Investment forms use the fund store's lumpsum or frequency-specific SIP limits.
+  Holding-based entry points hydrate missing limits through the existing fund query.
+  Missing limits disable investing; out-of-range input shows inline red feedback.
+  Submission errors are displayed using `showMessage` and preserve the user's input.
+- Run `npm run test:investment-amount` for amount and cart-error regression checks.
+
 - Biometric prompt copy is set in the `expo-local-authentication` plugin block of `app.json`.
 - Reanimated + New Architecture are enabled (`newArchEnabled: true`, React Compiler experiment on).
 - The bottom-tab shell lives under `app/(tabs)/`; add tabs by creating files inside it.

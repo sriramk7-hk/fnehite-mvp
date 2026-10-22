@@ -15,15 +15,15 @@ export type FundAnalytics = {
 
 export type FundSIPThreshold = {
 	frequency?: string;
-	amountMin?: number;
-	amountMax?: number;
+	amountMin?: number | null;
+	amountMax?: number | null;
 	amountMultiples?: number;
 	dates?: unknown[];
 };
 
 export type FundLumpsumThreshold = {
-	amountMin?: number;
-	amountMax?: number;
+	amountMin?: number | null;
+	amountMax?: number | null;
 	amountMultiples?: number;
 	dates?: unknown[];
 };

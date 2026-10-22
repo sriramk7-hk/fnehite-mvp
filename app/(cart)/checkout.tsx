@@ -19,6 +19,7 @@ import { useMessage } from '@/context/MessageContext';
 import { CART_COPY, CART_MODE } from '@/constants/cart';
 import CartItemCard from '@/components/cart/cart-item-card';
 import constants from '@/constants/constants';
+import { formatCartFailures } from '@/utils/cart-errors';
 
 /**
  * Cart checkout screen. Mirrors the swipe-to-confirm pattern used by
@@ -53,14 +54,14 @@ export default function CartCheckout() {
     const lumpsumMutation = useMutation({
         mutationFn: createCartLumpsumOrder,
         onSuccess: (data) => {
-            setShowSuccess(true);
+            setShowSuccess(data.successCount > 0);
             setLoading(false);
             const failed = data.failedItems?.length ?? 0;
             if (failed > 0) {
                 showMessage({
-                    message: `${data.successCount} succeeded, ${failed} failed`,
-                    type: 'warning'
-                } as any);
+                    message: `${data.successCount} succeeded, ${failed} failed.\n${formatCartFailures(data.failedItems)}`,
+                    type: data.successCount > 0 ? 'info' : 'error'
+                });
             }
             if (data.successCount > 0) {
                 clear();
@@ -82,15 +83,15 @@ export default function CartCheckout() {
     const sipMutation = useMutation({
         mutationFn: createCartSIPOrder,
         onSuccess: (data) => {
-            setShowSuccess(true);
+            setShowSuccess(data.successCount > 0);
             setLoading(false);
             const failed = data.failedItems?.length ?? 0;
             if (failed > 0) {
                 showMessage({
-                    message: `${data.successCount} SIPs registered, ${failed} failed`,
-                    type: 'warning'
-                } as any);
-            } else {
+                    message: `${data.successCount} SIPs registered, ${failed} failed.\n${formatCartFailures(data.failedItems)}`,
+                    type: data.successCount > 0 ? 'info' : 'error'
+                });
+            } else if (data.successCount > 0) {
                 showMessage({ message: 'SIPs registered successfully', type: 'success' });
             }
             if (data.successCount > 0) {

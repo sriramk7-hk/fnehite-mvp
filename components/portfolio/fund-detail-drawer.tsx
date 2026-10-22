@@ -7,7 +7,7 @@ import { HStack } from '@/components/ui/hstack';
 import { Divider } from '@/components/ui/divider';
 import { Center } from '@/components/ui/center';
 import constants from '@/constants/constants'
-import { MUTUAL_FUNDS_ANALYTICS_TIMELINE } from '@/enums/funds';
+import { MUTUAL_FUNDS_ANALYTICS_TIMELINE, type MutualFundsAnalyticsTimelineValue } from '@/enums/funds';
 import { useFundStore } from '@/stores';
 import InvestmentCalculator from './investment-calculator';
 import { useRouter } from "expo-router"
@@ -28,11 +28,11 @@ const GRAPH_TIME_LINE = [
 const FundDetailDrawer = ({ onFundClose }: { onFundClose: () => void }) => {
   const router = useRouter()
   const [chartWidth, setChartWidth] = useState(0);
-  const [selectedInvestmentType, setSelectedInvestmentType] = useState()
-  const [selectedGraphTimeLine, setSelectedGraphTimeLine] = useState<any | null>(MUTUAL_FUNDS_ANALYTICS_TIMELINE.ONE_WEEK)
+  const [selectedInvestmentType, setSelectedInvestmentType] = useState<string>()
+  const [selectedGraphTimeLine, setSelectedGraphTimeLine] = useState<MutualFundsAnalyticsTimelineValue>(MUTUAL_FUNDS_ANALYTICS_TIMELINE.ONE_WEEK)
   const theme = useFinhiteTheme();
 
-  const handlePressTimeTime = (timeline: string) => {
+  const handlePressTimeTime = (timeline: MutualFundsAnalyticsTimelineValue) => {
     setSelectedGraphTimeLine(timeline)
   }
 
@@ -41,21 +41,23 @@ const FundDetailDrawer = ({ onFundClose }: { onFundClose: () => void }) => {
     router.push({ pathname: "/(investment)/investment-details", params: { investmentType: selectedInvestmentType } })
   }
 
-  let fund = useFundStore.getState().currentFund
+  const fund = useFundStore((state) => state.currentFund)
+  if (!fund) return null;
+  const changeValue = fund.analytics?.changeValue ?? 0;
 
-  let chartLabel = fund?.analytics?.charts[selectedGraphTimeLine]?.map((val: any) => val.label) || []
-  let chartData = fund?.analytics?.charts[selectedGraphTimeLine]?.map((val: any) => val.value) || []
+  const chartLabel = fund.analytics?.charts?.[selectedGraphTimeLine]?.map((val) => val.label) || []
+  const chartData = fund.analytics?.charts?.[selectedGraphTimeLine]?.map((val) => val.value) || []
 
   return (
     <View style={styles.container} onLayout={(event) => setChartWidth(event.nativeEvent.layout.width)}>
       <View style={styles.scrollContent}>
         <VStack space="xl">
-          <IndividualFundHeader fund={fund || {}} />
+          <IndividualFundHeader fund={{ ...fund, amcLogo: fund.amcLogo || '' }} />
           <HStack space="xl">
             <VStack>
-              <Text style={styles.statInfo1}>{fund.analytics.nav}</Text>
-              <Text style={[styles.statInfo2, { color: fund.analytics.changeValue >= 0 ? '#1DCB6C' : '#F75555' }]}>
-                {fund.analytics.changeValue >= 0 ? '▲' : '▼'}{fund.analytics.changePercent}%
+              <Text style={styles.statInfo1}>{fund.analytics?.nav}</Text>
+              <Text style={[styles.statInfo2, { color: changeValue >= 0 ? '#1DCB6C' : '#F75555' }]}>
+                {changeValue >= 0 ? '▲' : '▼'}{fund.analytics?.changePercent}%
               </Text>
             </VStack>
             {
@@ -63,7 +65,7 @@ const FundDetailDrawer = ({ onFundClose }: { onFundClose: () => void }) => {
                 <>
                   <Divider orientation="vertical" />
                   <VStack>
-                    <Text style={styles.statInfo1}>{constants.CURRENCY_SYMBOL}{fund.sip && fund.sip[0] ? formatWithCommas(fund.sip[0].amountMin) : 0}</Text>
+                    <Text style={styles.statInfo1}>{constants.CURRENCY_SYMBOL}{formatWithCommas(fund.sip[0]?.amountMin ?? 0)}</Text>
                     <Text style={[styles.statInfo2]}>Min. SIP</Text>
                   </VStack>
                 </>
@@ -71,7 +73,7 @@ const FundDetailDrawer = ({ onFundClose }: { onFundClose: () => void }) => {
             }
             <Divider orientation="vertical" />
             <VStack>
-              <Text style={styles.statInfo1}>{constants.CURRENCY_SYMBOL}{formatWithCommas(fund.aum)}</Text>
+              <Text style={styles.statInfo1}>{constants.CURRENCY_SYMBOL}{formatWithCommas(fund.aum ?? 0)}</Text>
               <Text style={[styles.statInfo2]}>Fund Size</Text>
             </VStack>
           </HStack>
@@ -79,7 +81,7 @@ const FundDetailDrawer = ({ onFundClose }: { onFundClose: () => void }) => {
             {chartWidth > 0 && <LineChart
               data={{
                 labels: chartLabel,
-                datasets: [{ data: chartData, color: () => (fund.analytics.changeValue >= 0 ? '#1DCB6C' : '#F75555'), strokeWidth: 2, }],
+                datasets: [{ data: chartData, color: () => (changeValue >= 0 ? '#1DCB6C' : '#F75555'), strokeWidth: 2, }],
                 legend: ["Net Asset Value"],
               }}
               width={chartWidth}
@@ -93,7 +95,7 @@ const FundDetailDrawer = ({ onFundClose }: { onFundClose: () => void }) => {
               chartConfig={{
                 backgroundGradientFrom: '#fff',
                 backgroundGradientTo: '#fff',
-                color: () => (fund.analytics.changeValue >= 0 ? '#1DCB6C' : '#F75555'),
+                color: () => (changeValue >= 0 ? '#1DCB6C' : '#F75555'),
                 labelColor: (opacity = 1) => `rgba(34, 34, 34, ${opacity})`,
               }}
               style={{ marginVertical: 16, borderRadius: 12 }}

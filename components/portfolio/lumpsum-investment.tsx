@@ -21,6 +21,7 @@ import { LinkToGoalModal } from '@/components/goals/link-to-goal-modal';
 import { PreselectedGoalBanner } from '@/components/goals/preselected-goal-banner';
 import InvestmentCalculator from '@/components/portfolio/investment-calculator';
 import { useAmountInput } from '@/hooks/use-amount-input';
+import { useInvestmentAmountValidation } from '@/hooks/use-investment-amount-validation';
 import { usePreselectedGoal } from '@/hooks/use-preselected-goal';
 import {
 	Actionsheet,
@@ -58,12 +59,14 @@ export default function LumpsumInvestment({ onProceed }: { onProceed: () => void
 	const currentMember = useMembersStore((s) => s.currentMember);
 
 	const fund = useFundStore((s) => s.currentFund);
+	const validation = useInvestmentAmountValidation(amountStr, ORDER_TYPE.LUMPSUM);
+	const canAct = validation.isValid && !!currentMember?.id && !!fund?.isin;
 	const { preselectedGoalId } = usePreselectedGoal();
 
 	const navLabel = useMemo(() => formatDayMonth(nextBusinessDay(new Date())), []);
 
 	const handleAddToCart = () => {
-		if (!currentMember?.id || amount <= 0) return;
+		if (!canAct || !currentMember?.id || !fund?.isin) return;
 		const result = addToCart(
 			{
 				itemId: '',
@@ -85,13 +88,14 @@ export default function LumpsumInvestment({ onProceed }: { onProceed: () => void
 	};
 
 	const handleClearAndRetry = () => {
+		if (!canAct) return;
 		clearCart();
 		setConflict(null);
 		handleAddToCart();
 	};
 
 	const handleProceed = () => {
-		if (amount <= 0) return;
+		if (!canAct) return;
 		useOrdersStore.getState().setCurrentOrders([
 			{
 				investmentType: ORDER_TYPE.LUMPSUM,
@@ -112,7 +116,7 @@ export default function LumpsumInvestment({ onProceed }: { onProceed: () => void
 
 				<View style={styles.spacer} />
 
-				<AmountDisplay amount={amountStr} />
+				<AmountDisplay amount={amountStr} error={validation.error} hint={validation.hint} />
 				<AmountQuickAddChips values={PRESET_ADDS} onAdd={handleAddDelta} />
 
 				<HStack space="xs" className="items-center justify-center" style={styles.navRow}>
@@ -153,7 +157,7 @@ export default function LumpsumInvestment({ onProceed }: { onProceed: () => void
 					onAddToCart={handleAddToCart}
 					onProceed={handleProceed}
 					proceedLabel="Invest"
-					disabled={amount <= 0}
+					disabled={!canAct}
 				/>
 			</View>
 

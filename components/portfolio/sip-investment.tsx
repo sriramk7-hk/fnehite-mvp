@@ -23,6 +23,7 @@ import { LinkToGoalModal } from '@/components/goals/link-to-goal-modal';
 import { PreselectedGoalBanner } from '@/components/goals/preselected-goal-banner';
 import { usePreselectedGoal } from '@/hooks/use-preselected-goal';
 import { useGuardianOfCurrentMember } from '@/hooks/useGuardianOfCurrentMember';
+import { useInvestmentAmountValidation } from '@/hooks/use-investment-amount-validation';
 
 const PRESET_ADDS = [1000, 2000, 5000];
 const PERPETUAL_INSTALLMENTS = 999;
@@ -56,7 +57,8 @@ export default function SIPInvestment({ onProceed }: { onProceed: () => void }) 
 		[availableMandates, mandateId]
 	);
 
-	const canAct = amount > 0 && !!mandateId;
+	const validation = useInvestmentAmountValidation(amountStr, ORDER_TYPE.SIP, SIP_FREQUENCY.MONTHLY);
+	const canAct = validation.isValid && !!mandateId && !!member?.id && !!fund?.isin;
 
 	const handleAddDelta = (delta: number) => {
 		const next = (parseFloat(amountStr) || 0) + delta;
@@ -92,7 +94,7 @@ export default function SIPInvestment({ onProceed }: { onProceed: () => void }) 
 	});
 
 	const handleAddToCart = () => {
-		if (!member?.id || !canAct) return;
+		if (!member?.id || !fund?.isin || !canAct) return;
 		const result = addToCart(
 			{
 				itemId: '',
@@ -118,6 +120,7 @@ export default function SIPInvestment({ onProceed }: { onProceed: () => void }) 
 	};
 
 	const handleClearAndRetry = () => {
+		if (!canAct) return;
 		clearCart();
 		setConflict(null);
 		handleAddToCart();
@@ -147,7 +150,7 @@ export default function SIPInvestment({ onProceed }: { onProceed: () => void }) 
 
 				<View style={styles.spacer} />
 
-				<AmountDisplay amount={amountStr} />
+				<AmountDisplay amount={amountStr} error={validation.error} hint={validation.hint} />
 				<AmountQuickAddChips values={PRESET_ADDS} onAdd={handleAddDelta} />
 
 				<HStack space="sm" className="items-center justify-center">
@@ -174,7 +177,7 @@ export default function SIPInvestment({ onProceed }: { onProceed: () => void }) 
 				<View style={styles.mandateBlock}>
 					{isRecordOnly && guardian ? (
 						<Text style={styles.mandateSubtitle}>
-							Using {guardian.name}'s AutoPay
+							Using {guardian.name}{"'s AutoPay"}
 						</Text>
 					) : null}
 					<MandateScrollPicker

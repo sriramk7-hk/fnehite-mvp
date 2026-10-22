@@ -18,6 +18,7 @@ import { formatWithCommas } from '@/utils/util';
 import constants from '@/constants/constants';
 import { ACCENT_COLORS } from '@/constants/theme';
 import { INVESTMENT_OPTIONS } from '@/constants/menu';
+import { fundFromHolding } from '@/utils/fund-from-holding';
 
 function maskAccountNumber(accountNumber: string) {
     if (!accountNumber || accountNumber.length <= 4) return accountNumber;
@@ -82,13 +83,7 @@ export default function HoldingDetailsScreen() {
 
     const seedFundStore = () => {
         if (!holding) return;
-        useFundStore.getState().setCurrentFund({
-            name: holding.fund || holding.isin,
-            amcLogo: holding.amcLogo,
-            isin: holding.isin,
-            category: holding.category,
-            subCategory: holding.subCategory,
-        });
+        useFundStore.getState().setCurrentFund(fundFromHolding(holding));
     };
 
     const handleOneTime = () => {

@@ -20,6 +20,7 @@ import constants from '@/constants/constants';
 import { INVESTMENT_OPTIONS } from '@/constants/menu';
 import { ACCENT_COLORS } from '@/constants/theme';
 import type { FundWithMeta } from '@/utils/portfolio-allocation';
+import { fundFromHolding } from '@/utils/fund-from-holding';
 
 type Props = {
     isOpen: boolean;
@@ -50,13 +51,7 @@ export function HoldingActionDrawer({ isOpen, onClose, fund }: Props) {
     };
 
     const seedFundStoreFromHolding = () => {
-        useFundStore.getState().setCurrentFund({
-            name: holding.fund || holding.isin,
-            amcLogo: holding.amcLogo,
-            isin: holding.isin,
-            category: holding.category,
-            subCategory: holding.subCategory,
-        });
+        useFundStore.getState().setCurrentFund(fundFromHolding(holding));
     };
 
     const handleOneTime = () => {
