@@ -93,7 +93,7 @@ export default function ProfileHubScreen() {
             </>
           )}
 
-          <View style={styles.navGroup}>
+          <View style={[styles.navGroup, currentMember?.recordOnly && styles.recordOnlyNavGroup]}>
             <ListRow
               icon={
                 <View style={styles.iconCircle}>
@@ -225,6 +225,9 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.05,
     shadowRadius: 10,
     elevation: 2,
+  },
+  recordOnlyNavGroup: {
+    marginTop: 0,
   },
   navDivider: {
     height: 1,

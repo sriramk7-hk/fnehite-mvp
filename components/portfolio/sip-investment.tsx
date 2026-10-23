@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { HStack } from '@/components/ui/hstack';
@@ -143,53 +143,60 @@ export default function SIPInvestment({ onProceed }: { onProceed: () => void }) 
 
 	return (
 		<View style={styles.screen}>
-			<VStack space="lg" style={styles.top}>
-				<PaymentEntryHeader title="SIP" fund={fund} />
+			<ScrollView
+				style={styles.scroll}
+				contentContainerStyle={styles.scrollContent}
+				keyboardShouldPersistTaps="handled"
+			>
+				<VStack space="md" style={styles.top}>
+					<PaymentEntryHeader title="SIP" fund={fund} />
 
-				<PreselectedGoalBanner />
+					<PreselectedGoalBanner />
 
-				<View style={styles.spacer} />
+					<AmountDisplay amount={amountStr} error={validation.error} hint={validation.hint} />
+					<AmountQuickAddChips values={PRESET_ADDS} onAdd={handleAddDelta} />
 
-				<AmountDisplay amount={amountStr} error={validation.error} hint={validation.hint} />
-				<AmountQuickAddChips values={PRESET_ADDS} onAdd={handleAddDelta} />
+					<HStack space="sm" className="items-center justify-center">
+						<SipDayPill day={sipDay} onPress={() => setSheetOpen(true)} />
+						{!preselectedGoalId && (
+							<Pressable
+								onPress={() => setShowLinkModal(true)}
+								style={[styles.linkPill, selectedGoal && styles.linkPillActive]}
+							>
+								<MaterialCommunityIcons
+									name={selectedGoal ? 'link-variant' : 'link-variant-plus'}
+									size={14}
+									color="#2563eb"
+								/>
+								<Text style={styles.linkPillText} numberOfLines={1}>
+									{selectedGoal ? selectedGoal.goalName : 'Link to Goal'}
+								</Text>
+							</Pressable>
+						)}
+					</HStack>
+				</VStack>
 
-				<HStack space="sm" className="items-center justify-center">
-					<SipDayPill day={sipDay} onPress={() => setSheetOpen(true)} />
-					{!preselectedGoalId && (
-						<Pressable
-							onPress={() => setShowLinkModal(true)}
-							style={[styles.linkPill, selectedGoal && styles.linkPillActive]}
-						>
-							<MaterialCommunityIcons
-								name={selectedGoal ? 'link-variant' : 'link-variant-plus'}
-								size={14}
-								color="#2563eb"
-							/>
-							<Text style={styles.linkPillText} numberOfLines={1}>
-								{selectedGoal ? selectedGoal.goalName : 'Link to Goal'}
+				<View style={styles.bottom}>
+					<View style={styles.mandateBlock}>
+						{isRecordOnly && guardian ? (
+							<Text style={styles.mandateSubtitle}>
+								Using {guardian.name}{"'s AutoPay"}
 							</Text>
-						</Pressable>
-					)}
-				</HStack>
-			</VStack>
+						) : null}
+						<MandateScrollPicker
+							mandates={availableMandates}
+							selectedMandateId={mandateId}
+							onSelect={setMandateId}
+							onAddNew={isRecordOnly ? () => {} : () => router.push('/(bank-accounts)')}
+						/>
+					</View>
 
-			<View style={styles.bottom}>
-				<View style={styles.mandateBlock}>
-					{isRecordOnly && guardian ? (
-						<Text style={styles.mandateSubtitle}>
-							Using {guardian.name}{"'s AutoPay"}
-						</Text>
-					) : null}
-					<MandateScrollPicker
-						mandates={availableMandates}
-						selectedMandateId={mandateId}
-						onSelect={setMandateId}
-						onAddNew={isRecordOnly ? () => {} : () => router.push('/(bank-accounts)')}
-					/>
+					<NumPad onKey={handleKey} />
+
 				</View>
+			</ScrollView>
 
-				<NumPad onKey={handleKey} />
-
+			<View style={styles.actions}>
 				<PaymentEntryFooter
 					onAddToCart={handleAddToCart}
 					onProceed={handleProceed}
@@ -231,17 +238,30 @@ const styles = StyleSheet.create({
 		flex: 1,
 		backgroundColor: '#ffffff',
 	},
+	scroll: {
+		flex: 1,
+		minHeight: 0,
+	},
+	scrollContent: {
+		flexGrow: 1,
+		paddingBottom: 8,
+	},
 	top: {
 		paddingHorizontal: 16,
 		paddingTop: 12,
-	},
-	spacer: {
-		height: 16,
+		paddingBottom: 16,
 	},
 	bottom: {
 		marginTop: 'auto',
 		paddingHorizontal: 12,
-		paddingBottom: 16,
+	},
+	actions: {
+		flexShrink: 0,
+		paddingHorizontal: 12,
+		paddingBottom: 12,
+		backgroundColor: '#ffffff',
+		borderTopWidth: StyleSheet.hairlineWidth,
+		borderTopColor: '#e2e8f0',
 	},
 	mandateBlock: {
 		paddingHorizontal: 4,

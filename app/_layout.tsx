@@ -1,5 +1,5 @@
 import { DarkTheme, DefaultTheme, ThemeProvider as NavigationThemeProvider } from '@react-navigation/native';
-import { Stack } from 'expo-router';
+import { Stack, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
 import { AuthProvider } from '@/context/AuthContext';
@@ -29,6 +29,8 @@ export default function RootLayout() {
 
 function ThemedShell() {
   const { resolved } = useThemeMode();
+  const route = useSegments().join('/');
+  const isProfileHub = route === '(members)/edit/[id]' || route === '(members)/edit/[id]/index';
 
   return (
     <GluestackUIProvider mode={resolved}>
@@ -70,7 +72,7 @@ function ThemedShell() {
             </MessageProvider>
           </NetworkProvider>
         </QueryClientProvider>
-        <StatusBar style={resolved === 'dark' ? 'light' : 'dark'} />
+        <StatusBar style={isProfileHub || resolved === 'dark' ? 'light' : 'dark'} />
       </NavigationThemeProvider>
     </GluestackUIProvider>
   );

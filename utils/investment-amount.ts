@@ -22,7 +22,7 @@ export function validateInvestmentAmount(
     }
     const min = threshold!.amountMin!;
     const max = threshold!.amountMax!;
-    const hint = `Min ₹${min.toLocaleString('en-IN')} · Max ₹${max.toLocaleString('en-IN')}`;
+    const hint = `Min ₹${min.toLocaleString('en-IN')}`;
     if (!amountStr.trim()) return { isValid: false, error: null, hint };
     const amount = Number(amountStr);
     let error: string | null = null;

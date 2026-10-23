@@ -33,7 +33,7 @@ export function GovernedByGuardianCard() {
                     <MaterialIcons name="chevron-right" size={20} color={FINHITE_LIGHT.muted} />
                 </HStack>
 
-                <Text className="text-lg font-bold text-typography-900" numberOfLines={1}>
+                <Text className="text-lg font-bold text-typography-900">
                     {guardian.name}
                 </Text>
 
@@ -59,7 +59,7 @@ export function GovernedByGuardianCard() {
                 </VStack>
 
                 <Text className="text-[11px] text-typography-500 pt-1">
-                    Investments for this minor are executed through {guardian.name}'s account.
+                    Investments for this minor are executed through {guardian.name}{"'s account."}
                 </Text>
             </VStack>
         </Pressable>
@@ -68,12 +68,11 @@ export function GovernedByGuardianCard() {
 
 function DetailRow({ label, value, good }: { label: string; value: string; good?: boolean }) {
     return (
-        <HStack className="items-center justify-between">
-            <Text className="text-xs text-typography-500">{label}</Text>
+        <HStack style={styles.detailRow}>
+            <Text className="text-xs text-typography-500" style={styles.detailLabel}>{label}</Text>
             <Text
                 className="text-sm font-semibold"
-                style={{ color: good ? '#10b981' : FINHITE_LIGHT.ink }}
-                numberOfLines={1}
+                style={[styles.detailValue, { color: good ? '#10b981' : FINHITE_LIGHT.ink }]}
             >
                 {value}
             </Text>
@@ -82,6 +81,19 @@ function DetailRow({ label, value, good }: { label: string; value: string; good?
 }
 
 const styles = StyleSheet.create({
+    detailRow: {
+        alignItems: 'flex-start',
+        gap: 12,
+    },
+    detailLabel: {
+        width: 64,
+        flexShrink: 0,
+    },
+    detailValue: {
+        flex: 1,
+        minWidth: 0,
+        textAlign: 'right',
+    },
     card: {
         padding: 14,
         borderRadius: 16,
