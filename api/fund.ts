@@ -73,7 +73,7 @@ export const getPendngOrdersForInvestor = async (investorId: string) => {
   }
 }
 
-export const getOrderStatus = async (orderId: string) => {
+export const getOrderStatus = async (orderId: string): Promise<import("@/types/purchase").PurchaseStatus> => {
   try {
     const response = await axios.api.get(`/fetch/order/status/${orderId}`);
     return response.data;

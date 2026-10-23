@@ -1,3 +1,4 @@
+import { paymentAcknowledged, scheduledProcessingText } from "@/utils/purchase-allocation";
 
 import { StyleSheet, View, TouchableOpacity } from 'react-native';
 import React, { useState } from 'react';
@@ -139,7 +140,9 @@ export type PendingOrder = {
   logo: string;
   amount: number;
   date: string;
-  statusText: number;
+  statusText: string;
+  isAwaitingUnitsAllocation?: boolean;
+  scheduledOn?: string | null;
   isPending: boolean;
   isFailed?: boolean;
   isPaymentCompleted: boolean;
@@ -181,8 +184,8 @@ export function PendingOrderCard({ order, onPress }: PendingProps) {
     setLoading(true);
     try {
       const completeResp = await completeMFOrder({ orderId: ord?.orderId });
-      if (completeResp?.isOrderComplete) {
-        router.replace('/(payments)/payment-success');
+      if (paymentAcknowledged(completeResp)) {
+        router.replace({ pathname: '/(payments)/payment-success', params: { orderId: ord.orderId, investmentType: ord.investmentType } });
       } else {
         throw new Error('Order completion failed');
       }
@@ -214,6 +217,12 @@ export function PendingOrderCard({ order, onPress }: PendingProps) {
           <VStack space="xs">
             <IndividualFundHeader titleSize={12} fund={{ name: order.fundName, amcLogo: order.logo }} />
           </VStack>
+          {order.isAwaitingUnitsAllocation && (
+            <VStack space="xs">
+              <Text>Waiting for units allocation</Text>
+              <Text>{scheduledProcessingText(order.scheduledOn)}</Text>
+            </VStack>
+          )}
           <Divider />
           <View style={styles.row}>
 

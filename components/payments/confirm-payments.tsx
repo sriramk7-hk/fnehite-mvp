@@ -1,3 +1,4 @@
+import { paymentAcknowledged } from "@/utils/purchase-allocation";
 import React, { useState, useEffect, useMemo, useRef } from 'react'
 import { StyleSheet, View, TouchableOpacity, ActivityIndicator } from 'react-native'
 import { PAYMENT_METHODS } from '@/constants/transaction'
@@ -12,7 +13,7 @@ import { Surface } from '@/components/ui/surface'
 import * as WebBrowser from 'expo-web-browser';
 import constants from '@/constants/constants'
 import storage from '@/utils/storage'
-import { getOrderStatus } from '@/api/fund'
+import { getOrderStatus, fundKeys } from '@/api/fund'
 import { ORDER_TYPE } from '@/constants/fund'
 import { LumpsumProcessingSteps, type LumpsumStep } from '@/components/payments/lumpsum-processing-steps'
 import { useGoalsStore } from '@/stores/goalsStore'
@@ -65,6 +66,7 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
   const [isHydrated, setIsHydrated] = useState(false)
   const [modalVisible, setModalVisible] = useState(false)
   const [isPolling, setIsPolling] = useState(false);
+  const [pollRevision, setPollRevision] = useState(0);
   const [modalLoading, setModalLoading] = useState(false)
   const [modalMessage, setModalMessage] = useState('Processing payment...')
   const hasAutoFinalizeTriggered = useRef(false)
@@ -133,7 +135,16 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
       return await completeMFOrder({ orderId: effectiveOrderId, transactionId: effectiveTransactionId, investmentType: effectiveInvestmentType })
     },
     onSuccess: async (completeResp: any) => {
-      if (completeResp?.isOrderComplete) {
+      if (completeResp?.isPaymentPending) {
+        setPollRevision(value => value + 1)
+        hasAutoFinalizeTriggered.current = false
+        setWaitingReason('polling')
+        return
+      }
+      if (paymentAcknowledged(completeResp)) {
+        stopPolling()
+        setIsPolling(false)
+        queryClient.invalidateQueries({ queryKey: fundKeys.pendingOrders })
         setStep('complete')
         await clearPersistedFlowState()
         queryClient.invalidateQueries({ queryKey: holdingsKey.holdings })
@@ -378,8 +389,8 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
       }
       try {
         const status = await getOrderStatus(effectiveOrderId)
-        lastStatusPendingRef.current = Boolean(status?.isPaymentPending)
-        if (status && !status.isPaymentPending && !hasAutoFinalizeTriggered.current) {
+        lastStatusPendingRef.current = !status?.isPaymentSuccess
+        if (status && (status.isPaymentSuccess || status.isPaymentFailed) && !hasAutoFinalizeTriggered.current) {
           hasAutoFinalizeTriggered.current = true
           stopPolling()
           setIsPolling(false)
@@ -397,14 +408,13 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
       setIsPolling(false)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step, isHydrated, waitingReason, effectiveOrderId])
+  }, [step, isHydrated, waitingReason, effectiveOrderId, pollRevision])
 
   // Auto-complete payment if paymentCompleted param is present
   useEffect(() => {
     if (!isHydrated) return
     if (paymentCompletedValue && step === 'gateway' && !hasAutoFinalizeTriggered.current) {
-      hasAutoFinalizeTriggered.current = true
-      finalizeMutation.mutate()
+      setWaitingReason('polling')
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paymentCompletedValue, step, isHydrated]);
@@ -483,7 +493,7 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
           : 'done'
 
     const paymentStatus: LumpsumStep['status'] =
-      step === 'gateway' && !finalizeMutation.isPending && step !== 'complete'
+      step === 'gateway' && !finalizeMutation.isPending
         ? 'active'
         : step === 'complete' || finalizeMutation.isPending || finalizeMutation.isSuccess
           ? 'done'
@@ -514,8 +524,8 @@ export const ConfirmPayments: React.FC<{ investmentType: string, orderId: string
       },
       {
         id: 'finalize',
-        title: 'Finalizing investment',
-        subtitle: 'Confirming your order with the AMC.',
+        title: 'Confirming payment',
+        subtitle: 'Your order will remain submitted until units are allocated.',
         status: finalizeStatus,
       },
     ]

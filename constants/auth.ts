@@ -1,6 +1,6 @@
 const LOCAL = "192.168.1.141"
 const PROD = "api.finhite.com"
-const TARGET = "LOCAL" // LOCAL || PROD
+const TARGET = "PROD" // LOCAL || PROD
 const IS_LOCAL = TARGET === "LOCAL"
 const PORT = IS_LOCAL ? "3000" : ""
 const DOMAIN = IS_LOCAL ? LOCAL : PROD

@@ -1,3 +1,8 @@
+import { useCallback } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useQueryClient } from '@tanstack/react-query';
+import { fundKeys, getPendngOrdersForInvestor } from '@/api/fund';
+import { useMembersStore } from '@/stores/membersStore';
 import { useMemo } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { VStack } from '@/components/ui/vstack';
@@ -33,6 +38,20 @@ const sectionTotal = (orders: PendingOrder[]) =>
   orders.reduce((sum, o) => sum + (o.amount || 0), 0);
 
 export default function OrdersList() {
+  const memberId = useMembersStore(state => state.currentMember?.id);
+  const setOrders = usePendingOrdersStore((state: any) => state.setCurrentOrders);
+  const queryClient = useQueryClient();
+  useFocusEffect(useCallback(() => {
+    let active = true;
+    if (memberId) {
+      queryClient.fetchQuery({
+        queryKey: [...fundKeys.pendingOrders, memberId],
+        queryFn: () => getPendngOrdersForInvestor(memberId),
+        staleTime: 0,
+      }).then(data => { if (active) setOrders(data.orders || []); }).catch(console.error);
+    }
+    return () => { active = false; };
+  }, [memberId, queryClient, setOrders]));
   const orders = usePendingOrdersStore((state: any) => state.currentOrders) as PendingOrder[] | null;
 
   const { needsConsent, needsAction, processing } = useMemo(() => {

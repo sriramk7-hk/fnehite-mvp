@@ -1,3 +1,4 @@
+import { paymentAcknowledged, scheduledProcessingText } from "@/utils/purchase-allocation";
 import React, { useState } from 'react';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -54,8 +55,8 @@ const useDrawerAndFlows = () => {
     setLoading(true);
     try {
       const completeResp = await completeMFOrder({ orderId: ord?.orderId });
-      if (completeResp?.isOrderComplete) {
-        router.replace('/(payments)/payment-success');
+      if (paymentAcknowledged(completeResp)) {
+        router.replace({ pathname: '/(payments)/payment-success', params: { orderId: ord.orderId, investmentType: ord.investmentType } });
       } else {
         throw new Error('Order completion failed');
       }
@@ -169,10 +170,10 @@ export function PendingActionCard({ order, onPress }: Props) {
             {getFailureReason(order)} · {formatDateWithTime(order.date)}
           </Text>
 
-          <Button style={styles.retryBtn} onPress={handleRetryPress}>
+          {!order.isPaymentCompleted && <Button style={styles.retryBtn} onPress={handleRetryPress}>
             {loading ? <ButtonSpinner color="#fff" /> : null}
             <ButtonText style={styles.retryBtnText}>Retry payment</ButtonText>
-          </Button>
+          </Button>}
         </VStack>
       </TouchableOpacity>
 
@@ -290,7 +291,12 @@ export function PendingProcessingCard({ order, onPress }: Props) {
             <Text style={styles.processingTitle} numberOfLines={2}>
               {order.fundName}
             </Text>
-            <Text style={styles.processingSubtitle}>Awaiting allotment{order.date ? ` · est. by ${formatShortDate(order.date)}` : ''}</Text>
+            <Text style={styles.processingSubtitle}>{order.isAwaitingUnitsAllocation ? 'Waiting for units allocation' : order.statusText || 'Processing'}</Text>
+            {order.isAwaitingUnitsAllocation && (
+              <Text style={styles.processingSubtitle}>{order.isBundleOrder && !order.scheduledOn
+                ? 'See fund details for scheduled processing dates'
+                : scheduledProcessingText(order.scheduledOn)}</Text>
+            )}
           </VStack>
 
           <Text style={styles.processingAmount}>
@@ -310,15 +316,6 @@ export function PendingProcessingCard({ order, onPress }: Props) {
       />
     </>
   );
-}
-
-const monthShort = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-function formatShortDate(date?: string) {
-  if (!date) return '';
-  const d = new Date(date);
-  if (Number.isNaN(d.getTime())) return '';
-  return `${d.getDate()} ${monthShort[d.getMonth()]}`;
 }
 
 const styles = StyleSheet.create({

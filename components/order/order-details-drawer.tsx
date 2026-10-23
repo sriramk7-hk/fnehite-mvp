@@ -1,3 +1,4 @@
+import { scheduledProcessingText } from "@/utils/purchase-allocation";
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -86,6 +87,12 @@ const OrderCardDetails: React.FC<Props> = ({ order, onClose, onCompleteOrder, lo
             )}
           </VStack>
 
+          {order?.isAwaitingUnitsAllocation && (
+            <VStack space="sm">
+              <Text>Waiting for units allocation</Text>
+              <Text>{order.isBundleOrder && !order.scheduledOn ? 'See scheduled processing dates below.' : scheduledProcessingText(order.scheduledOn)}</Text>
+            </VStack>
+          )}
           {/* Amount */}
           <VStack space="sm">
             <HStack style={styles.amountContainer}>
@@ -100,7 +107,8 @@ const OrderCardDetails: React.FC<Props> = ({ order, onClose, onCompleteOrder, lo
                   <View key={index} style={styles.fundItem}>
                     <VStack style={{ flex: 1 }}>
                       <Text numberOfLines={1} style={styles.fundName}>{fund.fundName}</Text>
-                      <Text style={styles.fundStatus}>{fund.status}</Text>
+                      <Text style={styles.fundStatus}>{fund.isAwaitingUnitsAllocation ? 'Waiting for units allocation' : fund.status}</Text>
+                      {fund.isAwaitingUnitsAllocation && <Text style={styles.fundStatus}>{scheduledProcessingText(fund.scheduledOn)}</Text>}
                     </VStack>
                     <Text style={styles.fundAmount}>{constants.CURRENCY_SYMBOL}{fund.amount?.toLocaleString()}</Text>
                   </View>
@@ -108,7 +116,7 @@ const OrderCardDetails: React.FC<Props> = ({ order, onClose, onCompleteOrder, lo
               </VStack>
             )}
           </VStack>
-          {order?.isFailed && order?.isPaymentFailed ? (
+          {!order?.isPaymentCompleted && (order?.isFailed && order?.isPaymentFailed ? (
             <Button onPress={handleCompletePayment} disabled={loading} style={[styles.completeButton, styles.singleButton]}>
               <ButtonText style={styles.buttonText}>
                 {loading ? 'Processing...' : 'Retry Purchase'}
@@ -131,7 +139,7 @@ const OrderCardDetails: React.FC<Props> = ({ order, onClose, onCompleteOrder, lo
                 </Button>
               )}
             </HStack>
-          )}
+          ))}
         </VStack>
       </View>
     </View>

@@ -1,3 +1,4 @@
+import { scheduledProcessingText } from "@/utils/purchase-allocation";
 import type { PendingOrder } from "@/components/order/order-card";
 import {
 	PENDING_ORDER_STATUS_BADGE,
@@ -14,7 +15,7 @@ const DEFAULT_STATUS = "processing";
 
 export function PendingActivityRow({ order, onPress }: Props) {
 	const rawStatus = String(order.statusText ?? "").toLowerCase().replace(/\s+/g, "_") || DEFAULT_STATUS;
-	const label = PENDING_ORDER_STATUS_LABELS[rawStatus] ?? String(order.statusText ?? "Processing");
+	const label = order.isAwaitingUnitsAllocation ? 'Waiting for units allocation' : PENDING_ORDER_STATUS_LABELS[rawStatus] ?? String(order.statusText ?? "Processing");
 	const style = PENDING_ORDER_STATUS_BADGE[rawStatus] ?? PENDING_ORDER_STATUS_BADGE[DEFAULT_STATUS];
 
 	const isRedemption = String(order.investmentType ?? "").toLowerCase().includes("redemption");
@@ -26,7 +27,7 @@ export function PendingActivityRow({ order, onPress }: Props) {
 			iconBg="#fef3c7"
 			iconColor="#b45309"
 			title={order.fundName}
-			subtitle={subtitle}
+			subtitle={order.isAwaitingUnitsAllocation ? scheduledProcessingText(order.scheduledOn) : subtitle}
 			amount={order.amount}
 			statusLabel={label}
 			statusStyle={style}

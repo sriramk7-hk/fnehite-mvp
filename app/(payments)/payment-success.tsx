@@ -1,3 +1,6 @@
+import { useQuery } from "@tanstack/react-query";
+import { getOrderStatus } from "@/api/fund";
+import { scheduledProcessingText } from "@/utils/purchase-allocation";
 import { View, StyleSheet } from "react-native";
 import { Entypo } from "@expo/vector-icons";
 import { useRouter, useLocalSearchParams } from "expo-router";
@@ -15,6 +18,15 @@ export default function PurchaseSuccess() {
     bundleId?: string;
   }>();
 
+  const isPurchase = investmentType === 'LUMPSUM' || investmentType === 'PREMADE';
+  const { data: purchase } = useQuery({
+    queryKey: ['purchaseStatus', orderId],
+    queryFn: () => getOrderStatus(orderId!),
+    enabled: Boolean(orderId && isPurchase),
+    refetchInterval: query => query.state.data?.isAwaitingUnitsAllocation ? 15000 : false,
+  });
+  const waiting = isPurchase && !purchase?.isOrderSuccess;
+  const hasFailure = purchase?.orders?.some(order => ['failed', 'cancelled', 'reversed'].includes(order.orderStatus));
   const canCaptureMemory = Boolean(orderId && investmentType);
 
   const handleCaptureMemory = () => {
@@ -41,10 +53,15 @@ export default function PurchaseSuccess() {
         </View>
 
         <VStack space="sm" style={styles.textBlock}>
-          <Text style={styles.title}>{MEMORY_CTA_COPY.SUCCESS_TITLE}</Text>
-          <Text style={styles.subtitle}>{MEMORY_CTA_COPY.SUCCESS_SUBTITLE}</Text>
+          <Text style={styles.title}>{waiting ? 'Payment successful' : MEMORY_CTA_COPY.SUCCESS_TITLE}</Text>
+          <Text style={styles.subtitle}>{waiting ? hasFailure ? 'Some orders need attention. View your orders for details.' : 'Waiting for units allocation' : MEMORY_CTA_COPY.SUCCESS_SUBTITLE}</Text>
         </VStack>
 
+        {waiting && !hasFailure && (
+          <Text style={styles.hint}>{purchase?.orders?.length && purchase.orders.length > 1 && !purchase.scheduledOn
+            ? 'View fund details in Pending Orders for scheduled processing dates.'
+            : scheduledProcessingText(purchase?.scheduledOn)}</Text>
+        )}
         {canCaptureMemory && (
           <Text style={styles.hint}>{MEMORY_CTA_COPY.CAPTURE_HINT}</Text>
         )}

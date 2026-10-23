@@ -31,7 +31,7 @@ export async function createMFBatchSIPOrder(obj: any) {
       }
 }
 
-export async function completeMFOrder(obj: any) {
+export async function completeMFOrder(obj: any): Promise<import("@/types/purchase").PurchaseStatus> {
   try {
     const response = await axios.api.post('/purchase/complete', obj);
     console.log("Complete MF Order:", response.data);
