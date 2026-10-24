@@ -97,24 +97,24 @@ export default function AccountDetailsScreen() {
         ) : (
           <>
             {/* TRADING DETAILS */}
-            <SectionLabel title="Trading Details" />
+            {/* <SectionLabel title="Trading Details" />
             <Surface className="rounded-xl overflow-hidden">
               <CopyField label="Unique Client Code" value={uniqueClientCode} copyable first />
               <CopyField label="Segments" value={segments} rightAction="chevron" onPress={() => { }} />
-            </Surface>
+            </Surface> */}
 
             {/* DEMAT DETAILS */}
-            <SectionLabel title="Demat Details" />
+            {/* <SectionLabel title="Demat Details" />
             <Surface className="rounded-xl overflow-hidden">
               <CopyField label="Demat Acc Number / BOID" value={(currentMember as any)?.dematAccountNumber} copyable first />
               <CopyField label="DP ID" value={(currentMember as any)?.dpId} copyable />
               <CopyField label="Depository Participant (DP)" value={(currentMember as any)?.dpName} copyable />
               <CopyField label="Depository Name" value={(currentMember as any)?.depositoryName} copyable />
               <CopyField label="Sell Authorisation" value={(currentMember as any)?.sellAuthorisation ?? 'eDIS'} rightAction="chevron" onPress={() => { }} />
-            </Surface>
+            </Surface> */}
 
             {/* DOCUMENTS */}
-            <SectionLabel title="Documents" />
+            {/* <SectionLabel title="Documents" />
             <Surface className="rounded-xl overflow-hidden">
               <ListRow
                 icon={<ClipboardList size={20} color="#0f172a" />}
@@ -134,10 +134,10 @@ export default function AccountDetailsScreen() {
                 onPress={() => { }}
                 divider
               />
-            </Surface>
+            </Surface> */}
 
             {/* MORE */}
-            <SectionLabel title="More" />
+            {/* <SectionLabel title="More" />
             <Surface className="rounded-xl overflow-hidden">
               <ListRow
                 icon={<AlertCircle size={20} color="#0f172a" />}
@@ -152,7 +152,7 @@ export default function AccountDetailsScreen() {
                 divider
                 showChevron={false}
               />
-            </Surface>
+            </Surface> */}
           </>
         )}
       </VStack>

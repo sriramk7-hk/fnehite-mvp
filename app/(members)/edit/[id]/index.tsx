@@ -115,7 +115,7 @@ export default function ProfileHubScreen() {
               subtitle="Linked accounts, mandates"
               onPress={() => router.push('/(bank-accounts)')}
             />
-            <View style={styles.navDivider} />
+            {/* <View style={styles.navDivider} />
             <ListRow
               icon={
                 <View style={styles.iconCircle}>
@@ -132,7 +132,7 @@ export default function ProfileHubScreen() {
                   thumbColor={theme.surface}
                 />
               }
-            />
+            /> */}
             <View style={styles.navDivider} />
             <ListRow
               icon={
