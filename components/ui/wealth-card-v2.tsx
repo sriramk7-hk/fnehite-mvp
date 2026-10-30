@@ -101,7 +101,7 @@ export function WealthCardV2({
             )}
           </HStack>
 
-          <Svg
+          {/* <Svg
             viewBox="0 0 320 74"
             width="100%"
             height={74}
@@ -135,7 +135,7 @@ export function WealthCardV2({
               stroke={GRADIENT_COLORS[2]}
               strokeWidth={2.5}
             />
-          </Svg>
+          </Svg> */}
 
           <HStack
             style={{
