@@ -18,6 +18,7 @@ import { ScreenLayout } from "@/components/ui/screen-layout"
 import { FloatingLabelInput } from "@/components/auth/registration/floating-label-input"
 import { PasswordInput } from "@/components/auth/registration/password-input"
 import { View } from 'react-native'
+import { AppLogo } from '@/components/ui/app-logo'
 
 export default function Login() {
     const theme = useFinhiteTheme();
@@ -55,6 +56,7 @@ export default function Login() {
                         className="p-6 max-w-96 rounded-2xl w-11/12 shadow-md"
                         style={{ backgroundColor: theme.surface }}
                     >
+                        <AppLogo size={72} style={{ alignSelf: 'center', marginBottom: 20 }} />
                         <VStack className="pb-2" space="xs">
                             <Heading size="xl" className="leading-[30px]" style={{ color: theme.ink }}>Welcome Back</Heading>
                             <Text className="text-sm" style={{ color: theme.muted }}>

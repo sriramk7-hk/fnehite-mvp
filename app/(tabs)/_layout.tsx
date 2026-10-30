@@ -1,9 +1,13 @@
 import { Tabs, router } from 'expo-router';
 import React, { useEffect } from 'react';
+import { Easing } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 import { BottomNavBar } from '@/components/home/bottom-nav-bar';
 import { useMembersStore } from '@/stores';
 
 export default function TabLayout() {
+  const reduceMotion = useReducedMotion();
+
   useEffect(() => {
     (async () => {
       const list = await useMembersStore.getState().getLocalMembersList();
@@ -30,7 +34,36 @@ export default function TabLayout() {
 
   return (
     <Tabs
-      screenOptions={{ headerShown: false }}
+      screenOptions={{
+        headerShown: false,
+        animation: reduceMotion ? 'none' : 'fade',
+        transitionSpec: {
+          animation: 'timing',
+          config: {
+            duration: reduceMotion ? 0 : 260,
+            easing: Easing.out(Easing.cubic),
+          },
+        },
+        sceneStyleInterpolator: ({ current }) => ({
+          sceneStyle: {
+            opacity: current.progress.interpolate({
+              inputRange: [-1, 0, 1],
+              outputRange: [0, 1, 0],
+              extrapolate: 'clamp',
+            }),
+            transform: [
+              {
+                // Enter from below regardless of the tab's position.
+                translateY: current.progress.interpolate({
+                  inputRange: [-1, 0, 1],
+                  outputRange: [24, 0, 24],
+                  extrapolate: 'clamp',
+                }),
+              },
+            ],
+          },
+        }),
+      }}
       tabBar={(props) => (
         <BottomNavBar
           {...props}

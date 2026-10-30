@@ -10,6 +10,7 @@ import { LANDING_BACKGROUND } from '@/constants/images';
 import { VStack } from "@/components/ui/vstack";
 import { useFinhiteTheme } from '@/hooks/use-finhite-theme';
 import { WHITE } from '@/constants/theme';
+import { AppLogo } from '@/components/ui/app-logo';
 
 export default function LandingPage() {
   const theme = useFinhiteTheme();
@@ -21,6 +22,7 @@ export default function LandingPage() {
           <Box className="p-6 pb-16">
             <VStack space="2xl">
               <VStack space="lg">
+                <AppLogo size={80} />
                 <Heading className="text-4xl text-left" style={{ color: WHITE }}>Welcome to Finhite</Heading>
                 <Text className="text-lg text-left mt-3 max-w-prose" style={{ color: 'rgba(255,255,255,0.9)' }}>
                   Smart, simple investing for everyone. Manage portfolios, track performance, and

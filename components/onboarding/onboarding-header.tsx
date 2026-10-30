@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useFinhiteTheme } from '@/hooks/use-finhite-theme';
+import { AppLogo } from '@/components/ui/app-logo';
 
 type Props = {
     onSkip: () => void;
@@ -11,6 +12,7 @@ export function OnboardingHeader({ onSkip }: Props) {
 
     return (
         <View style={styles.container}>
+            <AppLogo size={44} />
             <TouchableOpacity onPress={onSkip} hitSlop={12} activeOpacity={0.7}>
                 <Text style={[styles.skip, { color: theme.muted }]}>Skip</Text>
             </TouchableOpacity>
@@ -21,7 +23,7 @@ export function OnboardingHeader({ onSkip }: Props) {
 const styles = StyleSheet.create({
     container: {
         flexDirection: 'row',
-        justifyContent: 'flex-end',
+        justifyContent: 'space-between',
         alignItems: 'center',
         paddingHorizontal: 20,
         paddingTop: 20,

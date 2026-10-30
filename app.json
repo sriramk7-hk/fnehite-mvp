@@ -8,7 +8,7 @@
       "android"
     ],
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/images/finhite-icon.png",
     "scheme": "fnehitemvp",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
@@ -22,9 +22,8 @@
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#FAF6EF",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "foregroundImage": "./assets/images/finhite-adaptive-foreground.png",
+        "monochromeImage": "./assets/images/finhite-adaptive-monochrome.png"
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
@@ -35,12 +34,12 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/splash-icon.png",
-          "imageWidth": 200,
+          "image": "./assets/images/finhite-splash.png",
+          "imageWidth": 280,
           "resizeMode": "contain",
-          "backgroundColor": "#40309B",
+          "backgroundColor": "#FAF6EF",
           "dark": {
-            "backgroundColor": "#40309B"
+            "backgroundColor": "#FAF6EF"
           }
         }
       ],

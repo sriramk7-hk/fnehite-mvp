@@ -28,7 +28,7 @@ export default function Index() {
 
   const resolving = isLoading || hasSeenOnboarding === null;
   if (resolving || isLoggedIn) {
-    return <SplashScreen />;
+    return <SplashScreen loading />;
   }
 
   return <SplashScreen onContinue={handleContinue} />;

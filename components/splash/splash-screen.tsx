@@ -1,20 +1,53 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import Animated, {
+    cancelAnimation,
+    Easing,
+    ReduceMotion,
+    useAnimatedStyle,
+    useSharedValue,
+    withRepeat,
+    withTiming,
+} from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 import { Button, ButtonText } from '@/components/ui/button';
+import { AppLogo } from '@/components/ui/app-logo';
 import { WHITE } from '@/constants/theme';
-import { SproutAnimation } from './sprout-animation';
 
 const INDIGO_INK = '#3A2C8E';
 const GRADIENT_COLORS = ['#40309B', '#5A46C6', '#7B62E8'] as const;
 
 type Props = {
+    loading?: boolean;
     onContinue?: () => void;
 };
 
-export function SplashScreen({ onContinue }: Props) {
+export function SplashScreen({ loading = false, onContinue }: Props) {
+    const logoOpacity = useSharedValue(1);
+
+    useEffect(() => {
+        logoOpacity.value = loading
+            ? withRepeat(
+                withTiming(0.65, {
+                    duration: 900,
+                    easing: Easing.inOut(Easing.quad),
+                }),
+                -1,
+                true,
+                undefined,
+                ReduceMotion.System,
+            )
+            : withTiming(1, { duration: 180 });
+
+        return () => cancelAnimation(logoOpacity);
+    }, [loading, logoOpacity]);
+
+    const logoStyle = useAnimatedStyle(() => ({
+        opacity: logoOpacity.value,
+    }));
+
     return (
         <LinearGradient
             colors={GRADIENT_COLORS}
@@ -25,7 +58,9 @@ export function SplashScreen({ onContinue }: Props) {
             <StatusBar style="light" />
             <SafeAreaView style={styles.fill} edges={['top', 'bottom']}>
                 <View style={styles.hero}>
-                    <SproutAnimation />
+                    <Animated.View style={logoStyle}>
+                        <AppLogo size={184} />
+                    </Animated.View>
                     <View style={styles.wordmarkBlock}>
                         <Text style={styles.wordmark}>Finhite</Text>
                         <Text style={styles.tagline}>
