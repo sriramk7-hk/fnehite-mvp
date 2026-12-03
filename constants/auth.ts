@@ -1,4 +1,4 @@
-const LOCAL = "192.168.1.141"
+const LOCAL = process.env.EXPO_PUBLIC_LOCAL_HOST || "localhost"
 const PROD = "api.finhite.com"
 const TARGET = "PROD" // LOCAL || PROD
 const IS_LOCAL = TARGET === "LOCAL"
